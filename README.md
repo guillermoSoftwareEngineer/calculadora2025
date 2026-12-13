@@ -1,82 +1,122 @@
-# Calculadora Eléctrica | Angular
+﻿# Energía regulada y software · Calculadora eléctrica v1.0
 
-Aplicación web desarrollada con Angular para realizar cálculos eléctricos fundamentales en sistemas monofásicos y trifásicos. Permite obtener valores de potencia, corriente, voltaje y resistencia a partir de variables ingresadas por el usuario. El objetivo principal del proyecto es ofrecer una herramienta intuitiva, precisa y rápida para estudiantes, técnicos e ingenieros que necesitan validar datos eléctricos sin recurrir a software especializado.
+**Angular 17 · TypeScript · Angular Forms (ngModel) · Jasmine/Karma · GitHub Pages**
 
-## Características principales
+Autor: **Guillermo Vásquez — Ingeniero de Sistemas Aplicados**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. [Ver portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
 
-1. Cálculo de potencia, voltaje, corriente y resistencia.
-2. Soporte para sistemas monofásicos y trifásicos.
-3. Selección del tipo de conexión.
-4. Validación de datos en tiempo real mediante formularios reactivos.
-5. Componentes modulares desarrollados con Angular.
-6. Interfaz responsiva compatible con dispositivos móviles y de escritorio.
-7. Lógica matemática implementada en TypeScript mediante funciones reutilizables.
+[Calculadora en vivo](https://guillermosoftwareengineer.github.io/calculadora2025/#/) · [Repositorio](https://github.com/guillermoSoftwareEngineer/calculadora2025)
 
-## Tecnologías utilizadas
+![Cálculo trifásico resistivo de 220 V y 10 A: 3810,51 W](portfolio/images/calculadora-resultado.png)
 
-- Angular
-- TypeScript
-- HTML
-- CSS
-- JavaScript
+## Desafío
 
-## Arquitectura y organización
+Traducir más de 10 años de experiencia en energía regulada y UPS a una herramienta de software con cálculos verificables. Como tecnólogo en electrónica y electricista, Guillermo Vásquez conecta el criterio de campo con la implementación: distinguir tensión de línea y de fase, resistencia e impedancia, y potencia activa y aparente antes de calcular.
 
-El proyecto está organizado bajo principios de modularización para mantener claridad, escalabilidad y separación de responsabilidades. La lógica de cálculo se encuentra implementada en servicios específicos. Los componentes manejan la presentación y la interacción con el usuario. Los formularios se gestionan mediante Reactive Forms para asegurar validación y control total de los datos.
+El objetivo es reducir errores de interpretación y unidades al contrastar cálculos. No se afirma una reducción medida de errores en instalaciones ni una validación mediante equipos de laboratorio.
 
-## Retos abordados y aprendizajes
+## Enfoque
 
-1. Implementación de cálculos eléctricos dinámicos con TypeScript.
-2. Gestión de estado y validación mediante formularios reactivos.
-3. Diseño de una interfaz clara para usuarios no técnicos.
-4. Modularización del proyecto para mejorar la mantenibilidad.
-5. Separación de lógica y presentación siguiendo buenas prácticas de Angular.
+- Cinco módulos: monofásico resistivo, trifásico resistivo, AC con factor de potencia, velocidad angular/RLC y AC trifásico general.
+- Funciones TypeScript independientes de Angular en `equations.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
+- Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
+- Pruebas Jasmine en Karma/ChromeHeadless: casos conocidos, rutas alternativas de cálculo, cargas inductivas y capacitivas, unidades y flujo de usuario.
+- Workflow de GitHub Actions que exige pruebas y compilación antes de publicar en Pages.
 
-## Instalación y ejecución del proyecto
+Todo el cálculo ocurre en el navegador. No hay backend, API propia, cuentas ni persistencia del historial. Angular en este proyecto y Next.js/React en el portafolio muestran versatilidad entre frameworks.
 
-Clonar el repositorio:
+## Resultado
+
+Una aplicación con ejemplos ejecutables, fórmulas visibles y conversiones SI, acompañada de pruebas reproducibles. La revisión v1.0 corrige las relaciones trifásicas, reemplaza expresiones inconsistentes o duplicadas de AC General por un catálogo verificable, distingue W de kW y conserva el signo de la potencia reactiva capacitiva.
+
+La evidencia es la suite de pruebas y el build; no equivale a certificar una instalación, simular una UPS o medir telemetría. El ejemplo trifásico rápido representa una carga resistiva, no un motor con factor de potencia desconocido.
+
+Validación local del 18 de octubre de 2026: **224 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (390 px).
+
+## Convenciones eléctricas
+
+Valores RMS en régimen sinusoidal y cargas pasivas. No se modelan delta, desequilibrios, transitorios ni armónicos de UPS.
+
+| Módulo | Convención |
+| --- | --- |
+| Monofásico | Carga resistiva, cos φ = 1; P = VI = I²R = V²/R. |
+| Trifásico | Estrella equilibrada resistiva; V de línea, I de línea (= I de fase), R por fase y P total. |
+| AC coseno de φ | Circuito monofásico equivalente; R es la parte resistiva de Z, no su módulo. P = VI cos φ. |
+| Velocidad angular | RLC serie: ω = 2πf, XL = ωL, XC = 1/(ωC); se entrega el módulo de Z. |
+| AC General | Estrella equilibrada; V de línea, I de línea, R/X/Z por fase, potencias totales. X y Q inductivos positivos y capacitivos negativos. |
+
+En estrella resistiva: `I = V/(√3 R)`, `P = √3 VI = V²/R = 3I²R`, `R = V/(√3 I) = P/(3I²)` y `V = √(PR)`.
+
+En AC trifásico: `S = √3 VI`, `P = S cos φ = 3I²R`, `Q = S sen φ = 3I²X`. En AC monofásico, `R = |Z| cos φ`, por lo que `P = (V cos φ)²/R` sí es válida cuando R > 0. Con |Z| en el denominador corresponde `P = V² cos φ/|Z|`.
+
+Referencia de potencias: [Electrical Installation Guide de Schneider Electric](https://www.electrical-installation.org/enwiki/Definition_of_reactive_power). Las relaciones resistivas se derivan aplicando la ley de Ohm por fase.
+
+### Unidades y límites
+
+V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos `kW`, `kVA` y `kVAR` esperan kilounidades; `W`, `VA` y `VAR`, unidades base. Los resultados KW/KVA/KVAR se normalizan a W/VA/VAR antes de aplicar prefijos SI.
+
+cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan entradas no finitas, divisiones por cero, raíces no reales y ciertas incompatibilidades como P > S. La validación no comprueba todas las relaciones posibles de un circuito. Algunas rutas no son aplicables en extremos como cos φ = 0; otras, como P = VI cos φ, sí permiten calcularlos.
+
+### Casos reproducibles
+
+| Caso | Entradas | Resultado |
+| --- | --- | --- |
+| Monofásico resistivo | V = 120 V, R = 10 Ω | I = 12 A; P = 1440 W |
+| Estrella resistiva | V = 100√3 V, R = 10 Ω/fase | I = 10 A; P = 3000 W |
+| AC monofásico | V = 100 V, R = 8 Ω, X = 6 Ω | Z = 10 Ω; I = 10 A; P = 800 W; S = 1000 VA |
+| AC estrella | V = 100√3 V, R = 8 Ω/fase, X = ±6 Ω/fase | I = 10 A; P = 2400 W; Q = ±1800 VAR; S = 3000 VA |
+| RLC serie | R = 3 Ω, XL = 9 Ω, XC = 5 Ω | módulo Z = 5 Ω |
+
+## Ejecutar y validar
 
 ```bash
-git clone https://github.com/guillermoSoftwareEngineer/calculadora2025
-```
-
-Instalar dependencias:
-
-```bash
-npm install
-```
-
-Ejecutar el servidor de desarrollo:
-
-```bash
-ng serve
-```
-
-Abrir en el navegador:
-
-http://localhost:4200/
-
-## Validacion y despliegue
-
-`npm start` sirve el desarrollo en `http://localhost:4200/`. La compilacion de produccion utiliza `/calculadora2025/` para GitHub Pages.
-
-```bash
-npm test -- --watch=false --browsers=ChromeHeadless
+npm ci
+npm start
+npm run test:ci
 npm run build:pages
 ```
 
-El build de Pages queda en la raiz de `docs/`, con `index.html`, sus recursos y `404.html`. Para publicar ese mismo build en la rama `gh-pages`:
+Desarrollo en `http://localhost:4200/`. Las pruebas necesitan Chrome/Chromium; definir `CHROME_BIN` si no se detecta. El build usa `/calculadora2025/` y prepara `docs/index.html`, recursos, `.nojekyll` y `404.html`.
 
-```bash
-npm run deploy:pages
-```
+## Publicación
 
-GitHub Pages debe servir la rama `gh-pages` desde `/ (root)`. Tambien puede servir `main` desde `/docs`, que contiene los mismos recursos.
+[pages.yml](.github/workflows/pages.yml) valida los pull requests. Al subir cambios a `main`, o ejecutarlo manualmente en `main`, publica después de pasar Karma y el build. Configurar **Settings → Pages → Source → GitHub Actions**. El workflow local debe subirse al repositorio para activarse.
 
-## Enlaces del proyecto
+Alternativa: `npm run deploy:pages` ejecuta pruebas y build antes de publicar en `gh-pages`; en ese modo Pages debe servir `gh-pages` desde `/ (root)`. Elegir un solo mecanismo. [Documentación de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-Código fuente:
-https://github.com/guillermoSoftwareEngineer/calculadora2025
+## Roadmap
 
-Versión en GitHub Pages:
-https://guillermosoftwareengineer.github.io/calculadora2025/#/
+- Historial local y exportación de cálculos.
+- Migración a Reactive Forms para centralizar validadores y estado.
+- API de cálculo con contratos y validación compartida.
+- Delta y cargas desequilibradas como modelos explícitos con nuevas pruebas.
+- Actualización de Angular y dependencias con verificación de compatibilidad.
+
+## Portafolio
+
+Material de integración: [portfolio/](portfolio/). Título de tarjeta: **Energía regulada · Calculadora eléctrica**, estado **v1.0**, pila real, captura, enlace a la aplicación y repositorio. Guillermo preparará el video posteriormente.
+
+Temas de GitHub: `angular`, `typescript`, `electrical-engineering`, `calculator`. Son metadatos del repositorio; escribirlos aquí no los aplica automáticamente.
+
+Se pueden sincronizar conservando los existentes con `node scripts/github-topics.mjs`, usando `GH_TOKEN` o la autenticación de Git configurada en Windows.
+
+## Copiar y compartir cálculos
+
+El panel de resultado muestra la fórmula aplicada y las unidades. **Copiar resultado** incluye fórmula, entradas y resultado; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
+
+El formato es `#/?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. Se mantiene `withHashLocation()` y el enlace existente `#/`. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+
+Editar una entrada oculta el resultado anterior hasta recalcular. Los campos llevan unidad, etiqueta e `inputmode`; los resultados y mensajes de copia se anuncian mediante regiones accesibles. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
+
+## SEO y alcance de esta entrega
+
+La página principal incluye canonical, Open Graph, Twitter Card y JSON-LD `SoftwareApplication`, con una captura propia y URLs de GitHub Pages. El sitemap contiene solo la página realmente existente, sin rutas ficticias ni fragmentos de cálculo.
+
+`robots.txt` se distribuye con el proyecto, pero los buscadores consultan el archivo en la raíz del **dominio**, no en `/calculadora2025/robots.txt`. Para que sus directivas tengan efecto habría que integrarlas en `https://guillermosoftwareengineer.github.io/robots.txt`, fuera de este repositorio. El sitemap se puede enviar directamente a Search Console.
+
+La migración a history, las rutas por herramienta y el prerenderizado requieren una decisión separada: [plan e impacto sobre los enlaces](SEO-PLAN.md). No se ha cambiado el enrutamiento ni modificado el portafolio.
+
+## Licencia y atribución
+
+[MIT](LICENSE), Copyright © 2026 **Guillermo Vásquez**. Al copiar, replicar o distribuir el software o partes sustanciales, conserva este aviso de autoría y el texto de la licencia. Se solicita además incluir un crédito visible y un enlace al proyecto original en las réplicas; esta petición no añade restricciones al texto estándar MIT.
+
+Crédito sugerido: «Basado en la Calculadora eléctrica de Guillermo Vásquez, Ingeniero de Sistemas Aplicados».

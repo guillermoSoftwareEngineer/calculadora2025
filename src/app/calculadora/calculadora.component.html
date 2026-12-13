@@ -5,7 +5,6 @@
   <a
     class="logo"
     href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#top"
-    (click)="closeMenu()"
   >
     <span class="logo-mark">
       <svg width="14" height="11" viewBox="0 0 14 11" fill="none" aria-hidden="true">
@@ -16,115 +15,56 @@
     Guillermo Vásquez
   </a>
 
-  <ul class="nav-links" [class.open]="isOpen" id="navLinks">
+  <ul class="nav-links" id="navLinks">
     <li>
-      <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#approach" (click)="closeMenu()">
-        Enfoque
-      </a>
-    </li>
-    <li>
-      <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#projects" (click)="closeMenu()">
-        Evidencia
-      </a>
-    </li>
-    <li>
-      <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#about" (click)="closeMenu()">
-        Sobre Mí
-      </a>
-    </li>
-    <li>
-      <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#contact" (click)="closeMenu()">
-        Contacto
+      <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/#projects">
+        ← Volver al portafolio
       </a>
     </li>
   </ul>
-
-  <button
-    class="menu-btn"
-    [class.open]="isOpen"
-    id="menuBtn"
-    aria-label="Abrir menú"
-    [attr.aria-expanded]="isOpen"
-    (click)="toggleMenu()"
-  >
-    <span class="burger-icon" aria-hidden="true">
-      <span class="bun-top"></span>
-      <span class="patty"></span>
-      <span class="bun-bot"></span>
-    </span>
-    <span class="burger-label" id="burgerLabel">{{ isOpen ? 'CERRAR' : 'MENU' }}</span>
-  </button>
 </nav>
 
 <!-- ============================================================
      CONTENIDO PRINCIPAL
      ============================================================ -->
+<a class="skip-link" href="#calculadora" (click)="$event.preventDefault(); calculadora.focus()">Saltar a la calculadora</a>
 <main class="calc-main-wrapper">
 
-  <!-- HERO DE INGENIERÍA / PERFIL MULTIDISCIPLINAR -->
+  <!-- ENCABEZADO COMPACTO: la herramienta debe verse desde la primera pantalla -->
   <section class="calc-hero">
-    <div class="hero-badge">
-      <span class="badge-dot"></span>
-      <span>INGENIERÍA APLICADA · FÍSICA &amp; SOFTWARE</span>
-    </div>
+    <ng-container *ngIf="!tool">
+      <h1 class="hero-title">
+        <span class="tt-w">Calculadora de</span><br>
+        <span class="tt-b">Sistemas Eléctricos</span>
+      </h1>
 
-    <h1 class="hero-title">
-      <span class="tt-w">Cálculo y Análisis de</span><br>
-      <span class="tt-b">Sistemas Eléctricos</span>
-    </h1>
-
-    <p class="hero-description">
-      Desarrollada por <strong>Guillermo Vásquez</strong> — <em>Ingeniero de Software, Tecnólogo en Electrónica y Electricista Profesional</em>.
-      Esta plataforma integra las leyes electromagnéticas fundamentales (sistemas monofásicos, trifásicos, fasores, reactancias y factor de potencia)
-      con una arquitectura reactiva que garantiza rigor analítico, precisión computacional y conversión automática en toda la escala del Sistema Internacional.
-    </p>
-
-    <!-- TARJETAS DE DOMINIO TÉCNICO (ICONOS DE INGENIERÍA ELÉCTRICA Y CIRCUITOS) -->
-    <div class="approach-grid credentials-grid">
-      <article class="a-card">
-        <i class="fas fa-bolt a-icon" aria-hidden="true"></i>
-        <h3>Redes Monofásicas &amp; Trifásicas</h3>
-        <p>
-          Modelado riguroso de potencia activa, reactiva y aparente en sistemas monofásicos y trifásicos equilibrados con factor raíz de 3 (√3).
-        </p>
-      </article>
-
-      <article class="a-card">
-        <i class="fas fa-wave-square a-icon" aria-hidden="true"></i>
-        <h3>Análisis AC &amp; Fasores</h3>
-        <p>
-          Cálculo fasorial de factor de potencia cos(φ), ángulos de desfase y potencias aparentes para diagnóstico de eficiencia de red.
-        </p>
-      </article>
-
-      <article class="a-card">
-        <i class="fas fa-circle-nodes a-icon" aria-hidden="true"></i>
-        <h3>Velocidad Angular &amp; Reactancias</h3>
-        <p>
-          Comportamiento reactivo de inductores (XL), condensadores (XC) e impedancia total (Z) en función de la frecuencia y velocidad angular (ω).
-        </p>
-      </article>
-
-      <article class="a-card">
-        <i class="fas fa-sliders a-icon" aria-hidden="true"></i>
-        <h3>Telemetría SI (Femto a Tera)</h3>
-        <p>
-          Matriz de conversión multiescala automática que transforma magnitudes puras en 10 órdenes del Sistema Internacional en tiempo real.
-        </p>
-      </article>
-    </div>
+      <p class="hero-description">
+        Monofásico, trifásico, factor de potencia y reactancias. Elige el sistema, la variable que quieres calcular y la ecuación.
+      </p>
+    </ng-container>
+    <section *ngIf="tool" class="tool-intro">
+      <h1 class="hero-title">{{ tool.title }}</h1>
+      <p>{{ tool.description }}</p>
+      <p><strong>Convención:</strong> {{ tool.convention }}</p>
+      <p><strong>Fórmula:</strong> <code>{{ tool.formula }}</code></p>
+      <p><strong>Ejemplo resuelto:</strong> {{ tool.example }}</p>
+    </section>
   </section>
 
   <!-- EJEMPLOS RÁPIDOS EN 1-CLIC (PRESETS) -->
+  <nav class="tool-nav" aria-label="Herramientas de cálculo eléctrico">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Todas las herramientas</a>
+    <a *ngFor="let page of toolPages" [routerLink]="['/', page.path]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.title }}</a>
+  </nav>
   <section class="presets-panel">
     <div class="presets-header">
       <span class="presets-tag">// EVALUACIÓN RÁPIDA · PRESETS EN 1-CLIC</span>
       <span class="presets-sub">Carga y calcula casos de uso típicos de inmediato:</span>
     </div>
     <div class="presets-grid">
-      <button type="button" class="btn-preset" (click)="cargarPreset('trifasico-motor')">
+      <button type="button" class="btn-preset" (click)="cargarPreset('trifasico-resistivo')">
         <i class="fas fa-bolt" style="color: #3B82F6;"></i>
-        <span>Motor Trifásico 220V (10A)</span>
+        <span>Carga Trifásica Resistiva 220V (10A)</span>
       </button>
       <button type="button" class="btn-preset" (click)="cargarPreset('monofasico-residencial')">
         <i class="fas fa-plug" style="color: #3B82F6;"></i>
@@ -141,77 +81,11 @@
     </div>
   </section>
 
-  <!-- RECUADRO DE INSTRUCCIONES Y CONVENCIONES TÉCNICAS -->
-  <section class="panel-card instructions-panel">
-    <div class="panel-header">
-      <div class="panel-indicator">
-        <span class="indicator-bar"></span>
-        <span class="panel-tag">GUÍA DE OPERACIÓN</span>
-      </div>
-      <h2 class="panel-title">Instrucciones y Convenciones Técnicas</h2>
-    </div>
-
-    <div class="panel-body">
-      <p class="instructions-intro">
-        Esta calculadora reactiva permite resolver magnitudes en circuitos eléctricos mediante modelos matemáticos normados.
-        Siga el flujo secuencial en 3 fases: <strong>Seleccione el Sistema</strong>, luego la <strong>Variable Objetivo</strong> y finalmente la <strong>Ecuación de Cálculo</strong> adecuada para ingresar los datos.
-      </p>
-
-      <div class="notes-grid">
-        <div class="note-box">
-          <div class="note-title">UNIDADES DE ENTRADA</div>
-          <p>Ingrese siempre valores en la magnitud base: Voltios (V), Amperios (I), Ohmios (Ω) o Vatios (W).</p>
-        </div>
-        <div class="note-box">
-          <div class="note-title">FACTOR DE POTENCIA</div>
-          <p>cos(φ), sen(φ) y tan(φ) son parametrizables dinámicamente; π se calcula rigurosamente como 3.1416.</p>
-        </div>
-        <div class="note-box">
-          <div class="note-title">TELEMETRÍA DE SALIDA</div>
-          <p>El motor entrega automáticamente el resultado expresado en 10 órdenes de magnitud (femto a tera).</p>
-        </div>
-      </div>
-
-      <!-- Símbolos y prefijos organizados -->
-      <div class="symbols-section">
-        <h3 class="subheading-mono">// NOMENCLATURA DE VARIABLES ELÉCTRICAS</h3>
-        <div class="symbols-grid">
-          <div class="sym-item"><span class="sym-code">V</span><span class="sym-desc">Voltaje (Voltios)</span></div>
-          <div class="sym-item"><span class="sym-code">I</span><span class="sym-desc">Corriente (Amperios)</span></div>
-          <div class="sym-item"><span class="sym-code">R</span><span class="sym-desc">Resistencia (Ohmios)</span></div>
-          <div class="sym-item"><span class="sym-code">W</span><span class="sym-desc">Potencia Activa (W)</span></div>
-          <div class="sym-item"><span class="sym-code">kVA</span><span class="sym-desc">Potencia Aparente</span></div>
-          <div class="sym-item"><span class="sym-code">kVAR</span><span class="sym-desc">Potencia Reactiva</span></div>
-          <div class="sym-item"><span class="sym-code">Z</span><span class="sym-desc">Impedancia Total (Ω)</span></div>
-          <div class="sym-item"><span class="sym-code">XL</span><span class="sym-desc">Reactancia Inductiva (Ω)</span></div>
-          <div class="sym-item"><span class="sym-code">XC</span><span class="sym-desc">Reactancia Capacitiva (Ω)</span></div>
-          <div class="sym-item"><span class="sym-code">ω</span><span class="sym-desc">Velocidad Angular (rad/s)</span></div>
-          <div class="sym-item"><span class="sym-code">cos(φ)</span><span class="sym-desc">Factor de Potencia</span></div>
-          <div class="sym-item"><span class="sym-code">f</span><span class="sym-desc">Frecuencia (Hz)</span></div>
-        </div>
-      </div>
-
-      <div class="symbols-section">
-        <h3 class="subheading-mono">// PREFIJOS DEL SISTEMA INTERNACIONAL (SI)</h3>
-        <div class="prefixes-row">
-          <span class="pref-badge"><strong>T</strong> Tera (10¹²)</span>
-          <span class="pref-badge"><strong>G</strong> Giga (10⁹)</span>
-          <span class="pref-badge"><strong>M</strong> Mega (10⁶)</span>
-          <span class="pref-badge"><strong>k</strong> Kilo (10³)</span>
-          <span class="pref-badge"><strong>m</strong> Mili (10⁻³)</span>
-          <span class="pref-badge"><strong>µ</strong> Micro (10⁻⁶)</span>
-          <span class="pref-badge"><strong>n</strong> Nano (10⁻⁹)</span>
-          <span class="pref-badge"><strong>p</strong> Pico (10⁻¹²)</span>
-          <span class="pref-badge"><strong>f</strong> Femto (10⁻¹⁵)</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============================================================
        CALCULADORA INTERACTIVA
        ============================================================ -->
-  <div class="calculadora-container">
+  <div class="calculadora-container" id="calculadora" tabindex="-1" #calculadora>
+    <p *ngIf="errorEnlace" class="error-alert" role="alert">{{ errorEnlace }}</p>
 
     <!-- PASO 1: SELECCIÓN DEL SISTEMA -->
     <div class="opciones-container step-card" id="paso-sistemas">
@@ -281,24 +155,27 @@
       </div>
 
       <!-- Alerta técnica ante errores o indeterminación -->
-      <div class="error-alert" *ngIf="errorMensaje" role="alert">
+      <div class="error-alert" id="error-calculo" *ngIf="errorMensaje" role="alert">
         <i class="fas fa-triangle-exclamation" style="font-size: 1.1rem; color: #EF4444;"></i>
         <span>{{ errorMensaje }}</span>
       </div>
 
-      <form (ngSubmit)="calcular()" class="calc-form">
+      <form (ngSubmit)="calcular()" class="calc-form" novalidate>
         <div class="inputs-grid">
           <!-- Campos dinámicos para cada variable requerida por la fórmula -->
           <div class="form-group" *ngFor="let v of selectedEquation.variables">
             <label [for]="'input_' + v">
               <span class="var-badge">{{ v }}</span>
-              Valor de {{ v }}:
+              Valor de {{ v }} ({{ unidadEntrada(v) }}):
             </label>
             <input
               type="number"
               [id]="'input_' + v"
               [name]="'input_' + v"
               [(ngModel)]="formulario[v]"
+              (ngModelChange)="invalidarResultado()"
+              inputmode="decimal"
+              [attr.aria-describedby]="errorMensaje ? 'error-calculo' : null"
               placeholder="0.00"
               step="any"
               required
@@ -318,6 +195,7 @@
               min="0"
               max="6"
               step="1"
+              inputmode="numeric"
               [(ngModel)]="decimales"
               (ngModelChange)="actualizarDecimales()"
               required
@@ -343,35 +221,118 @@
     <div class="resultado-container step-card" id="paso-resultado" *ngIf="resultado !== null" aria-live="polite">
       <div class="step-badge">
         <span class="step-num">05</span>
-        <span class="step-label">RESULTADO Y TELEMETRÍA DEL SISTEMA</span>
+        <span class="step-label">RESULTADO Y CONVERSIONES</span>
       </div>
 
       <div class="resultado-hero">
+        <p class="result-formula">Fórmula aplicada: <code>{{ selectedEquation?.formula }}</code></p>
         <span class="res-label">VALOR CALCULADO (MAGNITUD BASE)</span>
         <div class="res-display">
           <span class="res-num">{{ resultado | number: ('1.' + (decimales || 0) + '-' + (decimales || 0)) }}</span>
-          <span class="res-unit">{{ unidad }}</span>
+          <span class="res-unit">{{ unidad || '(sin unidad)' }}</span>
         </div>
       </div>
 
-      <!-- Tarjetas de conversiones SI -->
-      <div class="conversiones-section">
-        <h4 class="conversiones-title">// MATRIZ DE ESCALAS DEL SISTEMA INTERNACIONAL</h4>
+      <div class="form-actions result-actions">
+        <button type="button" class="btn-reset" (click)="copiarResultado()">Copiar resultado</button>
+        <button type="button" class="btn-reset" (click)="compartirCalculo()">Copiar enlace del cálculo</button>
+      </div>
+      <p class="action-status" role="status" aria-live="polite">{{ mensajeAccion }}</p>
+      <div *ngIf="enlaceCompartido" class="shared-link">
+        <label for="enlace-calculo">Enlace con los datos del cálculo</label>
+        <input id="enlace-calculo" type="text" readonly [value]="enlaceCompartido" #enlace (focus)="enlace.select()" />
+      </div>
+
+      <!-- Equivalencias en otras escalas (solo para magnitudes con unidad) -->
+      <div class="conversiones-section" *ngIf="unidad">
+        <h4 class="conversiones-title">// EQUIVALENCIAS</h4>
         <div class="conversiones-grid">
-          <div class="conversion-card" *ngFor="let item of conversiones | keyvalue">
+          <div class="conversion-card" *ngFor="let p of prefijosMostrados">
             <div class="card-prefix">
-              <span class="prefix-symbol">{{ item.key }}</span>
-              <span class="prefix-unit">{{ unidad }}</span>
+              <span class="prefix-symbol">{{ simboloPrefijo(p) }}</span>
+              <span class="prefix-unit">{{ unidadBase }}</span>
             </div>
             <div class="prefix-value">
-              {{ item.value | number: ('1.' + decimales + '-' + decimales) }}
+              {{ conversiones[p] }}
             </div>
           </div>
         </div>
+        <button type="button" class="btn-reset btn-scales" (click)="mostrarTodasEscalas = !mostrarTodasEscalas">
+          {{ mostrarTodasEscalas ? 'Ver menos escalas' : 'Ver todas las escalas (femto a tera)' }}
+        </button>
       </div>
     </div>
 
   </div>
+
+  <!-- RECUADRO DE INSTRUCCIONES Y CONVENCIONES TÉCNICAS (PLEGABLE) -->
+  <details class="panel-card instructions-panel">
+    <summary class="panel-header">
+      <div class="panel-header-main">
+        <div class="panel-indicator">
+          <span class="indicator-bar"></span>
+          <span class="panel-tag">GUÍA DE OPERACIÓN</span>
+        </div>
+        <h2 class="panel-title">Instrucciones y convenciones técnicas</h2>
+      </div>
+    </summary>
+
+    <div class="panel-body">
+      <p class="instructions-intro">
+        Resuelve magnitudes de circuitos eléctricos en régimen sinusoidal y valores RMS.
+        Flujo: <strong>sistema</strong> → <strong>variable objetivo</strong> → <strong>ecuación</strong> → datos.
+      </p>
+
+      <div class="notes-grid">
+        <div class="note-box">
+          <div class="note-title">UNIDADES DE ENTRADA</div>
+          <p>V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos kW, kVA y kVAR reciben kilounidades; sus equivalencias se calculan desde W, VA o VAR.</p>
+        </div>
+        <div class="note-box">
+          <div class="note-title">FACTOR DE POTENCIA</div>
+          <p>cos(φ) entre 0 y 1; sen(φ) entre −1 y 1. X, VAR y tan(φ) pueden ser negativos para cargas capacitivas. Se usan Math.PI y Math.sqrt(3).</p>
+        </div>
+        <div class="note-box">
+          <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y AC General usan estrella equilibrada: V de línea, I de línea, R/X/Z por fase y potencias totales. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan delta, desequilibrios ni armónicos de UPS.</p>
+        </div>
+      </div>
+
+      <!-- Símbolos y prefijos organizados -->
+      <div class="symbols-section">
+        <h3 class="subheading-mono">// NOMENCLATURA DE VARIABLES ELÉCTRICAS</h3>
+        <div class="symbols-grid">
+          <div class="sym-item"><span class="sym-code">V</span><span class="sym-desc">Voltaje (Voltios)</span></div>
+          <div class="sym-item"><span class="sym-code">I</span><span class="sym-desc">Corriente (Amperios)</span></div>
+          <div class="sym-item"><span class="sym-code">R</span><span class="sym-desc">Resistencia (Ohmios)</span></div>
+          <div class="sym-item"><span class="sym-code">W</span><span class="sym-desc">Potencia Activa (W)</span></div>
+          <div class="sym-item"><span class="sym-code">kVA</span><span class="sym-desc">Potencia Aparente</span></div>
+          <div class="sym-item"><span class="sym-code">kVAR</span><span class="sym-desc">Potencia Reactiva</span></div>
+          <div class="sym-item"><span class="sym-code">Z</span><span class="sym-desc">Impedancia Total (Ω)</span></div>
+          <div class="sym-item"><span class="sym-code">XL</span><span class="sym-desc">Reactancia Inductiva (Ω)</span></div>
+          <div class="sym-item"><span class="sym-code">XC</span><span class="sym-desc">Reactancia Capacitiva (Ω)</span></div>
+          <div class="sym-item"><span class="sym-code">ω</span><span class="sym-desc">Velocidad Angular (rad/s)</span></div>
+          <div class="sym-item"><span class="sym-code">cos(φ)</span><span class="sym-desc">Factor de Potencia</span></div>
+          <div class="sym-item"><span class="sym-code">f</span><span class="sym-desc">Frecuencia (Hz)</span></div>
+        </div>
+      </div>
+
+      <div class="symbols-section">
+        <h3 class="subheading-mono">// PREFIJOS DEL SISTEMA INTERNACIONAL (SI)</h3>
+        <div class="prefixes-row">
+          <span class="pref-badge"><strong>T</strong> Tera (10¹²)</span>
+          <span class="pref-badge"><strong>G</strong> Giga (10⁹)</span>
+          <span class="pref-badge"><strong>M</strong> Mega (10⁶)</span>
+          <span class="pref-badge"><strong>k</strong> Kilo (10³)</span>
+          <span class="pref-badge"><strong>m</strong> Mili (10⁻³)</span>
+          <span class="pref-badge"><strong>µ</strong> Micro (10⁻⁶)</span>
+          <span class="pref-badge"><strong>n</strong> Nano (10⁻⁹)</span>
+          <span class="pref-badge"><strong>p</strong> Pico (10⁻¹²)</span>
+          <span class="pref-badge"><strong>f</strong> Femto (10⁻¹⁵)</span>
+        </div>
+      </div>
+    </div>
+  </details>
 
   <!-- ============================================================
        BANNER DE RETORNO AL PORTAFOLIO PRINCIPAL (PRE-FOOTER)
@@ -443,5 +404,5 @@
     </a>
   </div>
 
-  <p>© 2026 Guillermo Vásquez · Ingeniero de Sistemas Aplicados</p>
+  <p>© 2026 Guillermo Vásquez · Ingeniero de Software</p>
 </footer>

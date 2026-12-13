@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /calculadora2025/
+
+Sitemap: https://guillermosoftwareengineer.github.io/calculadora2025/sitemap.xml

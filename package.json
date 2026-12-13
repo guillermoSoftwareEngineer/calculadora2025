@@ -1,14 +1,29 @@
 {
   "name": "calculadora-electrica",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Calculadora eléctrica monofásica, trifásica y AC de Guillermo Vásquez, Ingeniero de Sistemas Aplicados.",
+  "author": "Guillermo Vásquez — Ingeniero de Sistemas Aplicados",
+  "license": "MIT",
+  "homepage": "https://guillermosoftwareengineer.github.io/calculadora2025/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guillermoSoftwareEngineer/calculadora2025.git"
+  },
+  "keywords": [
+    "angular",
+    "typescript",
+    "electrical-engineering",
+    "calculator"
+  ],
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "build:pages": "ng build --configuration production && node scripts/prepare-pages.mjs",
-    "deploy:pages": "npm run build:pages && gh-pages -d docs --dotfiles -m \"Actualizacion calculadora nuevo despliegue build\"",
+    "deploy:pages": "npm run test:ci && npm run build:pages && gh-pages -d docs --dotfiles -m \"Actualizacion calculadora validada\"",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,
   "dependencies": {
@@ -19,7 +34,9 @@
     "@angular/forms": "^17.3.0",
     "@angular/platform-browser": "^17.3.0",
     "@angular/platform-browser-dynamic": "^17.3.0",
+    "@angular/platform-server": "17.3.12",
     "@angular/router": "^17.3.0",
+    "@angular/ssr": "17.3.17",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.14.3"

@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CalculadoraComponent } from './calculadora.component';
+import { encodeCalculation } from './share-state';
+import { provideRouter } from '@angular/router';
 
 describe('Calculadora: renderizado y flujo de usuario', () => {
   let fixture: ComponentFixture<CalculadoraComponent>;
@@ -7,7 +9,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   let page: HTMLElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [CalculadoraComponent] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [CalculadoraComponent], providers: [provideRouter([])] }).compileComponents();
     fixture = TestBed.createComponent(CalculadoraComponent);
     component = fixture.componentInstance;
     page = fixture.nativeElement;
@@ -16,15 +18,12 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     await fixture.whenStable();
   });
 
-  it('renderiza los cinco sistemas y abre y cierra el menu', () => {
+  it('renderiza los cinco sistemas y muestra la herramienta antes que la guía', () => {
     expect(page.querySelectorAll('.btn-option').length).toBe(5);
-    const menu = page.querySelector<HTMLButtonElement>('#menuBtn')!;
-    menu.click();
-    fixture.detectChanges();
-    expect(menu.getAttribute('aria-expanded')).toBe('true');
-    menu.click();
-    fixture.detectChanges();
-    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    const herramienta = page.querySelector('#paso-sistemas')!;
+    const guia = page.querySelector('.instructions-panel')!;
+    // la herramienta debe aparecer antes que la guía en el documento
+    expect(herramienta.compareDocumentPosition(guia) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('renderiza resultados y conversiones para los cuatro ejemplos', () => {
@@ -74,5 +73,125 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.resetearFormulario();
     fixture.detectChanges();
     expect(page.querySelector('.error-alert')).toBeNull();
+  });
+
+  it('muestra kW como kW, convierte a W en las equivalencias y permite expandir escalas', () => {
+    component.seleccionarOpcion('Análisis AC General');
+    component.seleccionarSubopcion('KW');
+    component.seleccionarSubsubopcion(0);
+    component.formulario = { kVA: 3, 'cos(φ)': 0.8 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(component.resultado).toBeCloseTo(2.4, 8);
+    expect(component.unidad).toBe('kW');
+    expect(component.unidadBase).toBe('W');
+    expect(component.conversiones.base).toBe('2400.00');
+    expect(component.conversiones.k).toBe('2.40');
+    expect(page.querySelector('.res-unit')?.textContent?.trim()).toBe('kW');
+    expect(page.querySelectorAll('.conversion-card').length).toBe(4);
+    page.querySelector<HTMLButtonElement>('.btn-scales')!.click();
+    fixture.detectChanges();
+    expect(page.querySelectorAll('.conversion-card').length).toBe(10);
+  });
+
+  it('rechaza factores imposibles, entradas infinitas y potencias incompatibles', () => {
+    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarSubopcion('Potencia');
+    component.seleccionarSubsubopcion(0);
+    for (const values of [{ V: 100, I: 10, 'cos(φ)': 1.2 }, { V: Infinity, I: 10, 'cos(φ)': 0.8 }, { V: -100, I: 10, 'cos(φ)': 0.8 }]) {
+      component.formulario = values;
+      component.calcular();
+      expect(component.resultado).toBeNull();
+      expect(component.errorMensaje).not.toBeNull();
+    }
+    component.seleccionarSubopcion('coseno de φ');
+    component.seleccionarSubsubopcion(1);
+    component.formulario = { W: 2000, VA: 1000 };
+    component.calcular();
+    expect(component.resultado).toBeNull();
+  });
+
+  it('conserva el signo capacitivo y la notación científica en pantalla', () => {
+    component.seleccionarOpcion('Análisis AC General');
+    component.seleccionarSubopcion('KVAR');
+    component.seleccionarSubsubopcion(0);
+    component.formulario = { kVA: 3, 'sen(φ)': -0.6 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(component.resultado).toBeCloseTo(-1.8, 8);
+    expect(component.unidad).toBe('kVAR');
+    expect(component.unidadBase).toBe('VAR');
+    expect(component.conversiones.base).toBe('-1800.00');
+    expect(component.conversiones.k).toBe('-1.80');
+    expect(page.querySelector('.conversiones-grid')?.textContent).toContain('e-');
+  });
+
+  it('normaliza decimales al rango entero permitido', () => {
+    component.decimales = 2.7;
+    component.actualizarDecimales();
+    expect(component.decimales).toBe(2);
+    component.decimales = 50;
+    component.actualizarDecimales();
+    expect(component.decimales).toBe(6);
+  });
+
+  it('muestra fórmula junto al resultado y copia datos y unidades', async () => {
+    component.cargarPreset('trifasico-resistivo');
+    fixture.detectChanges();
+    expect(page.querySelector('.result-formula')?.textContent).toContain('W = V * I * sqrt(3)');
+    const copy = spyOn(component, 'escribirPortapapeles').and.resolveTo();
+    await component.copiarResultado();
+    expect(copy).toHaveBeenCalledWith(jasmine.stringMatching('V = 220 V; I = 10 A'));
+    expect(copy.calls.mostRecent().args[0]).toContain('3810.51 W');
+    expect(component.mensajeAccion).toContain('copiados');
+  });
+
+  it('restaura un enlace y recalcula sin confiar en un resultado de la URL', () => {
+    const equation = component.acGeneralEquations['W'][0];
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC General', target: 'W',
+      equation, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, decimals: 3 });
+    component.restaurarEnlace(url + '&resultado=1');
+    expect(component.resultado).toBeCloseTo(5144.190898, 5);
+    expect(component.decimales).toBe(3);
+    expect(component.selectedEquation).toBe(equation);
+  });
+
+  it('ofrece un enlace seleccionable cuando el portapapeles falla', async () => {
+    component.cargarPreset('monofasico-residencial');
+    spyOn(component, 'escribirPortapapeles').and.rejectWith(new Error('Sin permiso'));
+    await component.compartirCalculo();
+    fixture.detectChanges();
+    expect(component.enlaceCompartido).toContain('v=120&r=10');
+    expect(page.querySelector<HTMLInputElement>('#enlace-calculo')?.readOnly).toBeTrue();
+    expect(component.mensajeAccion).toContain('Selecciona y copia');
+    await component.copiarResultado();
+    expect(component.mensajeAccion).toContain('no permitió copiar');
+  });
+
+  it('invalida el resultado al editar entradas y mantiene inputmode decimal', async () => {
+    component.cargarPreset('monofasico-residencial');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = page.querySelector<HTMLInputElement>('#input_R')!;
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+    input.value = '20';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(component.resultado).toBeNull();
+    expect(page.querySelector('#paso-resultado')).toBeNull();
+    component.calcular();
+    expect(component.resultado).toBe(6);
+  });
+
+  it('presenta un error visible para enlaces incompatibles y rechaza valores físicos inválidos', () => {
+    component.restaurarEnlace('https://example.com/#/?calc=99');
+    fixture.detectChanges();
+    expect(component.errorEnlace).toContain('incompleto');
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC General', target: 'W',
+      equation: component.acGeneralEquations['W'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, decimals: 2 });
+    component.restaurarEnlace(url);
+    expect(component.resultado).toBeNull();
+    expect(component.errorMensaje).not.toBeNull();
   });
 });

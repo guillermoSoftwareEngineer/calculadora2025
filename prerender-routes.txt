@@ -1,0 +1,6 @@
+/
+/monofasico/
+/potencia-trifasica/
+/factor-de-potencia/
+/impedancia/
+/analisis-ac/
