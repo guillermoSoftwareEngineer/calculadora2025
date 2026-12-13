@@ -37,6 +37,41 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     });
   });
 
+  it('guía un paso a la vez con el ejemplo de 220 V y 10 A precargado', async () => {
+    const visibles = () => ['sistemas', 'variables', 'formulas', 'formulario'].filter(id => page.querySelector('#paso-' + id));
+    const pulsar = (texto: string) => {
+      Array.from(page.querySelectorAll('button')).find(b => b.textContent?.trim() === texto)!.click();
+      fixture.detectChanges();
+    };
+    expect(visibles()).toEqual(['sistemas']);
+    expect(component.resultado).toBeNull();
+    pulsar('Continuar');
+    expect(visibles()).toEqual(['variables']);
+    pulsar('Continuar');
+    expect(visibles()).toEqual(['formulas']);
+    pulsar('Continuar');
+    await fixture.whenStable();
+    expect(visibles()).toEqual(['formulario']);
+    expect(page.querySelector<HTMLInputElement>('#input_V')!.value).toBe('220');
+    expect(page.querySelector<HTMLInputElement>('#input_I')!.value).toBe('10');
+    pulsar('CALCULAR MAGNITUD');
+    expect(page.querySelector('.res-num')?.textContent).toBe('3.810,51');
+    expect(page.querySelector('.sr-only[role=status]')?.textContent).toBe('Resultado: 3.810,51 W');
+    pulsar('Atrás');
+    expect(visibles()).toEqual(['formulas']);
+    expect(page.querySelector('#paso-resultado')).toBeNull();
+  });
+
+  it('al cambiar de sistema descarta el ejemplo y no deja saltar pasos', () => {
+    component.seleccionarOpcion('Sistemas monofásicos');
+    fixture.detectChanges();
+    expect(component.paso).toBe(2);
+    expect(component.selectedEquation).toBeNull();
+    component.irAPaso(4);
+    expect(component.paso).toBe(2);
+    expect(page.querySelectorAll<HTMLButtonElement>('.paso')[3].disabled).toBeTrue();
+  });
+
   it('permite recorrer todos los sistemas, variables y formulas sin errores de plantilla', () => {
     for (const system of component.opcionesPrincipales) {
       component.seleccionarOpcion(system);

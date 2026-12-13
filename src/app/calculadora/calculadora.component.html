@@ -87,8 +87,29 @@
   <div class="calculadora-container" id="calculadora" tabindex="-1" #calculadora>
     <p *ngIf="errorEnlace" class="error-alert" role="alert">{{ errorEnlace }}</p>
 
+    <p class="sr-only" role="status">{{ resultado === null ? '' : 'Resultado: ' + resultadoFormateado + ' ' + unidad }}</p>
+
+    <ol class="pasos" aria-label="Pasos del cálculo">
+      <li *ngFor="let p of pasos">
+        <button
+          type="button"
+          class="paso"
+          [class.active]="p.numero === paso"
+          [attr.aria-current]="p.numero === paso ? 'step' : null"
+          [disabled]="p.numero > pasoMaximo"
+          (click)="irAPaso(p.numero)"
+        >
+          <span class="paso-num">{{ p.numero }}</span> {{ p.nombre }}
+        </button>
+      </li>
+    </ol>
+
+    <p class="aviso-ejemplo" *ngIf="paso === 1 && !tool">
+      Viene cargado un ejemplo: carga trifásica resistiva de 220 V y 10 A. Pulsa Continuar para recorrerlo o elige otro sistema.
+    </p>
+
     <!-- PASO 1: SELECCIÓN DEL SISTEMA -->
-    <div class="opciones-container step-card" id="paso-sistemas">
+    <div class="opciones-container step-card" id="paso-sistemas" tabindex="-1" *ngIf="paso === 1">
       <div class="step-badge">
         <span class="step-num">01</span>
         <span class="step-label">SELECCIONA EL SISTEMA DE ANÁLISIS</span>
@@ -104,10 +125,13 @@
           {{ opcion }}
         </button>
       </div>
+      <div class="form-actions paso-acciones">
+        <button type="button" class="btn-calculate" [disabled]="pasoMaximo < 2" (click)="irAPaso(2)">Continuar</button>
+      </div>
     </div>
 
     <!-- PASO 2: SUBOPCIONES (VARIABLE A CALCULAR) -->
-    <div class="subopciones-container step-card" id="paso-variables" *ngIf="opcionSeleccionada">
+    <div class="subopciones-container step-card" id="paso-variables" tabindex="-1" *ngIf="paso === 2 && opcionSeleccionada">
       <div class="step-badge">
         <span class="step-num">02</span>
         <span class="step-label">SELECCIONA LA VARIABLE OBJETIVO: {{ opcionSeleccionada }}</span>
@@ -122,10 +146,14 @@
           {{ subopcion }}
         </button>
       </div>
+      <div class="form-actions paso-acciones">
+        <button type="button" class="btn-reset" (click)="irAPaso(1)">Atrás</button>
+        <button type="button" class="btn-calculate" [disabled]="pasoMaximo < 3" (click)="irAPaso(3)">Continuar</button>
+      </div>
     </div>
 
     <!-- PASO 3: SELECCIÓN DE LA FÓRMULA -->
-    <div class="subsubopciones-container step-card" id="paso-formulas" *ngIf="subopcionSeleccionada">
+    <div class="subsubopciones-container step-card" id="paso-formulas" tabindex="-1" *ngIf="paso === 3 && subopcionSeleccionada">
       <div class="step-badge">
         <span class="step-num">03</span>
         <span class="step-label">SELECCIONA LA ECUACIÓN DISPONIBLE</span>
@@ -140,10 +168,14 @@
           <app-formula [formula]="eq.formula"></app-formula>
         </button>
       </div>
+      <div class="form-actions paso-acciones">
+        <button type="button" class="btn-reset" (click)="irAPaso(2)">Atrás</button>
+        <button type="button" class="btn-calculate" [disabled]="pasoMaximo < 4" (click)="irAPaso(4)">Continuar</button>
+      </div>
     </div>
 
     <!-- FORMULARIO DE ENTRADA DE DATOS -->
-    <div class="formulario-container step-card" id="paso-formulario" *ngIf="selectedEquation">
+    <div class="formulario-container step-card" id="paso-formulario" tabindex="-1" *ngIf="paso === 4 && selectedEquation">
       <div class="step-badge">
         <span class="step-num">04</span>
         <span class="step-label">INGRESO DE PARÁMETROS TÉCNICOS</span>
@@ -207,6 +239,7 @@
         </div>
 
         <div class="form-actions">
+          <button type="button" class="btn-reset" (click)="irAPaso(3)">Atrás</button>
           <button type="submit" class="btn-calculate">
             <i class="fas fa-calculator" aria-hidden="true"></i>
             CALCULAR MAGNITUD
@@ -221,9 +254,8 @@
     </div>
 
     <!-- RESULTADO Y PANEL DE CONVERSIONES -->
-    <div class="resultado-container step-card" id="paso-resultado" *ngIf="resultado !== null" aria-live="polite">
+    <div class="resultado-container step-card" id="paso-resultado" *ngIf="paso === 4 && resultado !== null">
       <div class="step-badge">
-        <span class="step-num">05</span>
         <span class="step-label">RESULTADO Y CONVERSIONES</span>
       </div>
 

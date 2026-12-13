@@ -61,7 +61,10 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.subopcionSeleccionada = this.tool.target;
       this.selectedEquation = this.getSubsubopciones()[this.tool.equationIndex];
       this.formulario = { ...this.tool.inputs };
+      this.paso = 4;
       this.calcular();
+    } else {
+      this.precargarEjemplo();
     }
     if (this.route) {
       this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
@@ -109,6 +112,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.selectedEquation = state.equation;
       this.formulario = state.inputs;
       this.decimales = state.decimals;
+      this.paso = 4;
       this.calcular();
     } catch (error) {
       this.resetearFormulario();
@@ -234,36 +238,69 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     return this.selectedEquation ? this.selectedEquation.variables : [];
   }
 
+  /* Flujo guiado: se muestra un solo paso a la vez */
+
+  readonly pasos = [
+    { numero: 1, nombre: 'Sistema', id: 'paso-sistemas' },
+    { numero: 2, nombre: 'Variable', id: 'paso-variables' },
+    { numero: 3, nombre: 'Ecuación', id: 'paso-formulas' },
+    { numero: 4, nombre: 'Datos y resultado', id: 'paso-formulario' }
+  ];
+  paso = 1;
+
+  /** Último paso al que se puede entrar con lo elegido hasta ahora. */
+  get pasoMaximo(): number {
+    return this.selectedEquation ? 4 : this.subopcionSeleccionada ? 3 : this.opcionSeleccionada ? 2 : 1;
+  }
+
+  irAPaso(numero: number): void {
+    if (numero < 1 || numero > this.pasoMaximo) return;
+    this.paso = numero;
+    this.scrollHacia(this.pasos[numero - 1].id, true);
+  }
+
+  /** Deja elegido y escrito el caso de 220 V y 10 A, sin calcularlo, para recorrerlo paso a paso. */
+  private precargarEjemplo(): void {
+    this.opcionSeleccionada = 'Sistemas trifásicos';
+    this.subopcionSeleccionada = 'Vatios';
+    this.selectedEquation = this.trifasicoEquations['Vatios'][0];
+    this.formulario = { V: 220, I: 10 };
+  }
+
   /*Lógica de selección y navegación contextual*/
 
-  scrollHacia(id: string): void {
+  scrollHacia(id: string, enfocar = false): void {
     if (typeof window !== 'undefined') {
       setTimeout(() => {
         const el = document.getElementById(id);
         if (el) {
           el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+          // El botón pulsado desaparece al cambiar de paso; el foco sigue al paso nuevo.
+          if (enfocar) el.focus({ preventScroll: true });
         }
       }, 60);
     }
   }
 
   seleccionarOpcion(opcion: string): void {
+    if (opcion === this.opcionSeleccionada) { this.irAPaso(2); return; }
     this.opcionSeleccionada = opcion;
     this.subopcionSeleccionada = null;
     this.subsubopcionSeleccionada = null;
     this.resetearFormulario();
     this.selectedEquation = null;
     this.errorMensaje = null;
-    this.scrollHacia('paso-variables');
+    this.irAPaso(2);
   }
 
   seleccionarSubopcion(subopcion: string): void {
+    if (subopcion === this.subopcionSeleccionada) { this.irAPaso(3); return; }
     this.subopcionSeleccionada = subopcion;
     this.subsubopcionSeleccionada = null;
     this.resetearFormulario();
     this.selectedEquation = null;
     this.errorMensaje = null;
-    this.scrollHacia('paso-formulas');
+    this.irAPaso(3);
   }
 
   getSubsubopciones(): Equation[] {
@@ -288,6 +325,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   seleccionarSubsubopcion(index: number): void {
     if (!this.subopcionSeleccionada) { return; }
+    if (this.getSubsubopciones()[index] === this.selectedEquation) { this.irAPaso(4); return; }
     switch (this.opcionSeleccionada) {
       case 'Sistemas monofásicos':
         this.selectedEquation = this.monofasicoEquations[this.subopcionSeleccionada][index];
@@ -307,12 +345,13 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     }
     this.resetearFormulario(true);
     this.errorMensaje = null;
-    this.scrollHacia('paso-formulario');
+    this.irAPaso(4);
   }
 
   /* Presets rápidos para reclutadores y evaluaciones en 1-clic */
   cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
     this.errorMensaje = null;
+    this.paso = 4;
     if (tipo === 'trifasico-resistivo') {
       this.opcionSeleccionada = 'Sistemas trifásicos';
       this.subopcionSeleccionada = 'Vatios';
