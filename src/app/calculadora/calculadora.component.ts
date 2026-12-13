@@ -369,6 +369,15 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
           return;
         }
       }
+      // Margen del 2 % para admitir valores redondeados por el usuario.
+      const cos = inputs['cos(φ)'], sen = inputs['sen(φ)'], tan = inputs['tan(φ)'];
+      const identidad = cos === undefined ? 1
+        : sen !== undefined ? cos ** 2 + sen ** 2
+        : tan !== undefined ? cos ** 2 * (1 + tan ** 2) : 1;
+      if (Math.abs(identidad - 1) > 0.02) {
+        this.errorMensaje = `Datos incompatibles: cos(φ) y ${sen !== undefined ? 'sen(φ)' : 'tan(φ)'} no corresponden al mismo ángulo. Revisa los valores o usa más decimales.`;
+        return;
+      }
       const res = this.selectedEquation.compute(inputs);
       if (!isFinite(res) || isNaN(res)) {
         this.errorMensaje = 'No se puede calcular con estos valores: hay una división por cero o una raíz de un número negativo. Revise que los datos sean físicamente compatibles.';
@@ -403,6 +412,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
 
   resetearFormulario(resetInputs = true): void {
+    this.errorEnlace = '';
     this.mensajeAccion = '';
     this.enlaceCompartido = '';
     this.errorMensaje = null;

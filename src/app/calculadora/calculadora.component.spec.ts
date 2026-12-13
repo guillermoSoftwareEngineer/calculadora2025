@@ -111,6 +111,32 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.resultado).toBeNull();
   });
 
+  it('rechaza cos(φ) con sen(φ) o tan(φ) de otro ángulo y admite valores redondeados', () => {
+    const casos: [string, number, Record<string, number>, boolean][] = [
+      ['tan(φ)', 2, { 'sen(φ)': 0.9, 'cos(φ)': 0.9 }, false],
+      ['tan(φ)', 2, { 'sen(φ)': 0.6, 'cos(φ)': 0.8 }, true],
+      ['tan(φ)', 2, { 'sen(φ)': -0.44, 'cos(φ)': 0.9 }, true],
+      ['sen(φ)', 2, { 'cos(φ)': 0.9, 'tan(φ)': 1 }, false],
+      ['sen(φ)', 2, { 'cos(φ)': 0.9, 'tan(φ)': 0.484 }, true]
+    ];
+    component.seleccionarOpcion('Análisis AC General');
+    for (const [variable, indice, datos, valido] of casos) {
+      component.seleccionarSubopcion(variable);
+      component.seleccionarSubsubopcion(indice);
+      component.formulario = datos;
+      component.calcular();
+      expect(component.resultado !== null).withContext(JSON.stringify(datos)).toBe(valido);
+      expect(component.errorMensaje === null).toBe(valido);
+    }
+  });
+
+  it('retira el aviso de enlace inválido al elegir otro cálculo', () => {
+    component.restaurarEnlace('https://example.com/?calc=99');
+    expect(component.errorEnlace).not.toBe('');
+    component.cargarPreset('velocidad-red');
+    expect(component.errorEnlace).toBe('');
+  });
+
   it('conserva el signo capacitivo y la notación científica en pantalla', () => {
     component.seleccionarOpcion('Análisis AC General');
     component.seleccionarSubopcion('KVAR');
