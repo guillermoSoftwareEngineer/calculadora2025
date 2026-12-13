@@ -7,6 +7,7 @@ import { TOOL_PAGES, SITE_URL, ToolPage } from './tool-pages';
 import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
 /* Interfaces y tipados de Typescript */
 
@@ -30,7 +31,7 @@ interface Conversions {
 @Component({
   selector: 'app-calculadora',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, NumeroCoDirective, RouterLink, RouterLinkActive],
   templateUrl: './calculadora.component.html',
   styleUrls: ['./calculadora.component.css']
 })
@@ -127,11 +128,14 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.errorMensaje = null;
   }
 
+  get resultadoFormateado(): string {
+    return this.resultado === null ? '' : formatearNumero(this.resultado, Math.min(Math.max(this.decimales || 0, 0), 6));
+  }
+
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
-    const inputs = this.selectedEquation.variables.map(v => `${v} = ${this.formulario[v]} ${this.unidadEntrada(v)}`).join('; ');
-    const d = Math.min(Math.max(this.decimales || 0, 0), 6);
-    return `${this.opcionSeleccionada} — ${this.subopcionSeleccionada}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultado.toFixed(d)} ${this.unidad || '(sin unidad)'}\nModelo y convenciones: consultar la calculadora de Guillermo Vásquez.`;
+    const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
+    return `${this.opcionSeleccionada} — ${this.subopcionSeleccionada}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nModelo y convenciones: consultar la calculadora de Guillermo Vásquez.`;
   }
 
   async escribirPortapapeles(texto: string): Promise<void> {
@@ -348,7 +352,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     if (this.selectedEquation) {
       for (const v of this.selectedEquation.variables) {
         if (this.formulario[v] == null || !Number.isFinite(+this.formulario[v]!)) {
-          this.errorMensaje = `Por favor, ingrese un valor numérico para la magnitud ${v}.`;
+          this.errorMensaje = `Por favor, ingrese un valor numérico para la magnitud ${v}. Ejemplo de formato: 3.810,51.`;
           return;
         }
       }
@@ -470,26 +474,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   crearConversiones(valor: number): Conversions {
     const d = Math.min(Math.max(this.decimales || 0, 0), 6);
-    const f = (v: number) => {
-      if (!Number.isFinite(v)) return '--';
-      if (v === 0) return (0).toFixed(d);
-
-      const fixedStr = v.toFixed(d);
-      const fixedNum = parseFloat(fixedStr);
-
-      // Si el número formateado con 'd' decimales daría 0.00 pero el valor real no es cero,
-      // mostramos notación científica precisa para no engañar con un falso cero.
-      if (fixedNum === 0 && Math.abs(v) > 0) {
-        return v.toExponential(d);
-      }
-
-      // Si el valor es extremadamente grande en esa escala (>= 1e9), usamos notación exponencial
-      if (Math.abs(v) >= 1e9) {
-        return v.toExponential(d);
-      }
-
-      return fixedStr;
-    };
+    const f = (v: number) => formatearNumero(v, d);
 
     return {
       f: f(valor * 1e15),

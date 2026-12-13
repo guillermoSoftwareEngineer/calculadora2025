@@ -59,7 +59,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     input.value = '0.5';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(input.validity.stepMismatch).toBeFalse();
+    expect(component.formulario['R']).toBe(0.5);
     component.calcular();
     expect(component.resultado).toBe(240);
     component.formulario['R'] = null;
@@ -85,8 +85,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.resultado).toBeCloseTo(2.4, 8);
     expect(component.unidad).toBe('kW');
     expect(component.unidadBase).toBe('W');
-    expect(component.conversiones.base).toBe('2400.00');
-    expect(component.conversiones.k).toBe('2.40');
+    expect(component.conversiones.base).toBe('2.400,00');
+    expect(component.conversiones.k).toBe('2,40');
     expect(page.querySelector('.res-unit')?.textContent?.trim()).toBe('kW');
     expect(page.querySelectorAll('.conversion-card').length).toBe(4);
     page.querySelector<HTMLButtonElement>('.btn-scales')!.click();
@@ -147,9 +147,34 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.resultado).toBeCloseTo(-1.8, 8);
     expect(component.unidad).toBe('kVAR');
     expect(component.unidadBase).toBe('VAR');
-    expect(component.conversiones.base).toBe('-1800.00');
-    expect(component.conversiones.k).toBe('-1.80');
+    expect(component.conversiones.base).toBe('-1.800,00');
+    expect(component.conversiones.k).toBe('-1,80');
     expect(page.querySelector('.conversiones-grid')?.textContent).toContain('e-');
+  });
+
+  it('lee y muestra números con formato colombiano', async () => {
+    component.seleccionarOpcion('Sistemas trifásicos');
+    component.seleccionarSubopcion('Vatios');
+    component.seleccionarSubsubopcion(0);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const escribir = (id: string, texto: string) => {
+      const input = page.querySelector<HTMLInputElement>(id)!;
+      input.value = texto;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    escribir('#input_V', '13.200');
+    expect(page.querySelector('.lectura-numero')?.textContent).toContain('Se lee como 13200 V');
+    escribir('#input_I', '1,5');
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('34.294,61');
+    expect(page.querySelector('.conversiones-grid')?.textContent).toContain('34.294,61');
+    escribir('#input_I', '1,5,2');
+    component.calcular();
+    expect(component.resultado).toBeNull();
+    expect(component.errorMensaje).toContain('3.810,51');
   });
 
   it('normaliza decimales al rango entero permitido', () => {
@@ -168,7 +193,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     const copy = spyOn(component, 'escribirPortapapeles').and.resolveTo();
     await component.copiarResultado();
     expect(copy).toHaveBeenCalledWith(jasmine.stringMatching('V = 220 V; I = 10 A'));
-    expect(copy.calls.mostRecent().args[0]).toContain('3810.51 W');
+    expect(copy.calls.mostRecent().args[0]).toContain('3.810,51 W');
     expect(component.mensajeAccion).toContain('copiados');
   });
 

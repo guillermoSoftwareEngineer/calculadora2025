@@ -678,6 +678,8 @@ nav#nav.scrolled {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
+.lectura-numero { color: var(--muted); font-size: 0.8125rem; }
+
 .btn-calculate {
   font-family: var(--font-mono);
   font-size: 0.875rem;

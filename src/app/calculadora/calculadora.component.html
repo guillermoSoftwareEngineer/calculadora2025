@@ -169,17 +169,20 @@
               Valor de {{ v }} ({{ unidadEntrada(v) }}):
             </label>
             <input
-              type="number"
+              type="text"
+              appNumeroCo
+              #numero="numeroCo"
+              autocomplete="off"
               [id]="'input_' + v"
               [name]="'input_' + v"
               [(ngModel)]="formulario[v]"
               (ngModelChange)="invalidarResultado()"
               inputmode="decimal"
               [attr.aria-describedby]="errorMensaje ? 'error-calculo' : null"
-              placeholder="0.00"
-              step="any"
+              placeholder="0,00"
               required
             />
+            <small class="lectura-numero" *ngIf="numero.interpretacion">Se lee como {{ numero.interpretacion }} {{ unidadEntrada(v) }}</small>
           </div>
 
           <!-- Decimales con recálculo dinámico en vivo -->
@@ -228,7 +231,7 @@
         <p class="result-formula">Fórmula aplicada: <code>{{ selectedEquation?.formula }}</code></p>
         <span class="res-label">VALOR CALCULADO (MAGNITUD BASE)</span>
         <div class="res-display">
-          <span class="res-num">{{ resultado | number: ('1.' + (decimales || 0) + '-' + (decimales || 0)) }}</span>
+          <span class="res-num">{{ resultadoFormateado }}</span>
           <span class="res-unit">{{ unidad || '(sin unidad)' }}</span>
         </div>
       </div>
@@ -286,7 +289,7 @@
       <div class="notes-grid">
         <div class="note-box">
           <div class="note-title">UNIDADES DE ENTRADA</div>
-          <p>V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos kW, kVA y kVAR reciben kilounidades; sus equivalencias se calculan desde W, VA o VAR.</p>
+          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos kW, kVA y kVAR reciben kilounidades; sus equivalencias se calculan desde W, VA o VAR.</p>
         </div>
         <div class="note-box">
           <div class="note-title">FACTOR DE POTENCIA</div>

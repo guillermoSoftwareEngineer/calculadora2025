@@ -6,7 +6,7 @@ Autor: **Guillermo Vásquez — Ingeniero de Sistemas Aplicados**, con formació
 
 [Calculadora en vivo](https://guillermosoftwareengineer.github.io/calculadora2025/) · [Repositorio](https://github.com/guillermoSoftwareEngineer/calculadora2025)
 
-![Cálculo trifásico resistivo de 220 V y 10 A: 3810,51 W](portfolio/images/calculadora-resultado.png)
+![Cálculo trifásico resistivo de 220 V y 10 A: 3.810,51 W](portfolio/images/calculadora-resultado.png)
 
 ## Desafío
 
