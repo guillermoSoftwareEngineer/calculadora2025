@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
     const relative = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/calculadora2025\//, '');
     const filename = path.resolve(docs, relative || 'index.html');
     if (!filename.startsWith(docs + path.sep)) { res.writeHead(403).end(); return; }
-    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
     res.setHeader('Content-Type', types[path.extname(filename)] ?? 'application/octet-stream');
     res.end(await readFile(filename));
   } catch { res.writeHead(404).end(); }
@@ -26,17 +26,18 @@ const profile = await mkdtemp(path.join(tmpdir(), 'calculadora-preview-'));
 const chrome = spawn(process.env.CHROME_BIN ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--no-first-run', '--disable-gpu', '--remote-debugging-port=0',
   `--user-data-dir=${profile}`, 'about:blank'
-], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+], { windowsHide: true, stdio: 'ignore' });
 let socket;
 try {
-  const endpoint = await new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Chrome no inició en 20 segundos')), 20000);
-    chrome.once('error', error => { clearTimeout(timeout); reject(error); });
-    chrome.stderr.on('data', data => {
-      const match = data.toString().match(/DevTools listening on (ws:\/\/\S+)/);
-      if (match) { clearTimeout(timeout); resolve(match[1]); }
-    });
-  });
+  // Chrome puede relanzarse sin privilegios y perder stderr; el puerto queda escrito en el perfil.
+  let endpoint;
+  for (let attempt = 0; attempt < 200 && !endpoint; attempt++) {
+    const active = await readFile(path.join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
+    const [port, route] = active.trim().split(/\r?\n/);
+    if (port && route) endpoint = `ws://127.0.0.1:${port}${route}`;
+    else await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (!endpoint) throw new Error('Chrome no inició en 20 segundos');
   socket = new WebSocket(endpoint);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   let id = 0;
@@ -85,7 +86,7 @@ try {
   await evaluate('window.scrollTo({top: document.querySelector("#paso-formulario").getBoundingClientRect().top + window.scrollY - 85, behavior: "instant"})');
   await capture('calculadora-resultado.png');
   const result = await evaluate('document.querySelector(".res-num").textContent.trim()');
-  if (!result.includes('3,810.51') && !result.includes('3.810,51')) throw new Error(`Resultado inesperado: ${result}`);
+  if (!result.includes('3.810,51')) throw new Error(`Resultado inesperado: ${result}`);
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await new Promise(resolve => setTimeout(resolve, 300));
   await evaluate('window.scrollTo({top: document.querySelector("#paso-resultado").getBoundingClientRect().top + window.scrollY - 85, behavior: "instant"})');
@@ -95,9 +96,11 @@ try {
   const overflow = await evaluate('document.documentElement.scrollWidth > window.innerWidth');
   if (overflow) throw new Error('La vista móvil tiene desbordamiento horizontal');
   console.log(`Capturas guardadas en portfolio/images. Resultado trifásico: ${result} W. Móvil sin desbordamiento.`);
-  await send('Browser.close');
 } finally {
-  socket?.close();
+  // Cierra también el proceso relanzado, aunque haya fallado una captura.
+  if (socket?.readyState === WebSocket.OPEN) {
+    await new Promise(resolve => { socket.onclose = resolve; socket.send(JSON.stringify({ id: 0, method: 'Browser.close' })); setTimeout(resolve, 5000); });
+  }
   chrome.kill();
   server.close();
 }

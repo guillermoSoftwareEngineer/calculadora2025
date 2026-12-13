@@ -1,4 +1,4 @@
-import { cp, copyFile, mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readdir, rm, unlink, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -12,6 +12,7 @@ for (const entry of await readdir(docs)) {
     await unlink(path.join(docs, entry));
   }
 }
+await rm(path.join(docs, 'media'), { recursive: true, force: true }); // fuentes de KaTeX del build anterior
 await cp(path.join(build, 'browser'), docs, { recursive: true });
 await copyFile(path.join(build, '3rdpartylicenses.txt'), path.join(docs, '3rdpartylicenses.txt'));
 await copyFile(path.join(docs, 'index.html'), path.join(docs, '404.html'));

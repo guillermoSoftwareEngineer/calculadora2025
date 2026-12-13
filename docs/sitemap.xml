@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/</loc></url>
+  <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/monofasico/</loc></url>
+  <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/potencia-trifasica/</loc></url>
+  <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/factor-de-potencia/</loc></url>
+  <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/impedancia/</loc></url>
+  <url><loc>https://guillermosoftwareengineer.github.io/calculadora2025/analisis-ac/</loc></url>
 </urlset>
