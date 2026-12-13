@@ -593,9 +593,9 @@ nav#nav.scrolled {
   font-family: var(--font-mono);
 }
 
-.btn-formula code {
+.btn-formula app-formula {
   color: inherit;
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
 }
 
 /* ── HUD DE FÓRMULA ACTIVA Y FORMULARIO ───────────────────── */
@@ -1019,7 +1019,6 @@ footer p {
 
 /* Acceso por teclado y acciones de resultado */
 .tool-intro p { margin: 1rem 0; color: var(--text); }
-.tool-intro code { overflow-wrap: anywhere; }
 .tool-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
 .tool-nav a { padding: 0.75rem 1rem; border: 1px solid var(--border-hover); border-radius: 8px; color: var(--text); }
 .tool-nav a.active { background: #1D4ED8; color: white; }

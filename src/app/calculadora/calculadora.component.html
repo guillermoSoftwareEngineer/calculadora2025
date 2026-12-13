@@ -46,7 +46,7 @@
       <h1 class="hero-title">{{ tool.title }}</h1>
       <p>{{ tool.description }}</p>
       <p><strong>Convención:</strong> {{ tool.convention }}</p>
-      <p><strong>Fórmula:</strong> <code>{{ tool.formula }}</code></p>
+      <p><strong>Fórmula:</strong> <app-formula [formula]="tool.formula" [latex]="tool.latex"></app-formula></p>
       <p><strong>Ejemplo resuelto:</strong> {{ tool.example }}</p>
     </section>
   </section>
@@ -137,7 +137,7 @@
           [class.active]="eq === selectedEquation"
           class="btn-formula"
         >
-          <code>{{ eq.formula }}</code>
+          <app-formula [formula]="eq.formula"></app-formula>
         </button>
       </div>
     </div>
@@ -151,7 +151,7 @@
 
       <div class="active-formula-hud">
         <span class="formula-hud-label">MODELO EN EVALUACIÓN:</span>
-        <code class="formula-hud-code">{{ selectedEquation.formula }}</code>
+        <app-formula class="formula-hud-code" [formula]="selectedEquation.formula"></app-formula>
       </div>
 
       <!-- Alerta técnica ante errores o indeterminación -->
@@ -228,7 +228,7 @@
       </div>
 
       <div class="resultado-hero">
-        <p class="result-formula">Fórmula aplicada: <code>{{ selectedEquation?.formula }}</code></p>
+        <p class="result-formula">Fórmula aplicada: <app-formula *ngIf="selectedEquation" [formula]="selectedEquation.formula"></app-formula></p>
         <span class="res-label">VALOR CALCULADO (MAGNITUD BASE)</span>
         <div class="res-display">
           <span class="res-num">{{ resultadoFormateado }}</span>

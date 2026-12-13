@@ -189,7 +189,9 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   it('muestra fórmula junto al resultado y copia datos y unidades', async () => {
     component.cargarPreset('trifasico-resistivo');
     fixture.detectChanges();
-    expect(page.querySelector('.result-formula')?.textContent).toContain('W = V * I * sqrt(3)');
+    const formula = page.querySelector('.result-formula app-formula')!;
+    expect(formula.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('W = V * I * sqrt(3)');
+    expect(formula.querySelector('.katex .sqrt')).not.toBeNull();
     const copy = spyOn(component, 'escribirPortapapeles').and.resolveTo();
     await component.copiarResultado();
     expect(copy).toHaveBeenCalledWith(jasmine.stringMatching('V = 220 V; I = 10 A'));

@@ -7,6 +7,7 @@ import { TOOL_PAGES, SITE_URL, ToolPage } from './tool-pages';
 import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
 /* Interfaces y tipados de Typescript */
@@ -31,7 +32,7 @@ interface Conversions {
 @Component({
   selector: 'app-calculadora',
   standalone: true,
-  imports: [CommonModule, FormsModule, NumeroCoDirective, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, NumeroCoDirective, FormulaComponent, RouterLink, RouterLinkActive],
   templateUrl: './calculadora.component.html',
   styleUrls: ['./calculadora.component.css']
 })

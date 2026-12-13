@@ -53,6 +53,7 @@
               "src/assets"
             ],
             "styles": [
+              "node_modules/katex/dist/katex.min.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -64,7 +65,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
+                  "maximumWarning": "700kb",
                   "maximumError": "1mb"
                 },
                 {
@@ -116,6 +117,7 @@
               "src/assets"
             ],
             "styles": [
+              "node_modules/katex/dist/katex.min.css",
               "src/styles.css"
             ],
             "scripts": []

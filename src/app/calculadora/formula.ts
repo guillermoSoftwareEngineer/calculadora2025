@@ -67,3 +67,32 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
   if (i !== simbolos.length) throw new Error(`Sobran símbolos en «${formula}».`);
   return { objetivo: formula.slice(0, corte), expresion };
 }
+
+const VARIABLES: Record<string, string> = {
+  XL: 'X_L', XC: 'X_C', 'ω': '\\omega', 'π': '\\pi',
+  W: '\\mathrm{W}', VA: '\\mathrm{VA}', VAR: '\\mathrm{VAR}', kW: '\\mathrm{kW}', kVA: '\\mathrm{kVA}', kVAR: '\\mathrm{kVAR}',
+  'cos(φ)': '\\cos\\varphi', 'sen(φ)': '\\operatorname{sen}\\varphi', 'tan(φ)': '\\tan\\varphi'
+};
+const variable = (nombre: string) => VARIABLES[nombre] ?? nombre;
+
+function latex(e: Expresion): string {
+  // La raya de la fracción y la raíz ya agrupan: sus paréntesis sobran.
+  const sinGrupo = (x: Expresion) => latex(x.tipo === 'grupo' ? x.dentro : x);
+  switch (e.tipo) {
+    case 'numero': return String(e.valor);
+    case 'variable': return variable(e.nombre);
+    case 'raiz': return `\\sqrt{${latex(e.dentro)}}`;
+    case 'grupo': return `\\left(${latex(e.dentro)}\\right)`;
+    case 'cuadrado':
+      return e.dentro.tipo === 'variable' && e.dentro.nombre === 'tan(φ)' ? '\\tan^2\\varphi' : `${latex(e.dentro)}^2`;
+    case '/': return `\\frac{${sinGrupo(e.izq)}}{${sinGrupo(e.der)}}`;
+    case '*': return `${latex(e.izq)} \\cdot ${latex(e.der)}`;
+    default: return `${latex(e.izq)} ${e.tipo} ${latex(e.der)}`;
+  }
+}
+
+/** Convierte el texto del catálogo en LaTeX sin cambiar su estructura. */
+export function formulaALatex(formula: string): string {
+  const { objetivo, expresion } = analizarFormula(formula);
+  return `${variable(objetivo)} = ${latex(expresion)}`;
+}

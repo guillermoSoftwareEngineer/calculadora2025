@@ -1,5 +1,7 @@
 import { EquationCatalog, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
-import { Expresion, analizarFormula } from './formula';
+import katex from 'katex';
+import { Expresion, analizarFormula, formulaALatex } from './formula';
+import { TOOL_PAGES } from './tool-pages';
 
 /*
  * Cada circuito se resuelve desde la tensión y la impedancia de una fase con la ley de Ohm,
@@ -101,6 +103,20 @@ for (const { nombre, catalogo, circuitos } of modulos) {
 }
 
 describe('Analizador de fórmulas', () => {
+  it('convierte a LaTeX sin perder la estructura', () => {
+    expect(formulaALatex('I = W / (V * sqrt(3))')).toBe('I = \\frac{\\mathrm{W}}{V \\cdot \\sqrt{3}}');
+    expect(formulaALatex('W = (V * cos(φ))² / R')).toBe('\\mathrm{W} = \\frac{\\left(V \\cdot \\cos\\varphi\\right)^2}{R}');
+    expect(formulaALatex('Z = sqrt(R² + (XL - XC)²)')).toBe('Z = \\sqrt{R^2 + \\left(X_L - X_C\\right)^2}');
+    expect(formulaALatex('kVAR = 3 * I² * X / 1000')).toBe('\\mathrm{kVAR} = \\frac{3 \\cdot I^2 \\cdot X}{1000}');
+  });
+
+  it('KaTeX acepta todas las fórmulas del catálogo y de las páginas', () => {
+    const catalogo = modulos.flatMap(m => Object.values(m.catalogo).flat()).map(e => formulaALatex(e.formula));
+    for (const codigo of [...catalogo, ...TOOL_PAGES.map(t => t.latex)]) {
+      expect(() => katex.renderToString(codigo, { throwOnError: true, strict: 'error' })).withContext(codigo).not.toThrow();
+    }
+  });
+
   it('rechaza textos que no entiende', () => {
     for (const texto of ['W', 'W = V *', 'W = (V * I', 'W = V # I', 'W = V I']) {
       expect(() => analizarFormula(texto)).withContext(texto).toThrowError();
