@@ -39,7 +39,7 @@
       </h1>
 
       <p class="hero-description">
-        Monofásico, trifásico, factor de potencia y reactancias. Elige el sistema, la variable que quieres calcular y la ecuación.
+        <strong>Cómo se usa:</strong> elige el sistema, la variable y la ecuación. Escribe los datos (por ejemplo, 3.810,51) y pulsa Calcular.
       </p>
     </ng-container>
     <section *ngIf="tool" class="tool-intro">
@@ -49,36 +49,6 @@
       <p><strong>Fórmula:</strong> <app-formula [formula]="tool.formula" [latex]="tool.latex"></app-formula></p>
       <p><strong>Ejemplo resuelto:</strong> {{ tool.example }}</p>
     </section>
-  </section>
-
-  <!-- EJEMPLOS RÁPIDOS EN 1-CLIC (PRESETS) -->
-  <nav class="tool-nav" aria-label="Herramientas de cálculo eléctrico">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Todas las herramientas</a>
-    <a *ngFor="let page of toolPages" [routerLink]="['/', page.path]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.title }}</a>
-  </nav>
-  <section class="presets-panel">
-    <div class="presets-header">
-      <span class="presets-tag">// EVALUACIÓN RÁPIDA · PRESETS EN 1-CLIC</span>
-      <span class="presets-sub">Carga y calcula casos de uso típicos de inmediato:</span>
-    </div>
-    <div class="presets-grid">
-      <button type="button" class="btn-preset" (click)="cargarPreset('trifasico-resistivo')">
-        <i class="fas fa-bolt" style="color: #3B82F6;"></i>
-        <span>Carga Trifásica Resistiva 220V (10A)</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('monofasico-residencial')">
-        <i class="fas fa-plug" style="color: #3B82F6;"></i>
-        <span>Carga Monofásica 120V (10Ω)</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('velocidad-red')">
-        <i class="fas fa-wave-square" style="color: #3B82F6;"></i>
-        <span>Velocidad Angular 60Hz</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('reactancia-inductiva')">
-        <i class="fas fa-microchip" style="color: #3B82F6;"></i>
-        <span>Reactancia XL (60Hz, 50mH)</span>
-      </button>
-    </div>
   </section>
 
   <!-- ============================================================
@@ -178,13 +148,15 @@
     <div class="formulario-container step-card" id="paso-formulario" tabindex="-1" *ngIf="paso === 4 && selectedEquation">
       <div class="step-badge">
         <span class="step-num">04</span>
-        <span class="step-label">INGRESO DE PARÁMETROS TÉCNICOS</span>
+        <span class="step-label">ESCRIBE LOS DATOS</span>
       </div>
 
       <div class="active-formula-hud">
-        <span class="formula-hud-label">MODELO EN EVALUACIÓN:</span>
+        <span class="formula-hud-label">FÓRMULA:</span>
         <app-formula class="formula-hud-code" [formula]="selectedEquation.formula"></app-formula>
       </div>
+
+      <p class="convencion" *ngIf="convencion as c"><strong>{{ c.supuesto }}.</strong> {{ c.detalle }}</p>
 
       <!-- Alerta técnica ante errores o indeterminación -->
       <div class="error-alert" id="error-calculo" *ngIf="errorMensaje" role="alert">
@@ -198,7 +170,7 @@
           <div class="form-group" *ngFor="let v of selectedEquation.variables">
             <label [for]="'input_' + v">
               <span class="var-badge">{{ v }}</span>
-              Valor de {{ v }} ({{ unidadEntrada(v) }}):
+              {{ nombreEntrada(v) }} ({{ unidadEntrada(v) }}):
             </label>
             <input
               type="text"
@@ -242,7 +214,7 @@
           <button type="button" class="btn-reset" (click)="irAPaso(3)">Atrás</button>
           <button type="submit" class="btn-calculate">
             <i class="fas fa-calculator" aria-hidden="true"></i>
-            CALCULAR MAGNITUD
+            CALCULAR
           </button>
 
           <button type="button" class="btn-reset" (click)="resetearFormulario(true)">
@@ -261,11 +233,12 @@
 
       <div class="resultado-hero">
         <p class="result-formula">Fórmula aplicada: <app-formula *ngIf="selectedEquation" [formula]="selectedEquation.formula"></app-formula></p>
-        <span class="res-label">VALOR CALCULADO (MAGNITUD BASE)</span>
+        <span class="res-label">VALOR CALCULADO</span>
         <div class="res-display">
           <span class="res-num">{{ resultadoFormateado }}</span>
           <span class="res-unit">{{ unidad || '(sin unidad)' }}</span>
         </div>
+        <p class="res-supuesto" *ngIf="convencion as c">Supone: {{ c.supuesto }}</p>
       </div>
 
       <div class="form-actions result-actions">
@@ -300,6 +273,38 @@
 
   </div>
 
+  <!-- EJEMPLOS RÁPIDOS -->
+  <section class="presets-panel">
+    <div class="presets-header">
+      <span class="presets-tag">// EJEMPLOS</span>
+      <span class="presets-sub">Cargan los datos y muestran el resultado:</span>
+    </div>
+    <div class="presets-grid">
+      <button type="button" class="btn-preset" (click)="cargarPreset('trifasico-resistivo')">
+        <i class="fas fa-bolt" style="color: #3B82F6;"></i>
+        <span>Carga Trifásica Resistiva 220V (10A)</span>
+      </button>
+      <button type="button" class="btn-preset" (click)="cargarPreset('monofasico-residencial')">
+        <i class="fas fa-plug" style="color: #3B82F6;"></i>
+        <span>Carga Monofásica 120V (10Ω)</span>
+      </button>
+      <button type="button" class="btn-preset" (click)="cargarPreset('velocidad-red')">
+        <i class="fas fa-wave-square" style="color: #3B82F6;"></i>
+        <span>Velocidad Angular 60Hz</span>
+      </button>
+      <button type="button" class="btn-preset" (click)="cargarPreset('reactancia-inductiva')">
+        <i class="fas fa-microchip" style="color: #3B82F6;"></i>
+        <span>Reactancia XL (60Hz, 50mH)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ENLACES A LAS HERRAMIENTAS -->
+  <nav class="tool-nav" aria-label="Herramientas de cálculo eléctrico">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Todas las herramientas</a>
+    <a *ngFor="let page of toolPages" [routerLink]="['/', page.path]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.title }}</a>
+  </nav>
+
   <!-- RECUADRO DE INSTRUCCIONES Y CONVENCIONES TÉCNICAS (PLEGABLE) -->
   <details class="panel-card instructions-panel">
     <summary class="panel-header">
@@ -329,7 +334,7 @@
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
-          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y AC General usan estrella equilibrada: V de línea, I de línea, R/X/Z por fase y potencias totales. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan delta, desequilibrios ni armónicos de UPS.</p>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan estrella equilibrada: V de línea, I de línea, R/X/Z por fase y potencias totales. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan delta, desequilibrios ni armónicos de UPS.</p>
         </div>
       </div>
 

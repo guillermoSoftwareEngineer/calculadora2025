@@ -28,6 +28,6 @@ export const TOOL_PAGES: ToolPage[] = [
     convention: 'V de línea, I de línea y R/X/Z por fase. Potencias totales; X y Q positivos para cargas inductivas y negativos para capacitivas.',
     formula: 'P = √3 VI cos φ; Q = √3 VI sen φ; S = √3 VI',
     latex: String.raw`{P = \sqrt{3}\,V I\cos\varphi;}\allowbreak\; {Q = \sqrt{3}\,V I\operatorname{sen}\varphi;}\allowbreak\; {S = \sqrt{3}\,V I}`, example: 'Con 220 V, 15 A y cos φ = 0,9: P = √3 × 220 × 15 × 0,9 = 5.144,19 W.',
-    system: 'Análisis AC General', target: 'W', equationIndex: 0, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 } }
+    system: 'Análisis AC trifásico', target: 'W', equationIndex: 0, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 } }
 ];
 export const SITE_URL = 'https://guillermosoftwareengineer.github.io/calculadora2025/';

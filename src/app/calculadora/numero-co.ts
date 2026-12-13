@@ -9,11 +9,16 @@ function agrupar(texto: string): string {
   return decimal === undefined ? miles : `${miles},${decimal}`;
 }
 
-/** Número con decimales fijos. Usa notación científica si el redondeo lo mostraría como cero o desde 10⁹. */
+/**
+ * Número con decimales fijos. Si el redondeo lo mostraría como cero, usa tres cifras significativas
+ * (0,00381); por debajo de 10⁻⁶ y desde 10⁹, notación científica.
+ */
 export function formatearNumero(valor: number, decimales: number): string {
   if (!Number.isFinite(valor)) return '--';
   const fijo = valor.toFixed(decimales);
-  if ((Number(fijo) === 0 && valor !== 0) || Math.abs(valor) >= 1e9) {
+  const seriaCero = Number(fijo) === 0 && valor !== 0;
+  if (seriaCero && Math.abs(valor) >= 1e-6) return formatearDato(Number(valor.toPrecision(3)));
+  if (seriaCero || Math.abs(valor) >= 1e9) {
     return valor.toExponential(decimales).replace('.', ',');
   }
   return agrupar(fijo);

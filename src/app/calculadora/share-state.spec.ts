@@ -3,7 +3,7 @@ import { acGeneralEquations, acMonofasicoEquations, acVelocidadEquations, monofa
 
 describe('Cálculos compartidos con history y compatibilidad hash', () => {
   const base = 'https://example.com/calculadora2025/#/';
-  const state = { system: 'Análisis AC General', target: 'W', equation: acGeneralEquations['W'][0],
+  const state = { system: 'Análisis AC trifásico', target: 'W', equation: acGeneralEquations['W'][0],
     inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, decimals: 4 };
 
   it('recupera fórmula, entradas y precisión sin cambiar la ruta del proyecto', () => {
@@ -19,7 +19,7 @@ describe('Cálculos compartidos con history y compatibilidad hash', () => {
       { system: 'Sistemas trifásicos', target: 'Vatios', equation: trifasicoEquations['Vatios'][0], inputs: { V: 220, I: 10 } },
       { system: 'Análisis AC coseno de φ', target: 'Potencia', equation: acMonofasicoEquations['Potencia'][0], inputs: { V: 100, I: 10, 'cos(φ)': 0.8 } },
       { system: 'Análisis AC velocidad angular', target: 'Reactancia Capacitiva (XC)', equation: acVelocidadEquations['Reactancia Capacitiva (XC)'][0], inputs: { f: 60, C: 1e-8 } },
-      { system: 'Análisis AC General', target: 'KVAR', equation: acGeneralEquations['KVAR'][2], inputs: { I: 10, X: -6 } }
+      { system: 'Análisis AC trifásico', target: 'KVAR', equation: acGeneralEquations['KVAR'][2], inputs: { I: 10, X: -6 } }
     ];
     for (const item of cases) {
       const example = { ...item, decimals: 2 };

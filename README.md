@@ -33,7 +33,7 @@ Una aplicación con ejemplos ejecutables, fórmulas visibles y conversiones SI, 
 
 La evidencia es la suite de pruebas y el build; no equivale a certificar una instalación, simular una UPS o medir telemetría. El ejemplo trifásico rápido representa una carga resistiva, no un motor con factor de potencia desconocido.
 
-Validación local del 13 de diciembre de 2026: **352 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (360 y 390 px).
+Validación local del 13 de diciembre de 2026: **354 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (360 y 390 px).
 
 ## Convenciones eléctricas
 
@@ -45,7 +45,7 @@ Valores RMS en régimen sinusoidal y cargas pasivas. No se modelan delta, desequ
 | Trifásico | Estrella equilibrada resistiva; V de línea, I de línea (= I de fase), R por fase y P total. |
 | AC coseno de φ | Circuito monofásico equivalente; R es la parte resistiva de Z, no su módulo. P = VI cos φ. |
 | Velocidad angular | RLC serie: ω = 2πf, XL = ωL, XC = 1/(ωC); se entrega el módulo de Z. |
-| AC General | Estrella equilibrada; V de línea, I de línea, R/X/Z por fase, potencias totales. X y Q inductivos positivos y capacitivos negativos. |
+| AC trifásico | Estrella equilibrada; V de línea, I de línea, R/X/Z por fase, potencias totales. X y Q inductivos positivos y capacitivos negativos. |
 
 En estrella resistiva: `I = V/(√3 R)`, `P = √3 VI = V²/R = 3I²R`, `R = V/(√3 I) = P/(3I²)` y `V = √(PR)`.
 
@@ -108,7 +108,7 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 ## Copiar y compartir cálculos
 
-El panel de resultado muestra la fórmula aplicada y las unidades. **Copiar resultado** incluye fórmula, entradas y resultado; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
+El panel de resultado muestra la fórmula aplicada, las unidades y lo que supone el módulo. **Copiar resultado** incluye fórmula, entradas, resultado y convención; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
 El formato es `?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 

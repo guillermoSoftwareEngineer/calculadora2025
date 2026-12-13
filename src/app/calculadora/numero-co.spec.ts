@@ -4,7 +4,7 @@ describe('Formato numérico colombiano', () => {
   it('escribe miles con punto y decimales con coma', () => {
     const casos: [number, number, string][] = [
       [3810.5117765, 2, '3.810,51'], [1153910.4, 0, '1.153.910'], [999, 2, '999,00'], [-1800, 2, '-1.800,00'],
-      [0, 2, '0,00'], [0.9, 2, '0,90'], [1e-7, 2, '1,00e-7'], [2.5e9, 1, '2,5e+9'], [Infinity, 2, '--']
+      [0, 2, '0,00'], [0.9, 2, '0,90'], [1e-7, 2, '1,00e-7'], [0.00381051, 2, '0,00381'], [-0.0018, 2, '-0,0018'], [0.00000123456, 2, '0,00000123'], [2.5e9, 1, '2,5e+9'], [Infinity, 2, '--']
     ];
     for (const [valor, decimales, texto] of casos) expect(formatearNumero(valor, decimales)).toBe(texto);
   });

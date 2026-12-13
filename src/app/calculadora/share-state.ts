@@ -5,7 +5,7 @@ const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   tri: { label: 'Sistemas trifásicos', catalog: trifasicoEquations },
   ac: { label: 'Análisis AC coseno de φ', catalog: acMonofasicoEquations },
   rlc: { label: 'Análisis AC velocidad angular', catalog: acVelocidadEquations },
-  general: { label: 'Análisis AC General', catalog: acGeneralEquations }
+  general: { label: 'Análisis AC trifásico', catalog: acGeneralEquations }
 };
 const aliases: Record<string, string> = {
   V: 'v', I: 'i', R: 'r', W: 'w', VA: 'va', VAR: 'var',

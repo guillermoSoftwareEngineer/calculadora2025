@@ -67,7 +67,7 @@ const modulos: { nombre: string; catalogo: EquationCatalog; circuitos: Magnitude
     circuitos: [circuito(1, 100, 8, 6), circuito(1, 120, 3.3, -1.9), circuito(1, 277, 41, 87)] },
   { nombre: 'AC velocidad angular', catalogo: acVelocidadEquations,
     circuitos: [rlcSerie(3, 60, 0.05, 1e-4), rlcSerie(47, 50, 0.2, 1e-5), rlcSerie(0.8, 400, 1e-3, 4.7e-5)] },
-  { nombre: 'AC General', catalogo: acGeneralEquations,
+  { nombre: 'AC trifásico', catalogo: acGeneralEquations,
     circuitos: [circuito(3, 220 / r3, 8, 6), circuito(3, 480 / r3, 3.1, -4.7), circuito(3, 4160 / r3, 21, 2.5)] }
 ];
 

@@ -54,7 +54,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(visibles()).toEqual(['formulario']);
     expect(page.querySelector<HTMLInputElement>('#input_V')!.value).toBe('220');
     expect(page.querySelector<HTMLInputElement>('#input_I')!.value).toBe('10');
-    pulsar('CALCULAR MAGNITUD');
+    pulsar('CALCULAR');
     expect(page.querySelector('.res-num')?.textContent).toBe('3.810,51');
     expect(page.querySelector('.sr-only[role=status]')?.textContent).toBe('Resultado: 3.810,51 W');
     pulsar('Atrás');
@@ -111,7 +111,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('muestra kW como kW, convierte a W en las equivalencias y permite expandir escalas', () => {
-    component.seleccionarOpcion('Análisis AC General');
+    component.seleccionarOpcion('Análisis AC trifásico');
     component.seleccionarSubopcion('KW');
     component.seleccionarSubsubopcion(0);
     component.formulario = { kVA: 3, 'cos(φ)': 0.8 };
@@ -154,7 +154,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       ['sen(φ)', 2, { 'cos(φ)': 0.9, 'tan(φ)': 1 }, false],
       ['sen(φ)', 2, { 'cos(φ)': 0.9, 'tan(φ)': 0.484 }, true]
     ];
-    component.seleccionarOpcion('Análisis AC General');
+    component.seleccionarOpcion('Análisis AC trifásico');
     for (const [variable, indice, datos, valido] of casos) {
       component.seleccionarSubopcion(variable);
       component.seleccionarSubsubopcion(indice);
@@ -172,8 +172,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.errorEnlace).toBe('');
   });
 
-  it('conserva el signo capacitivo y la notación científica en pantalla', () => {
-    component.seleccionarOpcion('Análisis AC General');
+  it('conserva el signo capacitivo y no reduce a cero las escalas grandes', () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
     component.seleccionarSubopcion('KVAR');
     component.seleccionarSubsubopcion(0);
     component.formulario = { kVA: 3, 'sen(φ)': -0.6 };
@@ -184,7 +184,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.unidadBase).toBe('VAR');
     expect(component.conversiones.base).toBe('-1.800,00');
     expect(component.conversiones.k).toBe('-1,80');
-    expect(page.querySelector('.conversiones-grid')?.textContent).toContain('e-');
+    expect(page.querySelector('.conversiones-grid')?.textContent).toContain('-0,0018');
   });
 
   it('lee y muestra números con formato colombiano', async () => {
@@ -212,6 +212,28 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.errorMensaje).toContain('3.810,51');
   });
 
+  it('ordena la página: instrucciones, calculadora, ejemplos, herramientas y guía', () => {
+    const orden = ['.hero-description', '#calculadora', '.presets-panel', '.tool-nav', '.instructions-panel'].map(s => page.querySelector(s)!);
+    for (let i = 1; i < orden.length; i++) {
+      expect(orden[i - 1].compareDocumentPosition(orden[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('muestra qué supone cada módulo junto a los datos, en el resultado y al copiar', () => {
+    for (const sistema of component.opcionesPrincipales) {
+      component.seleccionarOpcion(sistema);
+      expect(component.convencion).withContext(sistema).not.toBeNull();
+    }
+    component.cargarPreset('trifasico-resistivo');
+    fixture.detectChanges();
+    expect(page.querySelector('.convencion')?.textContent).toContain('cos φ = 1');
+    expect(page.querySelector('.res-supuesto')?.textContent).toContain('carga resistiva (cos φ = 1)');
+    expect(page.querySelector('label[for=input_V]')?.textContent).toContain('Voltaje de línea (V)');
+    expect(component.textoResultado).toContain('cos φ = 1');
+    component.cargarPreset('monofasico-residencial');
+    expect(component.nombreEntrada('V')).toBe('Voltaje');
+  });
+
   it('normaliza decimales al rango entero permitido', () => {
     component.decimales = 2.7;
     component.actualizarDecimales();
@@ -236,7 +258,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('restaura un enlace y recalcula sin confiar en un resultado de la URL', () => {
     const equation = component.acGeneralEquations['W'][0];
-    const url = encodeCalculation(window.location.href, { system: 'Análisis AC General', target: 'W',
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'W',
       equation, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, decimals: 3 });
     component.restaurarEnlace(url + '&resultado=1');
     expect(component.resultado).toBeCloseTo(5144.190898, 5);
@@ -276,7 +298,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     fixture.detectChanges();
     expect(component.errorEnlace).toContain('incompleto');
     expect(page.querySelector('[role="alert"]')).not.toBeNull();
-    const url = encodeCalculation(window.location.href, { system: 'Análisis AC General', target: 'W',
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'W',
       equation: component.acGeneralEquations['W'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, decimals: 2 });
     component.restaurarEnlace(url);
     expect(component.resultado).toBeNull();

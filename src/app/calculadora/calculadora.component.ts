@@ -126,6 +126,36 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     return units[variable] ?? 'sin unidad';
   }
 
+  /** Qué supone cada módulo. Se muestra junto a la fórmula, en el resultado y en el texto copiado. */
+  private readonly convenciones: Record<string, { supuesto: string; detalle: string }> = {
+    'Sistemas monofásicos': { supuesto: 'Carga resistiva (cos φ = 1)',
+      detalle: 'Si hay desfase, por ejemplo en un motor, usa Análisis AC coseno de φ.' },
+    'Sistemas trifásicos': { supuesto: 'Estrella equilibrada con carga resistiva (cos φ = 1)',
+      detalle: 'V e I de línea, R por fase y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
+    'Análisis AC coseno de φ': { supuesto: 'Circuito monofásico sinusoidal',
+      detalle: 'R es la parte resistiva de la impedancia, no su módulo.' },
+    'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
+      detalle: 'XL y XC se escriben sin signo; Z es el módulo de la impedancia.' },
+    'Análisis AC trifásico': { supuesto: 'Estrella equilibrada',
+      detalle: 'V e I de línea, R, X y Z por fase y potencias totales. X, VAR, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
+  };
+
+  get convencion(): { supuesto: string; detalle: string } | null {
+    return this.convenciones[this.opcionSeleccionada ?? ''] ?? null;
+  }
+
+  nombreEntrada(variable: string): string {
+    const nombres: Record<string, string> = { V: 'Voltaje', I: 'Corriente', R: 'Resistencia', X: 'Reactancia', Z: 'Impedancia',
+      XL: 'Reactancia inductiva', XC: 'Reactancia capacitiva', f: 'Frecuencia', L: 'Inductancia', C: 'Capacitancia',
+      'ω': 'Velocidad angular', W: 'Potencia activa', kW: 'Potencia activa', VA: 'Potencia aparente', kVA: 'Potencia aparente',
+      VAR: 'Potencia reactiva', kVAR: 'Potencia reactiva', 'cos(φ)': 'Factor de potencia', 'sen(φ)': 'Seno de φ', 'tan(φ)': 'Tangente de φ' };
+    const nombre = nombres[variable] ?? variable;
+    if (!['Sistemas trifásicos', 'Análisis AC trifásico'].includes(this.opcionSeleccionada ?? '')) return nombre;
+    if (['V', 'I'].includes(variable)) return `${nombre} de línea`;
+    if (['R', 'X', 'Z'].includes(variable)) return `${nombre} por fase`;
+    return nombre.startsWith('Potencia') ? `${nombre} total` : nombre;
+  }
+
   invalidarResultado(): void {
     this.resultado = null;
     this.mensajeAccion = '';
@@ -140,7 +170,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
     const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
-    return `${this.opcionSeleccionada} — ${this.subopcionSeleccionada}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nModelo y convenciones: consultar la calculadora de Guillermo Vásquez.`;
+    return `${this.opcionSeleccionada} — ${this.subopcionSeleccionada}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
   }
 
   async escribirPortapapeles(texto: string): Promise<void> {
@@ -182,7 +212,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas trifásicos',
     'Análisis AC coseno de φ',
     'Análisis AC velocidad angular',
-    'Análisis AC General'
+    'Análisis AC trifásico'
   ];
 
   subopciones: { [key: string]: string[] } = {
@@ -190,7 +220,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas trifásicos': ['Vatios', 'Resistencia', 'Corriente', 'Voltaje'],
     'Análisis AC coseno de φ': ['Potencia', 'VA', 'Corriente', 'Resistencia', 'Voltaje', 'coseno de φ'],
     'Análisis AC velocidad angular': ['Frecuencia Angular (ω)', 'Reactancia Inductiva (XL)', 'Reactancia Capacitiva (XC)', 'Impedancia (Z)'],
-    'Análisis AC General': ['KVAR', 'KW', 'KVA', 'X', 'I', 'V', 'R', 'W', 'tan(φ)', 'cos(φ)', 'sen(φ)']
+    'Análisis AC trifásico': ['KVAR', 'KW', 'KVA', 'X', 'I', 'V', 'R', 'W', 'tan(φ)', 'cos(φ)', 'sen(φ)']
   };
 
   opcionSeleccionada: string | null = null;
@@ -316,7 +346,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
         return this.acMonofasicoEquations[this.subopcionSeleccionada] || [];
       case 'Análisis AC velocidad angular':
         return this.acVelocidadEquations[this.subopcionSeleccionada] || [];
-      case 'Análisis AC General':
+      case 'Análisis AC trifásico':
         return this.acGeneralEquations[this.subopcionSeleccionada] || [];
       default:
         return [];
@@ -339,7 +369,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       case 'Análisis AC velocidad angular':
         this.selectedEquation = this.acVelocidadEquations[this.subopcionSeleccionada][index];
         break;
-      case 'Análisis AC General':
+      case 'Análisis AC trifásico':
         this.selectedEquation = this.acGeneralEquations[this.subopcionSeleccionada][index];
         break;
     }
