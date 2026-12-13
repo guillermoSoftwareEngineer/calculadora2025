@@ -1,6 +1,6 @@
-﻿# Energía regulada y software · Calculadora eléctrica v1.0
+﻿# Calculadora eléctrica v1.0
 
-**Angular 17 · TypeScript · Angular Forms (ngModel) · prerenderizado con @angular/ssr · Jasmine/Karma · GitHub Pages**
+**Angular 17 · TypeScript · Angular Forms (ngModel) · KaTeX · prerenderizado con @angular/ssr · Jasmine/Karma · GitHub Pages**
 
 Autor: **Guillermo Vásquez — Ingeniero de Sistemas Aplicados**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. [Ver portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
 
@@ -19,10 +19,13 @@ El objetivo es reducir errores de interpretación y unidades al contrastar cálc
 - Cinco módulos: monofásico resistivo, trifásico resistivo, AC con factor de potencia, velocidad angular/RLC y AC trifásico general.
 - Funciones TypeScript independientes de Angular en `equations.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
 - Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
-- Pruebas Jasmine en Karma/ChromeHeadless: casos conocidos, rutas alternativas de cálculo, cargas inductivas y capacitivas, unidades y flujo de usuario.
+- Flujo guiado de cuatro pasos, uno visible a la vez, con un ejemplo precargado de 220 V y 10 A.
+- Fórmulas dibujadas con KaTeX a partir del mismo texto del catálogo (`formula.ts`), que se conserva para copiar, compartir y lectores de pantalla.
+- Números con formato de Colombia (3.810,51) en resultados, equivalencias, copia y entradas (`numero-co.ts`).
+- Pruebas Jasmine en Karma/ChromeHeadless: coherencia física, casos conocidos, rutas alternativas de cálculo, cargas inductivas y capacitivas, unidades y flujo de usuario.
 - Workflow de GitHub Actions que exige pruebas y compilación antes de publicar en Pages.
 
-Todo el cálculo ocurre en el navegador. No hay backend, API propia, cuentas ni persistencia del historial. Angular en este proyecto y Next.js/React en el portafolio muestran versatilidad entre frameworks.
+Todo el cálculo ocurre en el navegador. No hay backend, API propia, cuentas ni persistencia del historial.
 
 ## Resultado
 
@@ -30,7 +33,7 @@ Una aplicación con ejemplos ejecutables, fórmulas visibles y conversiones SI, 
 
 La evidencia es la suite de pruebas y el build; no equivale a certificar una instalación, simular una UPS o medir telemetría. El ejemplo trifásico rápido representa una carga resistiva, no un motor con factor de potencia desconocido.
 
-Validación local del 18 de octubre de 2026: **224 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (390 px).
+Validación local del 13 de diciembre de 2026: **352 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (360 y 390 px).
 
 ## Convenciones eléctricas
 
@@ -50,11 +53,15 @@ En AC trifásico: `S = √3 VI`, `P = S cos φ = 3I²R`, `Q = S sen φ = 3I²X`.
 
 Referencia de potencias: [Electrical Installation Guide de Schneider Electric](https://www.electrical-installation.org/enwiki/Definition_of_reactive_power). Las relaciones resistivas se derivan aplicando la ley de Ohm por fase.
 
+### Prueba automática de coherencia física
+
+`coherencia-fisica.spec.ts` resuelve tres circuitos por módulo con la ley de Ohm, sin usar el catálogo, y comprueba en cada ecuación que el cálculo y el texto mostrado den el valor del circuito. También falla si una ecuación usa su propia variable objetivo o repite otra de la misma variable.
+
 ### Unidades y límites
 
 V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos `kW`, `kVA` y `kVAR` esperan kilounidades; `W`, `VA` y `VAR`, unidades base. Los resultados KW/KVA/KVAR se normalizan a W/VA/VAR antes de aplicar prefijos SI.
 
-cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan entradas no finitas, divisiones por cero, raíces no reales y ciertas incompatibilidades como P > S. La validación no comprueba todas las relaciones posibles de un circuito. Algunas rutas no son aplicables en extremos como cos φ = 0; otras, como P = VI cos φ, sí permiten calcularlos.
+cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan entradas no finitas, divisiones por cero, raíces no reales y ciertas incompatibilidades como P > S o cos φ y sen φ de ángulos distintos (con un margen del 2 % por redondeo). La validación no comprueba todas las relaciones posibles de un circuito. Algunas rutas no son aplicables en extremos como cos φ = 0; otras, como P = VI cos φ, sí permiten calcularlos.
 
 ### Casos reproducibles
 
@@ -105,7 +112,7 @@ El panel de resultado muestra la fórmula aplicada y las unidades. **Copiar resu
 
 El formato es `?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
-Editar una entrada oculta el resultado anterior hasta recalcular. Los campos llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
+Editar una entrada oculta el resultado anterior hasta recalcular. Los campos aceptan `3.810,51`, `3810,51` y el punto decimal cuando no puede separar miles (`0.9`); `13.200` se lee como 13200 y la pantalla lo indica. Llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 
 ## Rutas y SEO
 

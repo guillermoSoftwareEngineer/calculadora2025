@@ -9,7 +9,7 @@ import { formulaALatex } from './formula';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<span role="img" [attr.aria-label]="texto" [innerHTML]="html"></span>`,
-  styles: `:host { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }`
+  styles: `:host { display: inline-block; max-width: 100%; }`
 })
 export class FormulaComponent implements OnChanges {
   private readonly sanitizer = inject(DomSanitizer);

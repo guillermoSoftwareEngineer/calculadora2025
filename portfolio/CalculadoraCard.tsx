@@ -3,9 +3,9 @@ export default function CalculadoraCard() {
   return (
     <article aria-labelledby="calculadora-title" className="project-card">
       <header>
-        <p>Energía regulada · v1.0 EN PRODUCCIÓN</p>
-        <h3 id="calculadora-title">Calculadora eléctrica: del campo al software</h3>
-        <p>Angular · TypeScript · Angular Forms · Jasmine/Karma · GitHub Pages</p>
+        <p>Energía regulada · v1.0</p>
+        <h3 id="calculadora-title">Calculadora eléctrica</h3>
+        <p>Angular · TypeScript · Angular Forms · KaTeX · Jasmine/Karma · GitHub Pages</p>
       </header>
       <img
         src="/projects/calculadora/calculadora-resultado.png"
@@ -19,15 +19,14 @@ export default function CalculadoraCard() {
         <dt>Contexto</dt>
         <dd>Contrastar cálculos monofásicos, trifásicos y AC sin software especializado. Guillermo Vásquez, Ingeniero de Sistemas Aplicados, aporta experiencia previa en electrónica, electricidad y energía regulada.</dd>
         <dt>Enfoque</dt>
-        <dd>Separación entre lógica y presentación, convenciones eléctricas explícitas, pruebas con valores conocidos y despliegue condicionado a validación.</dd>
+        <dd>Separación entre lógica y presentación, convenciones eléctricas explícitas, pruebas de coherencia física con circuitos de referencia y despliegue condicionado a validación.</dd>
         <dt>Resultado</dt>
         <dd>Cinco módulos de cálculo monofásico, trifásico y AC con conversiones SI. Ejecución en el navegador, sin backend ni persistencia.</dd>
         <dt>Roadmap</dt>
         <dd>Historial local, Reactive Forms y una API de cálculo reutilizable.</dd>
       </dl>
-      <p>Angular aquí y Next.js/React en el portafolio: experiencia entre frameworks aplicada al dominio eléctrico.</p>
       <nav aria-label="Enlaces de la calculadora">
-        <a href="https://guillermosoftwareengineer.github.io/calculadora2025/#/">Probar calculadora</a>
+        <a href="https://guillermosoftwareengineer.github.io/calculadora2025/">Probar calculadora</a>
         {' · '}
         <a href="https://github.com/guillermoSoftwareEngineer/calculadora2025">Ver código y pruebas</a>
         {' · '}
