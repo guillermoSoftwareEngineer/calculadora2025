@@ -1,10 +1,10 @@
 ﻿# Energía regulada y software · Calculadora eléctrica v1.0
 
-**Angular 17 · TypeScript · Angular Forms (ngModel) · Jasmine/Karma · GitHub Pages**
+**Angular 17 · TypeScript · Angular Forms (ngModel) · prerenderizado con @angular/ssr · Jasmine/Karma · GitHub Pages**
 
 Autor: **Guillermo Vásquez — Ingeniero de Sistemas Aplicados**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. [Ver portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
 
-[Calculadora en vivo](https://guillermosoftwareengineer.github.io/calculadora2025/#/) · [Repositorio](https://github.com/guillermoSoftwareEngineer/calculadora2025)
+[Calculadora en vivo](https://guillermosoftwareengineer.github.io/calculadora2025/) · [Repositorio](https://github.com/guillermoSoftwareEngineer/calculadora2025)
 
 ![Cálculo trifásico resistivo de 220 V y 10 A: 3810,51 W](portfolio/images/calculadora-resultado.png)
 
@@ -103,17 +103,17 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 El panel de resultado muestra la fórmula aplicada y las unidades. **Copiar resultado** incluye fórmula, entradas y resultado; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
-El formato es `#/?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. Se mantiene `withHashLocation()` y el enlace existente `#/`. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+El formato es `?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
-Editar una entrada oculta el resultado anterior hasta recalcular. Los campos llevan unidad, etiqueta e `inputmode`; los resultados y mensajes de copia se anuncian mediante regiones accesibles. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
+Editar una entrada oculta el resultado anterior hasta recalcular. Los campos llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 
-## SEO y alcance de esta entrega
+## Rutas y SEO
 
-La página principal incluye canonical, Open Graph, Twitter Card y JSON-LD `SoftwareApplication`, con una captura propia y URLs de GitHub Pages. El sitemap contiene solo la página realmente existente, sin rutas ficticias ni fragmentos de cálculo.
+El build de producción genera un HTML por cada ruta de `prerender-routes.txt`: la página principal, `/monofasico/`, `/potencia-trifasica/`, `/factor-de-potencia/`, `/impedancia/` y `/analisis-ac/`. Cada herramienta tiene título, descripción, canonical, convención, fórmula y ejemplo propios. Open Graph, Twitter Card y JSON-LD `SoftwareApplication` usan URLs de GitHub Pages.
 
 `robots.txt` se distribuye con el proyecto, pero los buscadores consultan el archivo en la raíz del **dominio**, no en `/calculadora2025/robots.txt`. Para que sus directivas tengan efecto habría que integrarlas en `https://guillermosoftwareengineer.github.io/robots.txt`, fuera de este repositorio. El sitemap se puede enviar directamente a Search Console.
 
-La migración a history, las rutas por herramienta y el prerenderizado requieren una decisión separada: [plan e impacto sobre los enlaces](SEO-PLAN.md). No se ha cambiado el enrutamiento ni modificado el portafolio.
+Decisiones sobre rutas y prerenderizado: [SEO-PLAN.md](SEO-PLAN.md).
 
 ## Licencia y atribución
 
