@@ -18,12 +18,11 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     await fixture.whenStable();
   });
 
-  it('renderiza los cinco sistemas y muestra la herramienta antes que la guía', () => {
+  it('renderiza los cinco sistemas y muestra las instrucciones antes que la calculadora', () => {
     expect(page.querySelectorAll('.btn-option').length).toBe(5);
     const herramienta = page.querySelector('#paso-sistemas')!;
     const guia = page.querySelector('.instructions-panel')!;
-    // la herramienta debe aparecer antes que la guía en el documento
-    expect(herramienta.compareDocumentPosition(guia) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(guia.compareDocumentPosition(herramienta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('renderiza resultados y conversiones para los cuatro ejemplos', () => {
@@ -212,8 +211,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.errorMensaje).toContain('3.810,51');
   });
 
-  it('ordena la página: instrucciones, calculadora, ejemplos, herramientas y guía', () => {
-    const orden = ['.hero-description', '#calculadora', '.presets-panel', '.tool-nav', '.instructions-panel'].map(s => page.querySelector(s)!);
+  it('ordena la página: instrucciones, calculadora, ejemplos y herramientas', () => {
+    const orden = ['.hero-description', '.instructions-panel', '#calculadora', '.presets-panel', '.tool-nav'].map(s => page.querySelector(s)!);
     for (let i = 1; i < orden.length; i++) {
       expect(orden[i - 1].compareDocumentPosition(orden[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

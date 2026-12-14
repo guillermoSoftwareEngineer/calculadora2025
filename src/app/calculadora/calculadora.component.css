@@ -1084,6 +1084,8 @@ footer p {
 }
 
 /* ---- Guía plegable (details/summary) ---- */
+.instructions-panel { padding: 1rem 1.5rem; margin-bottom: 1.5rem; }
+.instructions-panel .panel-title { font-size: 1.0625rem; margin: 0; }
 .instructions-panel > summary {
   display: flex;
   align-items: center;
