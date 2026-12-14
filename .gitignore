@@ -43,3 +43,15 @@ Thumbs.db
 
 # Registro de Chromium
 /debug.log
+
+# Agentes y asistentes de IA (archivos locales)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.agents/
+.codex/
+.cursor/
+.gemini/
+GEMINI.md
+.mcp.json
