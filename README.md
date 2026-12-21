@@ -2,7 +2,7 @@
 
 **Angular 17 · TypeScript · Angular Forms (ngModel) · KaTeX · prerenderizado con @angular/ssr · Jasmine/Karma · GitHub Pages**
 
-Autor: **Guillermo Vásquez — Ingeniero de Sistemas Aplicados**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. [Ver portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
+Autor: **Guillermo Vásquez — Ingeniero de Software**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. [Ver portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
 
 [Calculadora en vivo](https://guillermosoftwareengineer.github.io/calculadora2025/) · [Repositorio](https://github.com/guillermoSoftwareEngineer/calculadora2025)
 
@@ -126,4 +126,4 @@ Decisiones sobre rutas y prerenderizado: [SEO-PLAN.md](SEO-PLAN.md).
 
 [MIT](LICENSE), Copyright © 2026 **Guillermo Vásquez**. Al copiar, replicar o distribuir el software o partes sustanciales, conserva este aviso de autoría y el texto de la licencia. Se solicita además incluir un crédito visible y un enlace al proyecto original en las réplicas; esta petición no añade restricciones al texto estándar MIT.
 
-Crédito sugerido: «Basado en la Calculadora eléctrica de Guillermo Vásquez, Ingeniero de Sistemas Aplicados».
+Crédito sugerido: «Basado en la Calculadora eléctrica de Guillermo Vásquez, Ingeniero de Software».

@@ -79,7 +79,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     const name = this.tool?.title ?? 'Calculadora eléctrica';
     const description = this.tool?.description ?? 'Calculadora monofásica, trifásica y AC: potencia, corriente, voltaje, resistencia, factor de potencia, impedancia y reactancia.';
     const url = SITE_URL + (this.tool ? this.tool.path + '/' : '');
-    this.titleService.setTitle(`${name} · Guillermo Vásquez · Ingeniero de Sistemas Aplicados`);
+    this.titleService.setTitle(`${name} · Guillermo Vásquez · Ingeniero de Software`);
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ name: 'robots', content: 'index, follow' });
     this.meta.updateTag({ property: 'og:title', content: name + ' · Guillermo Vásquez' });

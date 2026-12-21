@@ -1,8 +1,8 @@
 {
   "name": "calculadora-electrica",
   "version": "1.0.0",
-  "description": "Calculadora eléctrica monofásica, trifásica y AC de Guillermo Vásquez, Ingeniero de Sistemas Aplicados.",
-  "author": "Guillermo Vásquez — Ingeniero de Sistemas Aplicados",
+  "description": "Calculadora eléctrica monofásica, trifásica y AC de Guillermo Vásquez, Ingeniero de Software.",
+  "author": "Guillermo Vásquez — Ingeniero de Software",
   "license": "MIT",
   "homepage": "https://guillermosoftwareengineer.github.io/calculadora2025/",
   "repository": {

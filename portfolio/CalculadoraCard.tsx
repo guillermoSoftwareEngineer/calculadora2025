@@ -17,7 +17,7 @@ export default function CalculadoraCard() {
       />
       <dl>
         <dt>Contexto</dt>
-        <dd>Contrastar cálculos monofásicos, trifásicos y AC sin software especializado. Guillermo Vásquez, Ingeniero de Sistemas Aplicados, aporta experiencia previa en electrónica, electricidad y energía regulada.</dd>
+        <dd>Contrastar cálculos monofásicos, trifásicos y AC sin software especializado. Guillermo Vásquez, Ingeniero de Software, aporta experiencia previa en electrónica, electricidad y energía regulada.</dd>
         <dt>Enfoque</dt>
         <dd>Separación entre lógica y presentación, convenciones eléctricas explícitas, pruebas de coherencia física con circuitos de referencia y despliegue condicionado a validación.</dd>
         <dt>Resultado</dt>
