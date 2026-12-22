@@ -233,6 +233,37 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.nombreEntrada('V')).toBe('Voltaje');
   });
 
+  it('nombra y marca solo los campos que causan el error, y los limpia al corregir', async () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
+    component.seleccionarSubopcion('W');
+    component.seleccionarSubsubopcion(3);
+    component.formulario = { V: 220, 'cos(φ)': 0, R: 10 };
+    component.calcular();
+    fixture.detectChanges();
+    const marcados = () => Array.from(page.querySelectorAll('input[aria-invalid=true]')).map(i => i.id);
+    expect(marcados()).toEqual(['input_cos(φ)', 'input_R']);
+    expect(component.resultado).toBeNull();
+    component.formulario = { V: -220, 'cos(φ)': 0.8, R: 10 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.error-alert')?.textContent).toContain('Voltaje de línea (V) no puede tener un valor negativo');
+    expect(marcados()).toEqual(['input_V']);
+    component.formulario = { V: 220, 'cos(φ)': 0.8, R: 10 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(marcados()).toEqual([]);
+    expect(component.resultado).toBeCloseTo((220 * 0.8) ** 2 / 10, 8);
+  });
+
+  it('pide conexión en estrella solo cuando la ecuación usa R, X o Z', () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
+    component.seleccionarSubopcion('W');
+    component.seleccionarSubsubopcion(0); // W = √3·V·I·cos φ
+    expect(component.convencion?.detalle).toContain('en estrella y en triángulo');
+    component.seleccionarSubsubopcion(1); // W = 3·I²·R
+    expect(component.convencion?.detalle).toContain('por fase de una carga en estrella');
+  });
+
   it('normaliza decimales al rango entero permitido', () => {
     component.decimales = 2.7;
     component.actualizarDecimales();

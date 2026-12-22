@@ -76,7 +76,7 @@
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
-          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan estrella equilibrada: V de línea, I de línea, R/X/Z por fase y potencias totales. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan delta, desequilibrios ni armónicos de UPS.</p>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, divídelos entre 3. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
         </div>
       </div>
 
@@ -247,7 +247,8 @@
               [(ngModel)]="formulario[v]"
               (ngModelChange)="invalidarResultado()"
               inputmode="decimal"
-              [attr.aria-describedby]="errorMensaje ? 'error-calculo' : null"
+              [attr.aria-invalid]="variablesConError.includes(v) ? 'true' : null"
+              [attr.aria-describedby]="variablesConError.includes(v) ? 'error-calculo' : null"
               placeholder="0,00"
               required
             />

@@ -7,6 +7,7 @@ import { TOOL_PAGES, SITE_URL, ToolPage } from './tool-pages';
 import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { calcularValidado, validarDatos } from './validaciones';
 import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
@@ -42,6 +43,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   isOpen: boolean = false;
   isScrolled: boolean = false;
   errorMensaje: string | null = null;
+  /** Variables que causan el error: sus campos se marcan en el formulario. */
+  variablesConError: string[] = [];
   mensajeAccion = '';
   enlaceCompartido = '';
   errorEnlace = '';
@@ -130,18 +133,30 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   private readonly convenciones: Record<string, { supuesto: string; detalle: string }> = {
     'Sistemas monofásicos': { supuesto: 'Carga resistiva (cos φ = 1)',
       detalle: 'Si hay desfase, por ejemplo en un motor, usa Análisis AC coseno de φ.' },
-    'Sistemas trifásicos': { supuesto: 'Estrella equilibrada con carga resistiva (cos φ = 1)',
-      detalle: 'V e I de línea, R por fase y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
+    'Sistemas trifásicos': { supuesto: 'Sistema equilibrado con carga resistiva (cos φ = 1)',
+      detalle: 'V e I de línea y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
     'Análisis AC coseno de φ': { supuesto: 'Circuito monofásico sinusoidal',
       detalle: 'R es la parte resistiva de la impedancia, no su módulo.' },
     'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
       detalle: 'XL y XC se escriben sin signo; Z es el módulo de la impedancia.' },
-    'Análisis AC trifásico': { supuesto: 'Estrella equilibrada',
-      detalle: 'V e I de línea, R, X y Z por fase y potencias totales. X, VAR, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
+    'Análisis AC trifásico': { supuesto: 'Sistema equilibrado',
+      detalle: 'V e I de línea y potencias totales. X, VAR, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
   };
 
+  private get esTrifasico(): boolean {
+    return ['Sistemas trifásicos', 'Análisis AC trifásico'].includes(this.opcionSeleccionada ?? '');
+  }
+
   get convencion(): { supuesto: string; detalle: string } | null {
-    return this.convenciones[this.opcionSeleccionada ?? ''] ?? null;
+    const base = this.convenciones[this.opcionSeleccionada ?? ''];
+    if (!base) return null;
+    if (!this.selectedEquation || !this.esTrifasico) return base;
+    // La conexión solo importa si la ecuación usa valores por fase.
+    const simbolos = [this.selectedEquation.formula.split(' = ')[0], ...this.selectedEquation.variables];
+    const conexion = simbolos.some(v => ['R', 'X', 'Z'].includes(v))
+      ? 'R, X y Z son valores por fase de una carga en estrella; si está en triángulo, divídelos entre 3 (Z en estrella = Z en triángulo / 3).'
+      : 'Vale para cargas en estrella y en triángulo.';
+    return { supuesto: base.supuesto, detalle: `${conexion} ${base.detalle}` };
   }
 
   nombreEntrada(variable: string): string {
@@ -150,7 +165,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       'ω': 'Velocidad angular', W: 'Potencia activa', kW: 'Potencia activa', VA: 'Potencia aparente', kVA: 'Potencia aparente',
       VAR: 'Potencia reactiva', kVAR: 'Potencia reactiva', 'cos(φ)': 'Factor de potencia', 'sen(φ)': 'Seno de φ', 'tan(φ)': 'Tangente de φ' };
     const nombre = nombres[variable] ?? variable;
-    if (!['Sistemas trifásicos', 'Análisis AC trifásico'].includes(this.opcionSeleccionada ?? '')) return nombre;
+    if (!this.esTrifasico) return nombre;
     if (['V', 'I'].includes(variable)) return `${nombre} de línea`;
     if (['R', 'X', 'Z'].includes(variable)) return `${nombre} por fase`;
     return nombre.startsWith('Potencia') ? `${nombre} total` : nombre;
@@ -161,6 +176,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.mensajeAccion = '';
     this.enlaceCompartido = '';
     this.errorMensaje = null;
+    this.variablesConError = [];
   }
 
   get resultadoFormateado(): string {
@@ -419,55 +435,21 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.enlaceCompartido = '';
     this.errorMensaje = null;
     this.resultado = null;
+    this.variablesConError = [];
     if (this.selectedEquation) {
-      for (const v of this.selectedEquation.variables) {
-        if (this.formulario[v] == null || !Number.isFinite(+this.formulario[v]!)) {
-          this.errorMensaje = `Por favor, ingrese un valor numérico para la magnitud ${v}. Ejemplo de formato: 3.810,51.`;
-          return;
-        }
-      }
-      const inputs: { [k: string]: number } = {};
-      this.selectedEquation.variables.forEach(v => inputs[v] = +this.formulario[v]!);
-
-      const signed = ['X', 'VAR', 'kVAR', 'sen(φ)', 'tan(φ)'];
-      for (const [name, value] of Object.entries(inputs)) {
-        if ((!signed.includes(name) && value < 0) ||
-            (['cos(φ)', 'sen(φ)'].includes(name) && Math.abs(value) > 1)) {
-          this.errorMensaje = 'Magnitud fuera de rango: use valores no negativos, cos(φ) entre 0 y 1 y sen(φ) entre -1 y 1. X, VAR y tan(φ) admiten signo.';
-          return;
-        }
-      }
-      for (const [part, total] of [['W', 'VA'], ['VAR', 'VA'], ['kW', 'kVA'], ['kVAR', 'kVA'], ['R', 'Z'], ['X', 'Z']]) {
-        if (part in inputs && total in inputs && Math.abs(inputs[part]) > inputs[total]) {
-          this.errorMensaje = `Datos incompatibles: |${part}| no puede superar ${total}.`;
-          return;
-        }
-      }
-      // Margen del 2 % para admitir valores redondeados por el usuario.
-      const cos = inputs['cos(φ)'], sen = inputs['sen(φ)'], tan = inputs['tan(φ)'];
-      const identidad = cos === undefined ? 1
-        : sen !== undefined ? cos ** 2 + sen ** 2
-        : tan !== undefined ? cos ** 2 * (1 + tan ** 2) : 1;
-      if (Math.abs(identidad - 1) > 0.02) {
-        this.errorMensaje = `Datos incompatibles: cos(φ) y ${sen !== undefined ? 'sen(φ)' : 'tan(φ)'} no corresponden al mismo ángulo. Revisa los valores o usa más decimales.`;
-        return;
-      }
-      const res = this.selectedEquation.compute(inputs);
-      if (!isFinite(res) || isNaN(res)) {
-        this.errorMensaje = 'No se puede calcular con estos valores: hay una división por cero o una raíz de un número negativo. Revise que los datos sean físicamente compatibles.';
-        this.resultado = null;
+      const { variables } = this.selectedEquation;
+      const nombrar = (v: string) => `${this.nombreEntrada(v)} (${v})`;
+      const datos = Object.fromEntries(variables.map(v => [v, this.formulario[v]]));
+      const calculo = validarDatos(variables, datos, nombrar)
+        ?? calcularValidado(this.selectedEquation, datos as Record<string, number>, nombrar);
+      if ('mensaje' in calculo) {
+        this.errorMensaje = calculo.mensaje;
+        this.variablesConError = calculo.variables;
+        this.scrollHacia('error-calculo');
         return;
       }
 
-      const target = this.subopcionSeleccionada ?? '';
-      if ((['coseno de φ', 'cos(φ)'].includes(target) && (res < 0 || res > 1)) ||
-          (target === 'sen(φ)' && Math.abs(res) > 1) ||
-          (!['KVAR', 'X', 'tan(φ)', 'sen(φ)'].includes(target) && res < 0)) {
-        this.errorMensaje = 'Los datos producen un resultado fuera del dominio físico del modelo.';
-        return;
-      }
-
-      this.resultado = res;
+      this.resultado = calculo.valor;
       this.asignarUnidad();
       if (!Number.isFinite(this.resultado * this.factorBase)) {
         this.resultado = null;
@@ -490,6 +472,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.mensajeAccion = '';
     this.enlaceCompartido = '';
     this.errorMensaje = null;
+    this.variablesConError = [];
     if (resetInputs) {
       if (this.selectedEquation) {
         this.formulario = {};

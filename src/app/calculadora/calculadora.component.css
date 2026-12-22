@@ -702,6 +702,8 @@ nav#nav.scrolled {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
 }
 
+.form-group input[aria-invalid="true"] { border-color: #EF4444; }
+
 .convencion { color: var(--muted); font-size: var(--t-small); line-height: 1.6; margin: -0.75rem 0 1.5rem; }
 .convencion strong { color: var(--text); }
 .res-supuesto { color: var(--muted); font-size: var(--t-small); margin-top: 1rem; }
@@ -758,6 +760,7 @@ nav#nav.scrolled {
 }
 
 .error-alert {
+  scroll-margin-top: 4.5rem; /* el menú fijo no debe tapar el mensaje */
   display: flex;
   align-items: center;
   gap: 0.75rem;
