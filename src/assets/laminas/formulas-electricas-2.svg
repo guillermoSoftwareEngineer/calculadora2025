@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1900" viewBox="0 0 2800 1900" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="2800" height="1900" fill="#0b1220"/>
+<line x1="0" y1="0" x2="0" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="70" y1="0" x2="70" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="140" y1="0" x2="140" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="210" y1="0" x2="210" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="280" y1="0" x2="280" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="350" y1="0" x2="350" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="420" y1="0" x2="420" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="490" y1="0" x2="490" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="560" y1="0" x2="560" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="630" y1="0" x2="630" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="700" y1="0" x2="700" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="770" y1="0" x2="770" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="840" y1="0" x2="840" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="910" y1="0" x2="910" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="980" y1="0" x2="980" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1050" y1="0" x2="1050" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1120" y1="0" x2="1120" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1190" y1="0" x2="1190" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1260" y1="0" x2="1260" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1330" y1="0" x2="1330" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1400" y1="0" x2="1400" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1470" y1="0" x2="1470" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1540" y1="0" x2="1540" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1610" y1="0" x2="1610" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1680" y1="0" x2="1680" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1750" y1="0" x2="1750" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1820" y1="0" x2="1820" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1890" y1="0" x2="1890" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="1960" y1="0" x2="1960" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2030" y1="0" x2="2030" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2100" y1="0" x2="2100" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2170" y1="0" x2="2170" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2240" y1="0" x2="2240" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2310" y1="0" x2="2310" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2380" y1="0" x2="2380" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2450" y1="0" x2="2450" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2520" y1="0" x2="2520" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2590" y1="0" x2="2590" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2660" y1="0" x2="2660" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="2730" y1="0" x2="2730" y2="1900" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="0" x2="2800" y2="0" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="70" x2="2800" y2="70" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="140" x2="2800" y2="140" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="210" x2="2800" y2="210" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="280" x2="2800" y2="280" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="350" x2="2800" y2="350" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="420" x2="2800" y2="420" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="490" x2="2800" y2="490" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="560" x2="2800" y2="560" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="630" x2="2800" y2="630" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="700" x2="2800" y2="700" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="770" x2="2800" y2="770" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="840" x2="2800" y2="840" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="910" x2="2800" y2="910" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="980" x2="2800" y2="980" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1050" x2="2800" y2="1050" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1120" x2="2800" y2="1120" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1190" x2="2800" y2="1190" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1260" x2="2800" y2="1260" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1330" x2="2800" y2="1330" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1400" x2="2800" y2="1400" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1470" x2="2800" y2="1470" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1540" x2="2800" y2="1540" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1610" x2="2800" y2="1610" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1680" x2="2800" y2="1680" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1750" x2="2800" y2="1750" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1820" x2="2800" y2="1820" stroke="#fff" stroke-opacity="0.025"/>
+<line x1="0" y1="1890" x2="2800" y2="1890" stroke="#fff" stroke-opacity="0.025"/>
+<g transform="translate(1020.0,650.0) scale(7.6000)" opacity="0.045" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="88" height="88" rx="18" stroke-width="7"/><polyline points="27,33 44,50 27,67" stroke-width="8"/><line x1="52" y1="67" x2="73" y2="67" stroke-width="8"/></g>
+<text x="110.0" y="80.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="54" font-weight="800" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">TRIFÁSICO CON IMPEDANCIA</text>
+<text x="110.0" y="132.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="24" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">Lámina 2 · Fórmulas revisadas y corregidas · Referencia de la Calculadora de Sistemas Eléctricos</text>
+<rect x="110" y="180" width="2580" height="96" rx="18" fill="#f59e0b" fill-opacity="0.10" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+<text x="150.0" y="212.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="22" font-weight="700" fill="#f59e0b" text-anchor="start" dominant-baseline="middle">VÁLIDO SOLO SI</text>
+<text x="150.0" y="248.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="24" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">V e I son valores de línea  ·  la carga es equilibrada y está en estrella  ·  R, X y Z son valores por fase  ·  √3 exacto (1,7320…), no 1,73</text>
+<rect x="110" y="320" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="110" y="320" width="8" height="450" rx="4" fill="#22d3ee"/>
+<text x="150.0" y="372.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#22d3ee" text-anchor="start" dominant-baseline="middle">V</text>
+<text x="196.0" y="376.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">tensión de línea · V</text>
+<text x="150.0" y="448.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √3·I·Z</text>
+<text x="150.0" y="510.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= S / (√3·I)</text>
+<text x="150.0" y="572.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / (√3·I·cos φ)</text>
+<text x="150.0" y="634.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √3·I·R / cos φ</text>
+<text x="150.0" y="696.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(P·Z / cos φ)</text>
+<rect x="762" y="320" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="762" y="320" width="8" height="450" rx="4" fill="#a78bfa"/>
+<text x="802.0" y="372.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#a78bfa" text-anchor="start" dominant-baseline="middle">I</text>
+<text x="848.0" y="376.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">corriente de línea · A</text>
+<text x="802.0" y="448.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V / (√3·Z)</text>
+<text x="802.0" y="510.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= S / (√3·V)</text>
+<text x="802.0" y="572.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / (√3·V·cos φ)</text>
+<text x="802.0" y="634.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(P / (3·R))</text>
+<text x="802.0" y="696.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(Q / (3·X))</text>
+<rect x="1414" y="320" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="1414" y="320" width="8" height="450" rx="4" fill="#22d3ee"/>
+<text x="1454.0" y="372.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#22d3ee" text-anchor="start" dominant-baseline="middle">Z</text>
+<text x="1500.0" y="376.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">impedancia por fase · Ω</text>
+<text x="1454.0" y="448.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V / (√3·I)</text>
+<text x="1454.0" y="510.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(R² + X²)</text>
+<text x="1454.0" y="572.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= R / cos φ</text>
+<text x="1454.0" y="634.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= X / sen φ</text>
+<text x="1454.0" y="696.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= S / (3·I²)</text>
+<rect x="2066" y="320" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="2066" y="320" width="8" height="450" rx="4" fill="#f59e0b"/>
+<text x="2106.0" y="372.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#f59e0b" text-anchor="start" dominant-baseline="middle">R</text>
+<text x="2152.0" y="376.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">resistencia por fase · Ω</text>
+<text x="2106.0" y="448.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Z·cos φ</text>
+<text x="2106.0" y="510.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(Z² − X²)</text>
+<text x="2106.0" y="572.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= X / tg φ</text>
+<text x="2106.0" y="634.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / (3·I²)</text>
+<text x="2106.0" y="696.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V²·P / (P² + Q²)</text>
+<rect x="110" y="800" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="110" y="800" width="8" height="450" rx="4" fill="#f59e0b"/>
+<text x="150.0" y="852.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#f59e0b" text-anchor="start" dominant-baseline="middle">X</text>
+<text x="196.0" y="856.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">reactancia por fase · Ω</text>
+<text x="150.0" y="928.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Z·sen φ</text>
+<text x="150.0" y="990.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(Z² − R²)</text>
+<text x="150.0" y="1052.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= R·tg φ</text>
+<text x="150.0" y="1114.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Q / (3·I²)</text>
+<text x="150.0" y="1176.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V²·Q / (P² + Q²)</text>
+<rect x="762" y="800" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="762" y="800" width="8" height="450" rx="4" fill="#3b82f6"/>
+<text x="802.0" y="852.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#3b82f6" text-anchor="start" dominant-baseline="middle">P</text>
+<text x="848.0" y="856.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">potencia activa · W</text>
+<text x="802.0" y="928.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √3·V·I·cos φ</text>
+<text x="802.0" y="990.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= 3·I²·R</text>
+<text x="802.0" y="1052.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= S·cos φ</text>
+<text x="802.0" y="1114.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(S² − Q²)</text>
+<text x="802.0" y="1176.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V²·cos φ / Z</text>
+<rect x="1414" y="800" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="1414" y="800" width="8" height="450" rx="4" fill="#22d3ee"/>
+<text x="1454.0" y="852.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#22d3ee" text-anchor="start" dominant-baseline="middle">S</text>
+<text x="1500.0" y="856.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">potencia aparente · VA</text>
+<text x="1454.0" y="928.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √3·V·I</text>
+<text x="1454.0" y="990.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= 3·I²·Z</text>
+<text x="1454.0" y="1052.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= V² / Z</text>
+<text x="1454.0" y="1114.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(P² + Q²)</text>
+<text x="1454.0" y="1176.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / cos φ</text>
+<rect x="2066" y="800" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="2066" y="800" width="8" height="450" rx="4" fill="#f59e0b"/>
+<text x="2106.0" y="852.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#f59e0b" text-anchor="start" dominant-baseline="middle">Q</text>
+<text x="2152.0" y="856.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">potencia reactiva · VAr</text>
+<text x="2106.0" y="928.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √3·V·I·sen φ</text>
+<text x="2106.0" y="990.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= 3·I²·X</text>
+<text x="2106.0" y="1052.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= S·sen φ</text>
+<text x="2106.0" y="1114.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(S² − P²)</text>
+<text x="2106.0" y="1176.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P·tg φ</text>
+<rect x="110" y="1280" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="110" y="1280" width="8" height="450" rx="4" fill="#3b82f6"/>
+<text x="150.0" y="1332.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#3b82f6" text-anchor="start" dominant-baseline="middle">cos φ</text>
+<text x="300.0" y="1336.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">factor de potencia</text>
+<text x="150.0" y="1408.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / S</text>
+<text x="150.0" y="1470.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= R / Z</text>
+<text x="150.0" y="1532.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= P / (√3·V·I)</text>
+<text x="150.0" y="1594.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= 1 / √(1 + tg²φ)</text>
+<text x="150.0" y="1656.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(1 − sen²φ)</text>
+<rect x="762" y="1280" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="762" y="1280" width="8" height="450" rx="4" fill="#a78bfa"/>
+<text x="802.0" y="1332.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#a78bfa" text-anchor="start" dominant-baseline="middle">sen φ</text>
+<text x="952.0" y="1336.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle"></text>
+<text x="802.0" y="1408.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Q / S</text>
+<text x="802.0" y="1470.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= X / Z</text>
+<text x="802.0" y="1532.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Q / (√3·V·I)</text>
+<text x="802.0" y="1594.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(1 − cos²φ)</text>
+<rect x="1414" y="1280" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#2a3654" stroke-width="2"/>
+<rect x="1414" y="1280" width="8" height="450" rx="4" fill="#a78bfa"/>
+<text x="1454.0" y="1332.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="40" font-weight="800" fill="#a78bfa" text-anchor="start" dominant-baseline="middle">tg φ</text>
+<text x="1578.0" y="1336.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle"></text>
+<text x="1454.0" y="1408.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= Q / P</text>
+<text x="1454.0" y="1470.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= X / R</text>
+<text x="1454.0" y="1532.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= sen φ / cos φ</text>
+<text x="1454.0" y="1594.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="28" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">= √(S² − P²) / P</text>
+<rect x="2066" y="1280" width="622" height="450" rx="20" fill="#111a2e" fill-opacity="0.82" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+<text x="2106.0" y="1332.0" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="30" font-weight="700" fill="#f59e0b" text-anchor="start" dominant-baseline="middle">Errores comunes</text>
+<text x="2106.0" y="1400.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">Sin cos φ: solo vale si la</text>
+<text x="2106.0" y="1450.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">carga es resistiva (cos φ = 1).</text>
+<text x="2106.0" y="1500.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">En triángulo: Z_Δ = 3·Z_Y.</text>
+<text x="2106.0" y="1550.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">kW, kVA, kVAr: dividir entre 1000.</text>
+<text x="2106.0" y="1600.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">Validar: 0 ≤ cos φ ≤ 1,</text>
+<text x="2106.0" y="1650.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="23" font-weight="400" fill="#e6ecf7" text-anchor="start" dominant-baseline="middle">S ≥ P y S ≥ Q.</text>
+<text x="110.0" y="1860.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="start" dominant-baseline="middle">Base: V = √3·I·Z  ·  P = 3·I²·R  ·  S = 3·I²·Z  ·  Q = 3·I²·X  ·  cos φ = R/Z</text>
+<g transform="translate(2128.0,1834.0) scale(0.5200)" opacity="1" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="88" height="88" rx="18" stroke-width="7"/><polyline points="27,33 44,50 27,67" stroke-width="8"/><line x1="52" y1="67" x2="73" y2="67" stroke-width="8"/></g>
+<text x="2690.0" y="1860.0" font-family="'DejaVu Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace" font-size="20" font-weight="400" fill="#8b97b3" text-anchor="end" dominant-baseline="middle">Guillermo Vásquez · Ingeniero de Software</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkMzA3ZDNiYS1lMzhmLTQzMzEtOTBkNy03YzIzNDljNzJhMzMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaP8OnTzcn4i3c7g9klP+JZsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowZWMzZGY3NC0wMmU2LTRjZDMtYmJmZi0yNWMwMDU0MDEwMmZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoN6OoEZJiKrMj8kIJNdWsKgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg8bz4sqJbnQ8JRh7lS/nkpc9QW1T8GLvkStAj2icztmOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNgNhiil1dobflXDOZtCYTEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINK/rOqZoIlLiP5q4RfipXmTvJXxzFTBAKDoPxBOJZ9wZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXJFZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQzMDdkM2JhLWUzOGYtNDMzMS05MGQ3LTdjMjM0OWM3MmEzMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmQ1NjU3Yzc2LTY5NDUtNDU1Yy1iYjg4LWZiYWMyOWRiZmU0OXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDxvPiyoludDwlGHuVL+eSlz1BbVPwYu+RK0CPaJzO2Y6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgggpP+LfXF727evwjE9yJ90OUBmb4iQY5Mnv9nJjMmI76iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggzmTxnbYRthVcDPlTBsW1cSYUWypMJ9hyuxYi0z7w8F10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPKvg0b+16YNrvZ8Ts78HiBTaMBprHFgYAfq+gb1ssdMbFdnoKG2GJeSptay7N43pQJAwY272ULYwY3V0Tijwfg=</c2pa:manifest></metadata></svg>
