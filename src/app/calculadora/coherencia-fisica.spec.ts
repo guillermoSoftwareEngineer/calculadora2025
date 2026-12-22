@@ -13,12 +13,12 @@ type Magnitudes = Record<string, number>;
 function circuito(fases: 1 | 3, vFase: number, R: number, X: number): Magnitudes {
   const Z = Math.sqrt(R * R + X * X);
   const I = vFase / Z;
-  const W = fases * I * I * R;
-  const VAR = fases * I * I * X;
-  const VA = fases * vFase * I;
+  const P = fases * I * I * R;
+  const Q = fases * I * I * X;
+  const S = fases * vFase * I;
   return {
-    V: fases === 3 ? vFase * Math.sqrt(3) : vFase, I, R, X, Z, W, VAR, VA,
-    kW: W / 1000, kVAR: VAR / 1000, kVA: VA / 1000,
+    V: fases === 3 ? vFase * Math.sqrt(3) : vFase, I, R, X, Z, P, Q, S,
+    P_kW: P / 1000, Q_kVAr: Q / 1000, S_kVA: S / 1000,
     'cos(φ)': R / Z, 'sen(φ)': X / Z, 'tan(φ)': X / R
   };
 }
@@ -50,13 +50,6 @@ function variablesDe(e: Expresion): string[] {
   return 'dentro' in e ? variablesDe(e.dentro) : [...variablesDe(e.izq), ...variablesDe(e.der)];
 }
 
-// Símbolo físico de cada variable objetivo del menú.
-const simbolos: Record<string, string> = {
-  Vatios: 'W', Potencia: 'W', Resistencia: 'R', Corriente: 'I', Voltaje: 'V', 'coseno de φ': 'cos(φ)',
-  'Frecuencia Angular (ω)': 'ω', 'Reactancia Inductiva (XL)': 'XL', 'Reactancia Capacitiva (XC)': 'XC',
-  'Impedancia (Z)': 'Z', KVAR: 'kVAR', KW: 'kW', KVA: 'kVA'
-};
-
 const r3 = Math.sqrt(3);
 const modulos: { nombre: string; catalogo: EquationCatalog; circuitos: Magnitudes[] }[] = [
   { nombre: 'Monofásico', catalogo: monofasicoEquations,
@@ -78,8 +71,7 @@ function esperarIgual(valor: number, referencia: number, contexto: string): void
 
 for (const { nombre, catalogo, circuitos } of modulos) {
   describe(`Coherencia física: ${nombre}`, () => {
-    for (const [menu, ecuaciones] of Object.entries(catalogo)) {
-      const simbolo = simbolos[menu] ?? menu;
+    for (const [simbolo, ecuaciones] of Object.entries(catalogo)) {
       ecuaciones.forEach(ecuacion => {
         it(`${ecuacion.formula}: cálculo y texto coinciden con tres circuitos`, () => {
           const { objetivo, expresion } = analizarFormula(ecuacion.formula);
@@ -93,7 +85,7 @@ for (const { nombre, catalogo, circuitos } of modulos) {
           });
         });
       });
-      it(`${menu}: no hay ecuaciones duplicadas`, () => {
+      it(`${simbolo}: no hay ecuaciones duplicadas`, () => {
         // Dos ecuaciones correctas con las mismas entradas son la misma relación.
         const entradas = ecuaciones.map(e => [...e.variables].sort().join('|'));
         expect(new Set(entradas).size).toBe(entradas.length);
@@ -104,10 +96,10 @@ for (const { nombre, catalogo, circuitos } of modulos) {
 
 describe('Analizador de fórmulas', () => {
   it('convierte a LaTeX sin perder la estructura', () => {
-    expect(formulaALatex('I = W / (V * sqrt(3))')).toBe('I = \\frac{\\mathrm{W}}{V \\cdot \\sqrt{3}}');
-    expect(formulaALatex('W = (V * cos(φ))² / R')).toBe('\\mathrm{W} = \\frac{\\left(V \\cdot \\cos\\varphi\\right)^2}{R}');
+    expect(formulaALatex('I = P / (V * sqrt(3))')).toBe('I = \\frac{P}{V \\cdot \\sqrt{3}}');
+    expect(formulaALatex('P = (V * cos(φ))² / R')).toBe('P = \\frac{\\left(V \\cdot \\cos\\varphi\\right)^2}{R}');
     expect(formulaALatex('Z = sqrt(R² + (XL - XC)²)')).toBe('Z = \\sqrt{R^2 + \\left(X_L - X_C\\right)^2}');
-    expect(formulaALatex('kVAR = 3 * I² * X / 1000')).toBe('\\mathrm{kVAR} = \\frac{3 \\cdot I^2 \\cdot X}{1000}');
+    expect(formulaALatex('Q_kVAr = 3 * I² * X / 1000')).toBe('Q_{\\mathrm{kVAr}} = \\frac{3 \\cdot I^2 \\cdot X}{1000}');
   });
 
   it('KaTeX acepta todas las fórmulas del catálogo y de las páginas', () => {
@@ -118,7 +110,7 @@ describe('Analizador de fórmulas', () => {
   });
 
   it('rechaza textos que no entiende', () => {
-    for (const texto of ['W', 'W = V *', 'W = (V * I', 'W = V # I', 'W = V I']) {
+    for (const texto of ['P', 'P = V *', 'P = (V * I', 'P = V # I', 'P = V I']) {
       expect(() => analizarFormula(texto)).withContext(texto).toThrowError();
     }
   });

@@ -59,7 +59,7 @@ Referencia de potencias: [Electrical Installation Guide de Schneider Electric](h
 
 ### Unidades y límites
 
-V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos `kW`, `kVA` y `kVAR` esperan kilounidades; `W`, `VA` y `VAR`, unidades base. Los resultados KW/KVA/KVAR se normalizan a W/VA/VAR antes de aplicar prefijos SI.
+V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. `P`, `S` y `Q` van en W, VA y VAr; con subíndice (`P_kW`, `S_kVA`, `Q_kVAr`) esperan kilounidades. Los resultados en kW, kVA y kVAr se normalizan a W/VA/VAr antes de aplicar prefijos SI.
 
 cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan entradas no finitas, divisiones por cero, raíces no reales y ciertas incompatibilidades como P > S o cos φ y sen φ de ángulos distintos (con un margen del 2 % por redondeo). La validación no comprueba todas las relaciones posibles de un circuito. Algunas rutas no son aplicables en extremos como cos φ = 0; otras, como P = VI cos φ, sí permiten calcularlos.
 
@@ -70,7 +70,7 @@ cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan
 | Monofásico resistivo | V = 120 V, R = 10 Ω | I = 12 A; P = 1440 W |
 | Estrella resistiva | V = 100√3 V, R = 10 Ω/fase | I = 10 A; P = 3000 W |
 | AC monofásico | V = 100 V, R = 8 Ω, X = 6 Ω | Z = 10 Ω; I = 10 A; P = 800 W; S = 1000 VA |
-| AC estrella | V = 100√3 V, R = 8 Ω/fase, X = ±6 Ω/fase | I = 10 A; P = 2400 W; Q = ±1800 VAR; S = 3000 VA |
+| AC estrella | V = 100√3 V, R = 8 Ω/fase, X = ±6 Ω/fase | I = 10 A; P = 2400 W; Q = ±1800 VAr; S = 3000 VA |
 | RLC serie | R = 3 Ω, XL = 9 Ω, XC = 5 Ω | módulo Z = 5 Ω |
 
 ## Ejecutar y validar
@@ -110,7 +110,7 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 El panel de resultado muestra la fórmula aplicada, las unidades y lo que supone el módulo. **Copiar resultado** incluye fórmula, entradas, resultado y convención; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
-El formato es `?calc=1&s=general&target=W&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
 Editar una entrada oculta el resultado anterior hasta recalcular. Los campos aceptan `3.810,51`, `3810,51` y el punto decimal cuando no puede separar miles (`0.9`); `13.200` se lee como 13200 y la pantalla lo indica. Llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 

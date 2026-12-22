@@ -68,11 +68,11 @@
       <div class="notes-grid">
         <div class="note-box">
           <div class="note-title">UNIDADES DE ENTRADA</div>
-          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. Los campos kW, kVA y kVAR reciben kilounidades; sus equivalencias se calculan desde W, VA o VAR.</p>
+          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. P, S y Q van en W, VA y VAr; las fórmulas con subíndice kW, kVA o kVAr reciben y entregan kilounidades.</p>
         </div>
         <div class="note-box">
           <div class="note-title">FACTOR DE POTENCIA</div>
-          <p>cos(φ) entre 0 y 1; sen(φ) entre −1 y 1. X, VAR y tan(φ) pueden ser negativos para cargas capacitivas.</p>
+          <p>cos(φ) entre 0 y 1; sen(φ) entre −1 y 1. X, Q y tan(φ) pueden ser negativos para cargas capacitivas.</p>
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
@@ -87,9 +87,9 @@
           <div class="sym-item"><span class="sym-code">V</span><span class="sym-desc">Voltaje (Voltios)</span></div>
           <div class="sym-item"><span class="sym-code">I</span><span class="sym-desc">Corriente (Amperios)</span></div>
           <div class="sym-item"><span class="sym-code">R</span><span class="sym-desc">Resistencia (Ohmios)</span></div>
-          <div class="sym-item"><span class="sym-code">W</span><span class="sym-desc">Potencia Activa (W)</span></div>
-          <div class="sym-item"><span class="sym-code">kVA</span><span class="sym-desc">Potencia Aparente</span></div>
-          <div class="sym-item"><span class="sym-code">kVAR</span><span class="sym-desc">Potencia Reactiva</span></div>
+          <div class="sym-item"><span class="sym-code">P</span><span class="sym-desc">Potencia Activa (W)</span></div>
+          <div class="sym-item"><span class="sym-code">S</span><span class="sym-desc">Potencia Aparente (VA)</span></div>
+          <div class="sym-item"><span class="sym-code">Q</span><span class="sym-desc">Potencia Reactiva (VAr)</span></div>
           <div class="sym-item"><span class="sym-code">Z</span><span class="sym-desc">Impedancia Total (Ω)</span></div>
           <div class="sym-item"><span class="sym-code">XL</span><span class="sym-desc">Reactancia Inductiva (Ω)</span></div>
           <div class="sym-item"><span class="sym-code">XC</span><span class="sym-desc">Reactancia Capacitiva (Ω)</span></div>
@@ -178,7 +178,7 @@
           [class.active]="subopcion === subopcionSeleccionada"
           class="btn-suboption"
         >
-          {{ subopcion }}
+          {{ etiquetaMenu(subopcion) }}
         </button>
       </div>
       <div class="form-actions paso-acciones">
@@ -234,7 +234,7 @@
           <!-- Campos dinámicos para cada variable requerida por la fórmula -->
           <div class="form-group" *ngFor="let v of selectedEquation.variables">
             <label [for]="'input_' + v">
-              <span class="var-badge">{{ v }}</span>
+              <span class="var-badge">{{ simbolo(v) }}</span>
               {{ nombreEntrada(v) }} ({{ unidadEntrada(v) }}):
             </label>
             <input

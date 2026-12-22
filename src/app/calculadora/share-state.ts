@@ -7,12 +7,24 @@ const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   rlc: { label: 'Análisis AC velocidad angular', catalog: acVelocidadEquations },
   general: { label: 'Análisis AC trifásico', catalog: acGeneralEquations }
 };
+// Nombres de los datos en el enlace. No cambiarlos: los usan los enlaces ya compartidos.
 const aliases: Record<string, string> = {
-  V: 'v', I: 'i', R: 'r', W: 'w', VA: 'va', VAR: 'var',
-  kW: 'kw', kVA: 'kva', kVAR: 'kvar', X: 'x', Z: 'z',
+  V: 'v', I: 'i', R: 'r', P: 'w', S: 'va', Q: 'var',
+  P_kW: 'kw', S_kVA: 'kva', Q_kVAr: 'kvar', X: 'x', Z: 'z',
   f: 'f', L: 'l', C: 'c', XL: 'xl', XC: 'xc', 'ω': 'omega',
   'cos(φ)': 'fp', 'sen(φ)': 'sin', 'tan(φ)': 'tan'
 };
+
+// Los enlaces compartidos antes de usar P, S y Q llevan los nombres antiguos en `target` y `eq`.
+const variablesAntiguas: Record<string, string> = { W: 'P', VA: 'S', VAR: 'Q', kW: 'P_kW', kVA: 'S_kVA', kVAR: 'Q_kVAr' };
+const objetivosAntiguos: Record<string, string> = {
+  ...variablesAntiguas, KW: 'P_kW', KVA: 'S_kVA', KVAR: 'Q_kVAr',
+  Vatios: 'P', Potencia: 'P', Resistencia: 'R', Corriente: 'I', Voltaje: 'V', 'coseno de φ': 'cos(φ)',
+  'Frecuencia Angular (ω)': 'ω', 'Reactancia Inductiva (XL)': 'XL', 'Reactancia Capacitiva (XC)': 'XC', 'Impedancia (Z)': 'Z'
+};
+const actualizarObjetivo = (target: string) => Object.hasOwn(objetivosAntiguos, target) ? objetivosAntiguos[target] : target;
+const actualizarFormula = (formula: string) => formula.replace(/\b(?:kVAR|kVA|kW|VAR|VA|W)\b/g, nombre => variablesAntiguas[nombre]);
+
 export interface SharedCalculation {
   system: string;
   target: string;
@@ -46,9 +58,10 @@ export function decodeCalculation(address: string): SharedCalculation | null {
   const key = params.get('s') ?? '';
   if (!Object.hasOwn(systems, key)) throw invalid();
   const system = systems[key];
-  const target = params.get('target') ?? '';
+  const target = actualizarObjetivo(params.get('target') ?? '');
   if (!Object.hasOwn(system.catalog, target)) throw invalid();
-  const equation = system.catalog[target].find(item => item.formula === params.get('eq'));
+  const formula = actualizarFormula(params.get('eq') ?? '');
+  const equation = system.catalog[target].find(item => item.formula === formula);
   if (!equation) throw invalid();
   const decimalText = params.get('d') ?? '2';
   if (!/^[0-6]$/.test(decimalText)) throw invalid();

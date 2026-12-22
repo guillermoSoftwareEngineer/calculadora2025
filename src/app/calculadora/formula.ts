@@ -1,11 +1,11 @@
-// Analiza el texto de las fórmulas del catálogo, p. ej. 'I = W / (V * sqrt(3))'.
+// Analiza el texto de las fórmulas del catálogo, p. ej. 'I = P / (V * sqrt(3))'.
 export type Expresion =
   | { tipo: 'numero'; valor: number }
   | { tipo: 'variable'; nombre: string }
   | { tipo: 'raiz' | 'cuadrado' | 'grupo'; dentro: Expresion }
   | { tipo: '+' | '-' | '*' | '/'; izq: Expresion; der: Expresion };
 
-const SIMBOLO = /\s*(tan²\(φ\)|(?:cos|sen|tan)\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
+const SIMBOLO = /\s*(tan²\(φ\)|(?:cos|sen|tan)\(φ\)|sqrt|[A-Za-z]+(?:_[A-Za-z]+)?|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
 
 function separar(texto: string): string[] {
   const simbolos: string[] = [];
@@ -70,7 +70,7 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
 
 const VARIABLES: Record<string, string> = {
   XL: 'X_L', XC: 'X_C', 'ω': '\\omega', 'π': '\\pi',
-  W: '\\mathrm{W}', VA: '\\mathrm{VA}', VAR: '\\mathrm{VAR}', kW: '\\mathrm{kW}', kVA: '\\mathrm{kVA}', kVAR: '\\mathrm{kVAR}',
+  P_kW: 'P_{\\mathrm{kW}}', S_kVA: 'S_{\\mathrm{kVA}}', Q_kVAr: 'Q_{\\mathrm{kVAr}}',
   'cos(φ)': '\\cos\\varphi', 'sen(φ)': '\\operatorname{sen}\\varphi', 'tan(φ)': '\\tan\\varphi'
 };
 const variable = (nombre: string) => VARIABLES[nombre] ?? nombre;

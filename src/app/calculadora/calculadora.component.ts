@@ -8,6 +8,7 @@ import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
+import { etiquetaMenu, nombreDe, simbolo, unidadDe } from './variables';
 import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
@@ -123,10 +124,11 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     }
   }
 
+  readonly simbolo = simbolo;
+  readonly etiquetaMenu = etiquetaMenu;
+
   unidadEntrada(variable: string): string {
-    const units: Record<string, string> = { V: 'V', I: 'A', R: 'Ω', X: 'Ω', Z: 'Ω', XL: 'Ω', XC: 'Ω',
-      W: 'W', VA: 'VA', VAR: 'VAR', kW: 'kW', kVA: 'kVA', kVAR: 'kVAR', f: 'Hz', L: 'H', C: 'F', 'ω': 'rad/s' };
-    return units[variable] ?? 'sin unidad';
+    return unidadDe(variable) || 'sin unidad';
   }
 
   /** Qué supone cada módulo. Se muestra junto a la fórmula, en el resultado y en el texto copiado. */
@@ -140,7 +142,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
       detalle: 'XL y XC se escriben sin signo; Z es el módulo de la impedancia.' },
     'Análisis AC trifásico': { supuesto: 'Sistema equilibrado',
-      detalle: 'V e I de línea y potencias totales. X, VAR, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
+      detalle: 'V e I de línea y potencias totales. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
   };
 
   private get esTrifasico(): boolean {
@@ -160,15 +162,11 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   }
 
   nombreEntrada(variable: string): string {
-    const nombres: Record<string, string> = { V: 'Voltaje', I: 'Corriente', R: 'Resistencia', X: 'Reactancia', Z: 'Impedancia',
-      XL: 'Reactancia inductiva', XC: 'Reactancia capacitiva', f: 'Frecuencia', L: 'Inductancia', C: 'Capacitancia',
-      'ω': 'Velocidad angular', W: 'Potencia activa', kW: 'Potencia activa', VA: 'Potencia aparente', kVA: 'Potencia aparente',
-      VAR: 'Potencia reactiva', kVAR: 'Potencia reactiva', 'cos(φ)': 'Factor de potencia', 'sen(φ)': 'Seno de φ', 'tan(φ)': 'Tangente de φ' };
-    const nombre = nombres[variable] ?? variable;
+    const nombre = nombreDe(variable);
     if (!this.esTrifasico) return nombre;
     if (['V', 'I'].includes(variable)) return `${nombre} de línea`;
     if (['R', 'X', 'Z'].includes(variable)) return `${nombre} por fase`;
-    return nombre.startsWith('Potencia') ? `${nombre} total` : nombre;
+    return nombre.startsWith('P') ? `${nombre} total` : nombre;
   }
 
   invalidarResultado(): void {
@@ -185,8 +183,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
-    const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
-    return `${this.opcionSeleccionada} — ${this.subopcionSeleccionada}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
+    const inputs = this.selectedEquation.variables.map(v => `${simbolo(v)} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
+    return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
   }
 
   async escribirPortapapeles(texto: string): Promise<void> {
@@ -232,11 +230,11 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   ];
 
   subopciones: { [key: string]: string[] } = {
-    'Sistemas monofásicos': ['Vatios', 'Resistencia', 'Corriente', 'Voltaje'],
-    'Sistemas trifásicos': ['Vatios', 'Resistencia', 'Corriente', 'Voltaje'],
-    'Análisis AC coseno de φ': ['Potencia', 'VA', 'Corriente', 'Resistencia', 'Voltaje', 'coseno de φ'],
-    'Análisis AC velocidad angular': ['Frecuencia Angular (ω)', 'Reactancia Inductiva (XL)', 'Reactancia Capacitiva (XC)', 'Impedancia (Z)'],
-    'Análisis AC trifásico': ['KVAR', 'KW', 'KVA', 'X', 'I', 'V', 'R', 'W', 'tan(φ)', 'cos(φ)', 'sen(φ)']
+    'Sistemas monofásicos': ['P', 'R', 'I', 'V'],
+    'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
+    'Análisis AC coseno de φ': ['P', 'S', 'I', 'R', 'V', 'cos(φ)'],
+    'Análisis AC velocidad angular': ['ω', 'XL', 'XC', 'Z'],
+    'Análisis AC trifásico': ['P', 'P_kW', 'S_kVA', 'Q_kVAr', 'V', 'I', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };
 
   opcionSeleccionada: string | null = null;
@@ -248,7 +246,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   resultado: number | null = null;
   unidad: string = '';
 
-  /* Panel de conversiones: unidad base (W, VA, VAR) y factor respecto a la unidad del resultado (kW → W = 1000) */
+  /* Panel de conversiones: unidad base (W, VA, VAr) y factor respecto a la unidad del resultado (kW → W = 1000) */
   unidadBase: string = '';
   factorBase: number = 1;
   mostrarTodasEscalas: boolean = false;
@@ -308,8 +306,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /** Deja elegido y escrito el caso de 220 V y 10 A, sin calcularlo, para recorrerlo paso a paso. */
   private precargarEjemplo(): void {
     this.opcionSeleccionada = 'Sistemas trifásicos';
-    this.subopcionSeleccionada = 'Vatios';
-    this.selectedEquation = this.trifasicoEquations['Vatios'][0];
+    this.subopcionSeleccionada = 'P';
+    this.selectedEquation = this.trifasicoEquations['P'][0];
     this.formulario = { V: 220, I: 10 };
   }
 
@@ -400,29 +398,29 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.paso = 4;
     if (tipo === 'trifasico-resistivo') {
       this.opcionSeleccionada = 'Sistemas trifásicos';
-      this.subopcionSeleccionada = 'Vatios';
-      this.selectedEquation = this.trifasicoEquations['Vatios'][0];
+      this.subopcionSeleccionada = 'P';
+      this.selectedEquation = this.trifasicoEquations['P'][0];
       this.resetearFormulario(false);
       this.formulario = { 'V': 220, 'I': 10 };
       this.calcular();
     } else if (tipo === 'monofasico-residencial') {
       this.opcionSeleccionada = 'Sistemas monofásicos';
-      this.subopcionSeleccionada = 'Corriente';
-      this.selectedEquation = this.monofasicoEquations['Corriente'][0];
+      this.subopcionSeleccionada = 'I';
+      this.selectedEquation = this.monofasicoEquations['I'][0];
       this.resetearFormulario(false);
       this.formulario = { 'V': 120, 'R': 10 };
       this.calcular();
     } else if (tipo === 'velocidad-red') {
       this.opcionSeleccionada = 'Análisis AC velocidad angular';
-      this.subopcionSeleccionada = 'Frecuencia Angular (ω)';
-      this.selectedEquation = this.acVelocidadEquations['Frecuencia Angular (ω)'][0];
+      this.subopcionSeleccionada = 'ω';
+      this.selectedEquation = this.acVelocidadEquations['ω'][0];
       this.resetearFormulario(false);
       this.formulario = { 'f': 60 };
       this.calcular();
     } else if (tipo === 'reactancia-inductiva') {
       this.opcionSeleccionada = 'Análisis AC velocidad angular';
-      this.subopcionSeleccionada = 'Reactancia Inductiva (XL)';
-      this.selectedEquation = this.acVelocidadEquations['Reactancia Inductiva (XL)'][0];
+      this.subopcionSeleccionada = 'XL';
+      this.selectedEquation = this.acVelocidadEquations['XL'][0];
       this.resetearFormulario(false);
       this.formulario = { 'f': 60, 'L': 0.05 };
       this.calcular();
@@ -438,7 +436,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.variablesConError = [];
     if (this.selectedEquation) {
       const { variables } = this.selectedEquation;
-      const nombrar = (v: string) => `${this.nombreEntrada(v)} (${v})`;
+      const nombrar = (v: string) => `${this.nombreEntrada(v)} (${simbolo(v)})`;
       const datos = Object.fromEntries(variables.map(v => [v, this.formulario[v]]));
       const calculo = validarDatos(variables, datos, nombrar)
         ?? calcularValidado(this.selectedEquation, datos as Record<string, number>, nombrar);
@@ -489,24 +487,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   }
 
   asignarUnidad(): void {
-    const s = this.subopcionSeleccionada || '';
-    const mapa: { [k: string]: string } = {
-      'Vatios': 'W', 'W': 'W', 'Potencia': 'W',
-      'Resistencia': 'Ω', 'R': 'Ω', 'X': 'Ω', 'Impedancia (Z)': 'Ω',
-      'Corriente': 'A', 'I': 'A',
-      'Voltaje': 'V', 'V': 'V',
-      'VA': 'VA',
-      'Frecuencia Angular (ω)': 'rad/s',
-      'Reactancia Inductiva (XL)': 'Ω',
-      'Reactancia Capacitiva (XC)': 'Ω',
-      // Las ecuaciones de estos tres bloques entregan kilo-unidades
-      'KVAR': 'kVAR',
-      'KW': 'kW',
-      'KVA': 'kVA'
-      // cos(φ), sen(φ), tan(φ): adimensionales → sin unidad ni panel de conversiones
-    };
-    this.unidad = mapa[s] ?? '';
-    const kilo: Record<string, string> = { kVAR: 'VAR', kW: 'W', kVA: 'VA' };
+    this.unidad = unidadDe(this.subopcionSeleccionada ?? '');
+    const kilo: Record<string, string> = { kVAr: 'VAr', kW: 'W', kVA: 'VA' };
     if (kilo[this.unidad]) {
       this.unidadBase = kilo[this.unidad];
       this.factorBase = 1000;

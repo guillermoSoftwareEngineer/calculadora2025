@@ -111,9 +111,9 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('muestra kW como kW, convierte a W en las equivalencias y permite expandir escalas', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('KW');
+    component.seleccionarSubopcion('P_kW');
     component.seleccionarSubsubopcion(0);
-    component.formulario = { kVA: 3, 'cos(φ)': 0.8 };
+    component.formulario = { S_kVA: 3, 'cos(φ)': 0.8 };
     component.calcular();
     fixture.detectChanges();
     expect(component.resultado).toBeCloseTo(2.4, 8);
@@ -130,7 +130,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('rechaza factores imposibles, entradas infinitas y potencias incompatibles', () => {
     component.seleccionarOpcion('Análisis AC coseno de φ');
-    component.seleccionarSubopcion('Potencia');
+    component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(0);
     for (const values of [{ V: 100, I: 10, 'cos(φ)': 1.2 }, { V: Infinity, I: 10, 'cos(φ)': 0.8 }, { V: -100, I: 10, 'cos(φ)': 0.8 }]) {
       component.formulario = values;
@@ -138,9 +138,9 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       expect(component.resultado).toBeNull();
       expect(component.errorMensaje).not.toBeNull();
     }
-    component.seleccionarSubopcion('coseno de φ');
+    component.seleccionarSubopcion('cos(φ)');
     component.seleccionarSubsubopcion(1);
-    component.formulario = { W: 2000, VA: 1000 };
+    component.formulario = { P: 2000, S: 1000 };
     component.calcular();
     expect(component.resultado).toBeNull();
   });
@@ -173,14 +173,14 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('conserva el signo capacitivo y no reduce a cero las escalas grandes', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('KVAR');
+    component.seleccionarSubopcion('Q_kVAr');
     component.seleccionarSubsubopcion(0);
-    component.formulario = { kVA: 3, 'sen(φ)': -0.6 };
+    component.formulario = { S_kVA: 3, 'sen(φ)': -0.6 };
     component.calcular();
     fixture.detectChanges();
     expect(component.resultado).toBeCloseTo(-1.8, 8);
-    expect(component.unidad).toBe('kVAR');
-    expect(component.unidadBase).toBe('VAR');
+    expect(component.unidad).toBe('kVAr');
+    expect(component.unidadBase).toBe('VAr');
     expect(component.conversiones.base).toBe('-1.800,00');
     expect(component.conversiones.k).toBe('-1,80');
     expect(page.querySelector('.conversiones-grid')?.textContent).toContain('-0,0018');
@@ -188,7 +188,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('lee y muestra números con formato colombiano', async () => {
     component.seleccionarOpcion('Sistemas trifásicos');
-    component.seleccionarSubopcion('Vatios');
+    component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(0);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -235,7 +235,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('nombra y marca solo los campos que causan el error, y los limpia al corregir', async () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('W');
+    component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(3);
     component.formulario = { V: 220, 'cos(φ)': 0, R: 10 };
     component.calcular();
@@ -255,12 +255,54 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.resultado).toBeCloseTo((220 * 0.8) ** 2 / 10, 8);
   });
 
+  it('muestra P, S y Q como magnitudes y deja W, VA y VAr solo como unidades', () => {
+    const textos = () => Array.from(page.querySelectorAll('.btn-suboption')).map(b => b.textContent!.trim());
+    component.seleccionarOpcion('Análisis AC trifásico');
+    fixture.detectChanges();
+    expect(textos()).toEqual(['Potencia activa (P) en W', 'Potencia activa (P) en kW', 'Potencia aparente (S) en kVA', 'Potencia reactiva (Q) en kVAr',
+      'Voltaje (V)', 'Corriente (I)', 'Resistencia (R)', 'Reactancia (X)', 'Factor de potencia (cos φ)', 'Seno de φ', 'Tangente de φ']);
+    component.seleccionarSubopcion('Q_kVAr');
+    component.seleccionarSubsubopcion(0);
+    fixture.detectChanges();
+    expect(page.querySelector('.var-badge')?.textContent).toBe('S');
+    expect(page.querySelector('label')?.textContent).toContain('Potencia aparente total (kVA)');
+  });
+
+  it('ofrece en cada módulo todas las variables de su catálogo', () => {
+    const catalogos = [component.monofasicoEquations, component.trifasicoEquations, component.acMonofasicoEquations,
+      component.acVelocidadEquations, component.acGeneralEquations];
+    component.opcionesPrincipales.forEach((sistema, i) => {
+      expect([...component.subopciones[sistema]].sort()).withContext(sistema).toEqual(Object.keys(catalogos[i]).sort());
+    });
+  });
+
+  it('abre un enlace antiguo con kW y kVA y lo muestra con P y S', () => {
+    component.restaurarEnlace('https://example.com/?calc=1&s=general&target=KW&eq=kW+%3D+kVA+*+cos%28%CF%86%29&d=2&kva=3&fp=0.8');
+    fixture.detectChanges();
+    expect(component.errorEnlace).toBe('');
+    expect(component.resultado).toBeCloseTo(2.4, 8);
+    expect(component.textoResultado).toContain('Potencia activa (P) en kW');
+    expect(component.textoResultado).toContain('S = 3 kVA');
+  });
+
+  it('anuncia el error a los lectores de pantalla y lo enlaza con el campo', () => {
+    component.cargarPreset('monofasico-residencial');
+    component.formulario = { V: 120, R: 0 };
+    component.calcular();
+    fixture.detectChanges();
+    const alerta = page.querySelector('#error-calculo')!;
+    expect(alerta.getAttribute('role')).toBe('alert');
+    expect(alerta.textContent).toContain('Resistencia (R) no puede ser 0');
+    expect(page.querySelector('#input_R')?.getAttribute('aria-describedby')).toBe('error-calculo');
+    expect(page.querySelector('#input_V')?.hasAttribute('aria-describedby')).toBeFalse();
+  });
+
   it('pide conexión en estrella solo cuando la ecuación usa R, X o Z', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('W');
-    component.seleccionarSubsubopcion(0); // W = √3·V·I·cos φ
+    component.seleccionarSubopcion('P');
+    component.seleccionarSubsubopcion(0); // P = √3·V·I·cos φ
     expect(component.convencion?.detalle).toContain('en estrella y en triángulo');
-    component.seleccionarSubsubopcion(1); // W = 3·I²·R
+    component.seleccionarSubsubopcion(1); // P = 3·I²·R
     expect(component.convencion?.detalle).toContain('por fase de una carga en estrella');
   });
 
@@ -277,7 +319,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.cargarPreset('trifasico-resistivo');
     fixture.detectChanges();
     const formula = page.querySelector('.result-formula app-formula')!;
-    expect(formula.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('W = V * I * sqrt(3)');
+    expect(formula.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('P = V * I * sqrt(3)');
     expect(formula.querySelector('.katex .sqrt')).not.toBeNull();
     const copy = spyOn(component, 'escribirPortapapeles').and.resolveTo();
     await component.copiarResultado();
@@ -287,8 +329,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('restaura un enlace y recalcula sin confiar en un resultado de la URL', () => {
-    const equation = component.acGeneralEquations['W'][0];
-    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'W',
+    const equation = component.acGeneralEquations['P'][0];
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'P',
       equation, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, decimals: 3 });
     component.restaurarEnlace(url + '&resultado=1');
     expect(component.resultado).toBeCloseTo(5144.190898, 5);
@@ -328,8 +370,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     fixture.detectChanges();
     expect(component.errorEnlace).toContain('incompleto');
     expect(page.querySelector('[role="alert"]')).not.toBeNull();
-    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'W',
-      equation: component.acGeneralEquations['W'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, decimals: 2 });
+    const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'P',
+      equation: component.acGeneralEquations['P'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, decimals: 2 });
     component.restaurarEnlace(url);
     expect(component.resultado).toBeNull();
     expect(component.errorMensaje).not.toBeNull();
