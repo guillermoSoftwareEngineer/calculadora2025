@@ -5,7 +5,7 @@ export type Expresion =
   | { tipo: 'raiz' | 'cuadrado' | 'grupo'; dentro: Expresion }
   | { tipo: '+' | '-' | '*' | '/'; izq: Expresion; der: Expresion };
 
-const SIMBOLO = /\s*(tan²\(φ\)|(?:cos|sen|tan)\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
+const SIMBOLO = /\s*((?:cos|sen|tan)²?\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
 
 function separar(texto: string): string[] {
   const simbolos: string[] = [];
@@ -57,7 +57,7 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
       exigir(')');
       return { tipo: simbolo === 'sqrt' ? 'raiz' : 'grupo', dentro };
     }
-    if (simbolo === 'tan²(φ)') return { tipo: 'cuadrado', dentro: { tipo: 'variable', nombre: 'tan(φ)' } };
+    if (/²\(φ\)$/.test(simbolo ?? '')) return { tipo: 'cuadrado', dentro: { tipo: 'variable', nombre: simbolo.replace('²', '') } };
     if (/^\d/.test(simbolo ?? '')) return { tipo: 'numero', valor: Number(simbolo) };
     if (!simbolo || /^[)+\-*/²]$/.test(simbolo)) throw new Error(`Expresión incompleta en «${formula}».`);
     return { tipo: 'variable', nombre: simbolo };
@@ -83,7 +83,8 @@ function latex(e: Expresion): string {
     case 'raiz': return `\\sqrt{${latex(e.dentro)}}`;
     case 'grupo': return `\\left(${latex(e.dentro)}\\right)`;
     case 'cuadrado':
-      return e.dentro.tipo === 'variable' && e.dentro.nombre === 'tan(φ)' ? '\\tan^2\\varphi' : `${latex(e.dentro)}^2`;
+      // tan²φ, no tan φ², que se leería como el cuadrado del ángulo.
+      return e.dentro.tipo === 'variable' && e.dentro.nombre.endsWith('(φ)') ? latex(e.dentro).replace('\\varphi', '^2\\varphi') : `${latex(e.dentro)}^2`;
     case '/': return `\\frac{${sinGrupo(e.izq)}}{${sinGrupo(e.der)}}`;
     case '*': return `${latex(e.izq)} \\cdot ${latex(e.der)}`;
     default: return `${latex(e.izq)} ${e.tipo} ${latex(e.der)}`;

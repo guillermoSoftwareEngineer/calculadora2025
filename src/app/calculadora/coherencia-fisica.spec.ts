@@ -1,4 +1,4 @@
-import { EquationCatalog, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { EquationCatalog, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import katex from 'katex';
 import { Expresion, analizarFormula, formulaALatex } from './formula';
 import { TOOL_PAGES } from './tool-pages';
@@ -79,8 +79,9 @@ for (const { nombre, catalogo, circuitos } of modulos) {
           expect([...new Set(variablesDe(expresion))].sort()).toEqual([...ecuacion.variables].sort());
           circuitos.forEach((magnitudes, i) => {
             const datos = Object.fromEntries(ecuacion.variables.map(v => [v, magnitudes[v]]));
-            esperarIgual(ecuacion.compute(datos), magnitudes[simbolo], `cálculo, circuito ${i + 1}`);
-            esperarIgual(evaluar(expresion, datos), magnitudes[simbolo], `texto, circuito ${i + 1}`);
+            const carga = magnitudes['X'] < 0 ? 'capacitiva' : 'inductiva';
+            esperarIgual(aplicarCarga(ecuacion, ecuacion.compute(datos), carga), magnitudes[simbolo], `cálculo, circuito ${i + 1}`);
+            esperarIgual(aplicarCarga(ecuacion, evaluar(expresion, datos), carga), magnitudes[simbolo], `texto, circuito ${i + 1}`);
           });
         });
       });
@@ -98,6 +99,7 @@ describe('Analizador de fórmulas', () => {
     expect(formulaALatex('I = P / (V * sqrt(3))')).toBe('I = \\frac{P}{V \\cdot \\sqrt{3}}');
     expect(formulaALatex('P = (V * cos(φ))² / R')).toBe('P = \\frac{\\left(V \\cdot \\cos\\varphi\\right)^2}{R}');
     expect(formulaALatex('Z = sqrt(R² + (XL - XC)²)')).toBe('Z = \\sqrt{R^2 + \\left(X_L - X_C\\right)^2}');
+    expect(formulaALatex('sen(φ) = sqrt(1 - cos²(φ))')).toBe('\\operatorname{sen}\\varphi = \\sqrt{1 - \\cos^2\\varphi}');
     expect(formulaALatex('Q = 3 * I² * X')).toBe('Q = 3 \\cdot I^2 \\cdot X');
   });
 

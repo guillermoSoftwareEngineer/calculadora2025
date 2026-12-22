@@ -2,8 +2,15 @@ export interface Equation {
   formula: string;
   variables: string[];
   compute: (inputs: Record<string, number>) => number;
+  /** La raíz solo da el valor de X, Q, sen φ o tan φ: el signo lo pone el tipo de carga. */
+  signoPorCarga?: true;
 }
 export type EquationCatalog = Record<string, Equation[]>;
+
+export type TipoCarga = 'inductiva' | 'capacitiva';
+/** Pone el signo del tipo de carga en las ecuaciones que lo necesitan: + inductiva, − capacitiva. */
+export const aplicarCarga = (ecuacion: Equation, valor: number, carga: TipoCarga): number =>
+  ecuacion.signoPorCarga && carga === 'capacitiva' && valor !== 0 ? -valor : valor;
 
 // Las claves son el símbolo de la variable que se despeja (ver variables.ts).
 // Voltajes y corrientes RMS. Trifásico: estrella equilibrada, V de línea, R por fase.

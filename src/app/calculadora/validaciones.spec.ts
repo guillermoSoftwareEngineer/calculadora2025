@@ -72,15 +72,48 @@ describe('Validaciones: datos correctos que no se deben rechazar', () => {
       [monofasicoEquations, circuito(1, 12.7, 0)], [trifasicoEquations, circuito(3, 12.7, 0)],
       ...[6, -6, 0].flatMap((X): [EquationCatalog, Datos][] => [[acMonofasicoEquations, circuito(1, 8, X)], [acGeneralEquations, circuito(3, 8, X)]])
     ];
+    const sinSolucion = new Set<string>();
     for (const [catalogo, magnitudes] of casos) {
       for (const ecuacion of Object.values(catalogo).flat()) {
-        // Con X = 0 no se puede despejar P desde Q y tan φ: es 0/0.
-        if (magnitudes['X'] === 0 && ecuacion.formula === 'P = Q / tan(φ)') continue;
         const datos = Object.fromEntries(ecuacion.variables.map(v => [v, magnitudes[v]]));
+        if (magnitudes['X'] === 0 && Number.isNaN(ecuacion.compute(datos))) {
+          // Con X = 0 hay despejes imposibles, como P = Q / tan φ: son 0/0 y deben rechazarse.
+          sinSolucion.add(ecuacion.formula);
+          expect('mensaje' in resolver(catalogo, ecuacion.formula, datos)).withContext(ecuacion.formula).toBeTrue();
+          continue;
+        }
         const r = resolver(catalogo, ecuacion.formula, datos);
         expect('valor' in r).withContext(`${ecuacion.formula} ${JSON.stringify(r)}`).toBeTrue();
       }
     }
+    expect([...sinSolucion].sort()).toEqual(['I = Q / (sqrt(3) * V * sen(φ))', 'I = sqrt(Q / (3 * X))', 'P = Q / tan(φ)', 'R = X / tan(φ)', 'Z = X / sen(φ)']);
+  });
+});
+
+describe('Validaciones: fórmulas trifásicas con impedancia', () => {
+  const rechaza = (formula: string, datos: Datos, variables: string[], texto: string) => esperarError(acGeneralEquations, formula, datos, variables, texto);
+
+  it('rechaza una parte mayor que el total', () => {
+    rechaza('X = sqrt(Z² - R²)', { Z: 5, R: 8 }, ['R', 'Z'], 'R no puede ser mayor que Z');
+    rechaza('Q = sqrt(S² - P²)', { S: 1000, P: 1200 }, ['P', 'S'], 'P no puede ser mayor que S');
+    rechaza('P = sqrt(S² - Q²)', { S: 1000, Q: -1200 }, ['Q', 'S'], 'Q no puede ser mayor que S');
+    rechaza('tan(φ) = sqrt(S² - P²) / P', { S: 1000, P: 1200 }, ['P', 'S'], 'P no puede ser mayor que S');
+  });
+
+  it('rechaza signos opuestos, ángulos imposibles y factores mayores que 1', () => {
+    rechaza('I = sqrt(Q / (3 * X))', { Q: 1800, X: -6 }, ['Q', 'X'], 'mismo signo');
+    rechaza('Z = X / sen(φ)', { X: 6, 'sen(φ)': -0.6 }, ['X', 'sen(φ)'], 'mismo signo');
+    rechaza('Z = R / cos(φ)', { R: 8, 'cos(φ)': 0 }, ['R', 'cos(φ)'], 'solo reactiva');
+    rechaza('cos(φ) = P / (sqrt(3) * V * I)', { P: 5000, V: 220, I: 10 }, ['P', 'V', 'I'], 'no puede pasar de 1');
+    rechaza('sen(φ) = Q / (sqrt(3) * V * I)', { Q: -5000, V: 220, I: 10 }, ['Q', 'V', 'I'], 'no puede pasar de 1');
+  });
+
+  it('rechaza potencia con V, I, Z o R en cero', () => {
+    rechaza('R = V² * P / (P² + Q²)', { V: 0, P: 2400, Q: 1800 }, ['V', 'P'], 'con V = 0');
+    rechaza('V = sqrt(P * Z / cos(φ))', { P: 2400, Z: 0, 'cos(φ)': 0.8 }, ['Z', 'P'], 'con Z = 0');
+    rechaza('Z = S / (3 * I²)', { S: 3000, I: 0 }, ['I', 'S'], 'con I = 0');
+    rechaza('X = V² * Q / (P² + Q²)', { V: 220, P: 0, Q: 0 }, ['P', 'Q'], 'división por cero');
+    esperarError(monofasicoEquations, 'V = sqrt(P * R)', { P: 1000, R: 0 }, ['R', 'P'], 'con R = 0');
   });
 });
 

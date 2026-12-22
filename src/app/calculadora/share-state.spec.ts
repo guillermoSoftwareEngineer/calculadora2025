@@ -58,6 +58,17 @@ describe('Cálculos compartidos con history y compatibilidad hash', () => {
     expect(() => decodeCalculation(link + '&w=1500')).toThrowError();
   });
 
+  it('guarda el tipo de carga solo en las ecuaciones cuyo signo depende de él', () => {
+    const calculo: SharedCalculation = { system: 'Análisis AC trifásico', target: 'Q', equation: acGeneralEquations['Q'].find(e => e.signoPorCarga)!,
+      inputs: { S: 3000, P: 2400 }, unidades: { Q: 'VAr', S: 'VA', P: 'W' }, carga: 'capacitiva', decimals: 2 };
+    const link = encodeCalculation(base, calculo);
+    expect(link).toContain('carga=capacitiva');
+    expect(decodeCalculation(link)).toEqual(calculo);
+    expect(decodeCalculation(link.replace('&carga=capacitiva', ''))!.carga).toBe('inductiva');
+    expect(() => decodeCalculation(link.replace('capacitiva', 'otra'))).toThrowError();
+    expect(encodeCalculation(base, state)).not.toContain('carga=');
+  });
+
   it('abre los 87 enlaces de la versión anterior con el mismo resultado y la misma unidad', () => {
     const recuperadas = new Set<unknown>();
     for (const [consulta, resultado] of ENLACES_ANTIGUOS) {

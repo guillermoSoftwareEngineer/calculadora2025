@@ -277,13 +277,13 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
     fixture.detectChanges();
     expect(textos()).toEqual(['Potencia activa (P)', 'Potencia aparente (S)', 'Potencia reactiva (Q)',
-      'Voltaje (V)', 'Corriente (I)', 'Resistencia (R)', 'Reactancia (X)', 'Factor de potencia (cos φ)', 'Seno de φ', 'Tangente de φ']);
+      'Voltaje (V)', 'Corriente (I)', 'Impedancia (Z)', 'Resistencia (R)', 'Reactancia (X)', 'Factor de potencia (cos φ)', 'Seno de φ', 'Tangente de φ']);
     component.seleccionarSubopcion('Q');
     component.seleccionarSubsubopcion(0);
     fixture.detectChanges();
     expect(page.querySelector('.var-badge')?.textContent).toBe('S');
     expect(page.querySelector('label')?.textContent).toContain('Potencia aparente total');
-    expect(Array.from(page.querySelectorAll('app-selector-unidad label')).map(l => l.textContent!.trim())).toEqual(['VA', 'kVA']);
+    expect(Array.from(page.querySelectorAll('app-selector-opcion label')).map(l => l.textContent!.trim())).toEqual(['VA', 'kVA']);
   });
 
   it('ofrece en cada módulo todas las variables de su catálogo', () => {
@@ -353,6 +353,94 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.formulario = { P: 6000, S: 5 };
     component.calcular();
     expect(component.errorMensaje).toContain('P no puede ser mayor que S');
+  });
+
+  it('no deja a la vista un resultado desactualizado al cambiar la unidad de un dato', async () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
+    component.seleccionarSubopcion('P');
+    component.seleccionarSubsubopcion(4); // P = Q / tan φ
+    component.formulario = { Q: 1800, 'tan(φ)': 0.75 };
+    component.calcular();
+    spyOn(component, 'escribirPortapapeles').and.resolveTo();
+    await component.compartirCalculo();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('2.400,00');
+    page.querySelector<HTMLInputElement>('input[name="unidad_Q"][value="kVAr"]')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('#paso-resultado')).withContext('valor, equivalencias y botones').toBeNull();
+    expect(page.querySelector('.sr-only[role=status]')?.textContent).withContext('lector de pantalla').toBe('');
+    expect(page.querySelector('#enlace-calculo')).withContext('enlace anterior').toBeNull();
+    expect(component.textoResultado).toBe('');
+    page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('2.400.000,00');
+  });
+
+  it('pide el tipo de carga solo donde falta el signo, con inductiva por defecto', () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
+    const casos: [string, Record<string, number>, number][] = [
+      ['Q = sqrt(S² - P²)', { S: 3000, P: 2400 }, 1800], ['X = sqrt(Z² - R²)', { Z: 10, R: 8 }, 6],
+      ['sen(φ) = sqrt(1 - cos²(φ))', { 'cos(φ)': 0.8 }, 0.6], ['tan(φ) = sqrt(S² - P²) / P', { S: 3000, P: 2400 }, 0.75]
+    ];
+    const conTipo = Object.values(component.acGeneralEquations).flat().filter(e => e.signoPorCarga).map(e => e.formula);
+    expect(conTipo.sort()).toEqual(casos.map(c => c[0]).sort());
+    for (const [formula, datos, valor] of casos) {
+      component.seleccionarSubopcion(formula.split(' = ')[0]);
+      component.seleccionarSubsubopcion(component.getSubsubopciones().findIndex(e => e.formula === formula));
+      component.formulario = datos;
+      component.calcular();
+      fixture.detectChanges();
+      expect(component.tipoCarga).toBe('inductiva');
+      expect(component.resultado).withContext(formula).toBeCloseTo(valor, 8);
+      page.querySelector<HTMLInputElement>('input[name="tipo_carga"][value="capacitiva"]')!.click();
+      fixture.detectChanges();
+      expect(page.querySelector('#paso-resultado')).withContext('hay que recalcular').toBeNull();
+      component.calcular();
+      fixture.detectChanges();
+      expect(component.resultado).withContext(formula).toBeCloseTo(-valor, 8);
+      expect(page.querySelector('.res-supuesto')?.textContent).toContain('carga capacitiva');
+    }
+    component.seleccionarSubopcion('P');
+    component.seleccionarSubsubopcion(0);
+    fixture.detectChanges();
+    expect(page.querySelector('input[name="tipo_carga"]')).toBeNull();
+  });
+
+  it('muestra junto a cada fórmula trifásica las condiciones en que vale', () => {
+    component.seleccionarOpcion('Análisis AC trifásico');
+    for (const variable of component.subopciones['Análisis AC trifásico']) {
+      component.seleccionarSubopcion(variable);
+      fixture.detectChanges();
+      const botones = page.querySelectorAll('.btn-formula');
+      component.getSubsubopciones().forEach((ecuacion, i) => {
+        const nota = botones[i].querySelector('.nota-formula')!.textContent!;
+        const conImpedancia = /[RXZ]/.test(ecuacion.formula);
+        expect(nota).withContext(ecuacion.formula).toContain('V e I de línea, carga equilibrada en estrella');
+        expect(nota.includes('R, X y Z por fase') && nota.includes('ZΔ = 3·ZY')).withContext(ecuacion.formula).toBe(conImpedancia);
+      });
+    }
+    component.seleccionarSubopcion('Z');
+    component.seleccionarSubsubopcion(0);
+    fixture.detectChanges();
+    expect(page.querySelector('.convencion')?.textContent).toContain('ZΔ = 3·ZY');
+    expect(page.querySelectorAll('.convencion sub').length).toBe(2);
+    expect(page.querySelector('.convencion')?.textContent).toContain('equilibrado. R, X y Z');
+    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarSubopcion('P');
+    fixture.detectChanges();
+    expect(page.querySelector('.nota-formula')).toBeNull();
+  });
+
+  it('no rechaza dos potencias iguales por el redondeo del computador', () => {
+    expect(1.001 * 1000).toBeLessThan(1001);
+    component.seleccionarOpcion('Análisis AC trifásico');
+    component.seleccionarSubopcion('cos(φ)');
+    component.seleccionarSubsubopcion(0); // cos φ = P/S
+    component.cambiarUnidadDato('S', 'kVA');
+    component.formulario = { P: 1001, S: 1.001 };
+    component.calcular();
+    expect(component.errorMensaje).toBeNull();
+    expect(component.resultado).toBe(1);
   });
 
   /*

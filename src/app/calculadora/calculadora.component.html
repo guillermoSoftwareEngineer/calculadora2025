@@ -76,7 +76,7 @@
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
-          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, divídelos entre 3. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>: divídelos entre 3. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
         </div>
       </div>
 
@@ -201,6 +201,10 @@
           class="btn-formula"
         >
           <app-formula [formula]="eq.formula"></app-formula>
+          <small class="nota-formula" *ngIf="esTrifasico">
+            <ng-container *ngIf="usaImpedancia(eq); else cualquierConexion">V e I de línea, carga equilibrada en estrella; R, X y Z por fase. En triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>.</ng-container>
+            <ng-template #cualquierConexion>V e I de línea, carga equilibrada en estrella o en triángulo.</ng-template>
+          </small>
         </button>
       </div>
       <div class="form-actions paso-acciones">
@@ -221,7 +225,9 @@
         <app-formula class="formula-hud-code" [formula]="selectedEquation.formula"></app-formula>
       </div>
 
-      <p class="convencion" *ngIf="convencion as c"><strong>{{ c.supuesto }}.</strong> {{ c.detalle }}</p>
+      <p class="convencion" *ngIf="convencion as c"><strong>{{ c.supuesto }}.</strong>&ngsp;
+        <ng-container *ngFor="let parte of conSubindices(c.detalle); let sub = odd"><sub *ngIf="sub">{{ parte }}</sub><ng-container *ngIf="!sub">{{ parte }}</ng-container></ng-container>
+      </p>
 
       <!-- Alerta técnica ante errores o indeterminación -->
       <div class="error-alert" id="error-calculo" *ngIf="errorMensaje" role="alert">
@@ -253,10 +259,18 @@
                 placeholder="0,00"
                 required
               />
-              <app-selector-unidad *ngIf="esPotencia(v)" [opciones]="unidadesDe(v)" [unidad]="unidadEntrada(v)"
-                [nombre]="'unidad_' + v" [etiqueta]="'Unidad de ' + nombreEntrada(v)" (unidadChange)="cambiarUnidadDato(v, $event)"></app-selector-unidad>
+              <app-selector-opcion *ngIf="esPotencia(v)" [opciones]="unidadesDe(v)" [valor]="unidadEntrada(v)"
+                [nombre]="'unidad_' + v" [etiqueta]="'Unidad de ' + nombreEntrada(v)" (valorChange)="cambiarUnidadDato(v, $event)"></app-selector-opcion>
             </div>
             <small class="lectura-numero" *ngIf="numero.interpretacion">Se lee como {{ numero.interpretacion }} {{ unidadEntrada(v) }}</small>
+          </div>
+
+          <!-- La raíz pierde el signo: lo da el tipo de carga -->
+          <div class="form-group" *ngIf="selectedEquation.signoPorCarga">
+            <span class="campo-titulo"><span class="var-badge">±</span> Tipo de carga:</span>
+            <app-selector-opcion [opciones]="tiposCarga" [valor]="tipoCarga" nombre="tipo_carga" etiqueta="Tipo de carga"
+              (valorChange)="cambiarTipoCarga($event)"></app-selector-opcion>
+            <small class="lectura-numero">{{ subopcionSeleccionada }} sale positivo si es inductiva y negativo si es capacitiva.</small>
           </div>
 
           <!-- Decimales con recálculo dinámico en vivo -->
@@ -310,8 +324,8 @@
         </div>
         <div class="res-selector" *ngIf="esPotencia(subopcionSeleccionada!)">
           <span aria-hidden="true">Mostrar en</span>
-          <app-selector-unidad [opciones]="unidadesDe(subopcionSeleccionada!)" [unidad]="unidad" nombre="unidad_resultado"
-            etiqueta="Unidad del resultado" (unidadChange)="cambiarUnidadResultado($event)"></app-selector-unidad>
+          <app-selector-opcion [opciones]="unidadesDe(subopcionSeleccionada!)" [valor]="unidad" nombre="unidad_resultado"
+            etiqueta="Unidad del resultado" (valorChange)="cambiarUnidadResultado($event)"></app-selector-opcion>
         </div>
         <p class="res-supuesto" *ngIf="convencion as c">Supone: {{ c.supuesto }}</p>
       </div>

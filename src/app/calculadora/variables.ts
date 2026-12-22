@@ -37,8 +37,11 @@ export const unidadesDe = (variable: string): string[] =>
 /** Cuántas unidades base hay en una unidad: 1000 en kW, kVA y kVAr. */
 export const factorDe = (unidad: string): number => ['kW', 'kVA', 'kVAr'].includes(unidad) ? 1000 : 1;
 
-/** Pasa los datos escritos a W, VA y VAr, que es como calculan las ecuaciones. */
+/**
+ * Pasa los datos escritos a W, VA y VAr, que es como calculan las ecuaciones.
+ * Se redondea a 15 cifras porque 1,001 × 1000 da 1000,9999999999999 en el computador.
+ */
 export function aUnidadBase<T extends number | null>(datos: Record<string, T>, unidades: Record<string, string>): Record<string, T> {
   return Object.fromEntries(Object.entries(datos).map(([v, valor]) =>
-    [v, (typeof valor === 'number' ? valor * factorDe(unidades[v] ?? '') : valor) as T]));
+    [v, (typeof valor === 'number' ? Number((valor * factorDe(unidades[v] ?? '')).toPrecision(15)) : valor) as T]));
 }

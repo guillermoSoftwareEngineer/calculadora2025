@@ -1,4 +1,4 @@
-import { Equation, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { Equation, TipoCarga, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import { Component, AfterViewInit, OnInit, HostListener, inject, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
@@ -9,7 +9,7 @@ import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
 import { aUnidadBase, esPotencia, etiquetaMenu, factorDe, nombreDe, unidadDe, unidadesDe } from './variables';
-import { SelectorUnidadComponent } from './selector-unidad.component';
+import { SelectorOpcionComponent } from './selector-opcion.component';
 import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
@@ -35,7 +35,7 @@ interface Conversions {
 @Component({
   selector: 'app-calculadora',
   standalone: true,
-  imports: [CommonModule, FormsModule, NumeroCoDirective, FormulaComponent, SelectorUnidadComponent, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, NumeroCoDirective, FormulaComponent, SelectorOpcionComponent, RouterLink, RouterLinkActive],
   templateUrl: './calculadora.component.html',
   styleUrls: ['./calculadora.component.css']
 })
@@ -117,6 +117,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.selectedEquation = state.equation;
       this.formulario = state.inputs;
       this.unidades = { ...this.unidades, ...state.unidades };
+      this.tipoCarga = state.carga ?? 'inductiva';
       this.decimales = state.decimals;
       this.paso = 4;
       this.calcular();
@@ -132,6 +133,15 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   /** Unidad elegida para cada potencia. Se conserva al cambiar de ecuación. */
   unidades: Record<string, string> = this.unidadesIniciales();
+
+  /** Da el signo a X, Q, sen φ y tan φ cuando la ecuación termina en una raíz. */
+  tipoCarga: TipoCarga = 'inductiva';
+  readonly tiposCarga: TipoCarga[] = ['inductiva', 'capacitiva'];
+
+  cambiarTipoCarga(tipo: string): void {
+    this.tipoCarga = tipo as TipoCarga;
+    this.invalidarResultado();
+  }
 
   private unidadesIniciales(): Record<string, string> {
     return { P: unidadDe('P'), S: unidadDe('S'), Q: unidadDe('Q') };
@@ -168,7 +178,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       detalle: 'V e I de línea y potencias totales. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
   };
 
-  private get esTrifasico(): boolean {
+  get esTrifasico(): boolean {
     return ['Sistemas trifásicos', 'Análisis AC trifásico'].includes(this.opcionSeleccionada ?? '');
   }
 
@@ -176,12 +186,21 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     const base = this.convenciones[this.opcionSeleccionada ?? ''];
     if (!base) return null;
     if (!this.selectedEquation || !this.esTrifasico) return base;
-    // La conexión solo importa si la ecuación usa valores por fase.
-    const simbolos = [this.selectedEquation.formula.split(' = ')[0], ...this.selectedEquation.variables];
-    const conexion = simbolos.some(v => ['R', 'X', 'Z'].includes(v))
-      ? 'R, X y Z son valores por fase de una carga en estrella; si está en triángulo, divídelos entre 3 (Z en estrella = Z en triángulo / 3).'
+    const conexion = this.usaImpedancia(this.selectedEquation)
+      ? 'R, X y Z son valores por fase de una carga en estrella. En triángulo, Z_Δ = 3·Z_Y: divide R, X y Z entre 3 antes de escribirlos y multiplica por 3 si son el resultado.'
       : 'Vale para cargas en estrella y en triángulo.';
-    return { supuesto: base.supuesto, detalle: `${conexion} ${base.detalle}` };
+    const carga = this.selectedEquation.signoPorCarga ? `, carga ${this.tipoCarga}` : '';
+    return { supuesto: base.supuesto + carga, detalle: `${conexion} ${base.detalle}` };
+  }
+
+  /** La conexión, estrella o triángulo, solo importa si la ecuación usa valores por fase. */
+  usaImpedancia(ecuacion: Equation): boolean {
+    return [ecuacion.formula.split(' = ')[0], ...ecuacion.variables].some(v => ['R', 'X', 'Z'].includes(v));
+  }
+
+  /** Separa los subíndices para la plantilla: «Z_Δ = 3» → ['Z', 'Δ', ' = 3']. Los impares son subíndices. */
+  conSubindices(texto: string): string[] {
+    return texto.split(/_(.)/);
   }
 
   nombreEntrada(variable: string): string {
@@ -229,7 +248,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     if (this.resultado === null || !this.selectedEquation) return;
     this.enlaceCompartido = encodeCalculation(window.location.href, {
       system: this.opcionSeleccionada!, target: this.subopcionSeleccionada!, equation: this.selectedEquation,
-      inputs: this.formulario as Record<string, number>, unidades: this.unidades, decimals: this.decimales
+      inputs: this.formulario as Record<string, number>, unidades: this.unidades, carga: this.tipoCarga, decimals: this.decimales
     });
     try {
       await this.escribirPortapapeles(this.enlaceCompartido);
@@ -257,7 +276,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
     'Análisis AC coseno de φ': ['P', 'S', 'I', 'R', 'V', 'cos(φ)'],
     'Análisis AC velocidad angular': ['ω', 'XL', 'XC', 'Z'],
-    'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
+    'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };
 
   opcionSeleccionada: string | null = null;
@@ -425,6 +444,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
     this.errorMensaje = null;
     this.unidades = this.unidadesIniciales();
+    this.tipoCarga = 'inductiva';
     this.paso = 4;
     if (tipo === 'trifasico-resistivo') {
       this.opcionSeleccionada = 'Sistemas trifásicos';
@@ -477,7 +497,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
         return;
       }
 
-      this.resultado = calculo.valor;
+      this.resultado = aplicarCarga(this.selectedEquation, calculo.valor, this.tipoCarga);
       this.conversiones = this.crearConversiones(this.resultado);
       this.scrollHacia('paso-resultado');
     }
@@ -493,6 +513,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.errorMensaje = null;
     this.variablesConError = [];
     if (resetInputs) {
+      this.tipoCarga = 'inductiva';
       if (this.selectedEquation) {
         this.formulario = {};
         this.selectedEquation.variables.forEach(v => this.formulario[v] = null);

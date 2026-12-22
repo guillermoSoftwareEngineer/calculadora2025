@@ -37,7 +37,7 @@ Validación local del 13 de diciembre de 2026: **354 pruebas aprobadas** en Karm
 
 ## Convenciones eléctricas
 
-Valores RMS en régimen sinusoidal y cargas pasivas. No se modelan delta, desequilibrios, transitorios ni armónicos de UPS.
+Valores RMS en régimen sinusoidal y cargas pasivas. En triángulo hay que pasar R, X y Z a su estrella equivalente (Z_Δ = 3·Z_Y). No se modelan desequilibrios, transitorios ni armónicos de UPS.
 
 | Módulo | Convención |
 | --- | --- |
@@ -49,7 +49,9 @@ Valores RMS en régimen sinusoidal y cargas pasivas. No se modelan delta, desequ
 
 En estrella resistiva: `I = V/(√3 R)`, `P = √3 VI = V²/R = 3I²R`, `R = V/(√3 I) = P/(3I²)` y `V = √(PR)`.
 
-En AC trifásico: `S = √3 VI`, `P = S cos φ = 3I²R`, `Q = S sen φ = 3I²X`. En AC monofásico, `R = |Z| cos φ`, por lo que `P = (V cos φ)²/R` sí es válida cuando R > 0. Con |Z| en el denominador corresponde `P = V² cos φ/|Z|`.
+En AC trifásico: `S = √3 VI`, `P = S cos φ = 3I²R`, `Q = S sen φ = 3I²X`, `S = V²/Z`, `Z = V/(√3 I) = √(R² + X²)`. El módulo reúne las 53 fórmulas de la [lámina 2](src/assets/laminas/formulas-electricas-2.svg), con √3 exacto y la condición en que vale cada una.
+
+En `Q = √(S² − P²)`, `X = √(Z² − R²)`, `sen φ = √(1 − cos²φ)` y `tan φ = √(S² − P²)/P` la raíz pierde el signo: la aplicación pide el tipo de carga, inductiva (+) por defecto o capacitiva (−). En AC monofásico, `R = |Z| cos φ`, por lo que `P = (V cos φ)²/R` sí es válida cuando R > 0. Con |Z| en el denominador corresponde `P = V² cos φ/|Z|`.
 
 Referencia de potencias: [Electrical Installation Guide de Schneider Electric](https://www.electrical-installation.org/enwiki/Definition_of_reactive_power). Las relaciones resistivas se derivan aplicando la ley de Ohm por fase.
 
@@ -110,7 +112,7 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 El panel de resultado muestra la fórmula aplicada, las unidades y lo que supone el módulo. **Copiar resultado** incluye fórmula, entradas, resultado y convención; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
-El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9&u=kW`. `u` es la unidad del resultado; en los datos, el nombre indica la unidad (`w` o `kw`, `va` o `kva`, `var` o `kvar`). El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR, que conservan la unidad con la que se compartieron. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9&u=kW`. `u` es la unidad del resultado; en los datos, el nombre indica la unidad (`w` o `kw`, `va` o `kva`, `var` o `kvar`). `carga=capacitiva` acompaña a las ecuaciones que piden el tipo de carga. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR, que conservan la unidad con la que se compartieron. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
 Editar una entrada oculta el resultado anterior hasta recalcular. Los campos aceptan `3.810,51`, `3810,51` y el punto decimal cuando no puede separar miles (`0.9`); `13.200` se lee como 13200 y la pantalla lo indica. Llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 

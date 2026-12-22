@@ -48,6 +48,13 @@ export function validarDatos(variables: string[], datos: Record<string, number |
       firmados[0], distinto);
   }
 
+  // P, S y Q salen de V, I y Z: si una de ellas es 0, no hay potencia. Con R = 0 no hay potencia activa.
+  const nula = ['V', 'I', 'Z', 'R'].find(v => tiene(v) && d[v] === 0);
+  const potencia = nula && (nula === 'R' ? ['P'] : ['P', 'S', 'Q']).find(v => tiene(v) && d[v] !== 0);
+  if (nula && potencia) {
+    return error(`Datos incompatibles: con ${nula} = 0, ${potencia} tendría que ser 0.`, nula, potencia);
+  }
+
   if (tiene('cos(φ)')) {
     const cos = d['cos(φ)'];
     // Sin parte resistiva no hay potencia activa, y al revés: R = Z·cos φ y P = S·cos φ.

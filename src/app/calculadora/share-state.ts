@@ -1,4 +1,4 @@
-import { Equation, EquationCatalog, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { Equation, EquationCatalog, TipoCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import { esPotencia, unidadDe, unidadesDe } from './variables';
 
 const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
@@ -40,6 +40,8 @@ export interface SharedCalculation {
   inputs: Record<string, number>;
   /** Unidad de cada potencia de la ecuación, incluido el resultado. */
   unidades: Record<string, string>;
+  /** Solo en las ecuaciones cuyo signo depende del tipo de carga. */
+  carga?: TipoCarga;
   decimals: number;
 }
 
@@ -52,6 +54,7 @@ export function encodeCalculation(base: string, state: SharedCalculation): strin
     params.set(esPotencia(variable) ? aliasDeUnidad[state.unidades[variable]] : aliases[variable], String(state.inputs[variable]));
   }
   if (esPotencia(state.target)) params.set('u', state.unidades[state.target]);
+  if (state.equation.signoPorCarga) params.set('carga', state.carga ?? 'inductiva');
   const url = new URL(base);
   url.search = params.toString();
   url.hash = '';
@@ -95,5 +98,7 @@ export function decodeCalculation(address: string): SharedCalculation | null {
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) throw invalid();
     inputs[variable] = Number(raw);
   }
-  return { system: system.label, target, equation, inputs, unidades, decimals: Number(decimalText) };
+  const carga = params.get('carga') ?? 'inductiva';
+  if (carga !== 'inductiva' && carga !== 'capacitiva') throw invalid();
+  return { system: system.label, target, equation, inputs, unidades, ...(equation.signoPorCarga && { carga }), decimals: Number(decimalText) };
 }
