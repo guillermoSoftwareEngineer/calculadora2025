@@ -59,7 +59,7 @@ Referencia de potencias: [Electrical Installation Guide de Schneider Electric](h
 
 ### Unidades y límites
 
-V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. `P`, `S` y `Q` van en W, VA y VAr; con subíndice (`P_kW`, `S_kVA`, `Q_kVAr`) esperan kilounidades. Los resultados en kW, kVA y kVAr se normalizan a W/VA/VAr antes de aplicar prefijos SI.
+V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. `P`, `S` y `Q` tienen un selector de unidad (W/kW, VA/kVA, VAr/kVAr) en los datos y en el resultado. Las ecuaciones calculan siempre en W, VA y VAr; la conversión se hace al leer los datos y al mostrar el resultado. Las equivalencias de potencia no incluyen submúltiplos como mW; las de voltaje, corriente y resistencia, sí.
 
 cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan entradas no finitas, divisiones por cero, raíces no reales y ciertas incompatibilidades como P > S o cos φ y sen φ de ángulos distintos (con un margen del 2 % por redondeo). La validación no comprueba todas las relaciones posibles de un circuito. Algunas rutas no son aplicables en extremos como cos φ = 0; otras, como P = VI cos φ, sí permiten calcularlos.
 
@@ -110,7 +110,7 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 El panel de resultado muestra la fórmula aplicada, las unidades y lo que supone el módulo. **Copiar resultado** incluye fórmula, entradas, resultado y convención; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
-El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9`. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9&u=kW`. `u` es la unidad del resultado; en los datos, el nombre indica la unidad (`w` o `kw`, `va` o `kva`, `var` o `kvar`). El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR, que conservan la unidad con la que se compartieron. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
 Editar una entrada oculta el resultado anterior hasta recalcular. Los campos aceptan `3.810,51`, `3810,51` y el punto decimal cuando no puede separar miles (`0.9`); `13.200` se lee como 13200 y la pantalla lo indica. Llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 

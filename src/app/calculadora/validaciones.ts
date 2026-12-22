@@ -1,6 +1,5 @@
 import type { Equation } from './equations';
 import { formatearDato } from './numero-co';
-import { simbolo } from './variables';
 
 /** Error de cálculo: el mensaje para el usuario y las variables que debe revisar. */
 export interface ErrorDatos {
@@ -12,12 +11,12 @@ type Nombrar = (variable: string) => string;
 
 // Positivos en cargas inductivas y negativos en capacitivas.
 const CON_SIGNO = ['X', 'Q', 'sen(φ)', 'tan(φ)'];
-const conSigno = (variable: string) => CON_SIGNO.includes(simbolo(variable));
-const PARTE_Y_TOTAL = [['P', 'S'], ['Q', 'S'], ['P_kW', 'S_kVA'], ['Q_kVAr', 'S_kVA'], ['R', 'Z'], ['X', 'Z']];
+const conSigno = (variable: string) => CON_SIGNO.includes(variable);
+const PARTE_Y_TOTAL = [['P', 'S'], ['Q', 'S'], ['R', 'Z'], ['X', 'Z']];
 const MARGEN_ANGULO = 0.02;    // 2 %: admite cos, sen y tan redondeados por el usuario
 const MARGEN_REDONDEO = 1e-9;  // error propio de los decimales del computador
 
-/** Revisa los datos antes de calcular. Devuelve el primer problema, o null si son compatibles. */
+/** Revisa los datos antes de calcular, con las potencias ya en W, VA y VAr. Devuelve el primer problema, o null si son compatibles. */
 export function validarDatos(variables: string[], datos: Record<string, number | null>, nombrar: Nombrar): ErrorDatos | null {
   const error = (mensaje: string, ...culpables: string[]): ErrorDatos => ({ mensaje, variables: culpables });
 
@@ -37,7 +36,7 @@ export function validarDatos(variables: string[], datos: Record<string, number |
 
   for (const [parte, total] of PARTE_Y_TOTAL) {
     if (tiene(parte, total) && Math.abs(d[parte]) > d[total]) {
-      return error(`Datos incompatibles: ${simbolo(parte)} no puede ser mayor que ${simbolo(total)}.`, parte, total);
+      return error(`Datos incompatibles: ${parte} no puede ser mayor que ${total}.`, parte, total);
     }
   }
 
@@ -45,16 +44,16 @@ export function validarDatos(variables: string[], datos: Record<string, number |
   const firmados = variables.filter(conSigno);
   const distinto = firmados.find(v => Math.sign(d[v]) !== Math.sign(d[firmados[0]]));
   if (distinto) {
-    return error(`Datos incompatibles: ${simbolo(firmados[0])} y ${simbolo(distinto)} deben tener el mismo signo. Positivo es carga inductiva; negativo, capacitiva.`,
+    return error(`Datos incompatibles: ${firmados[0]} y ${distinto} deben tener el mismo signo. Positivo es carga inductiva; negativo, capacitiva.`,
       firmados[0], distinto);
   }
 
   if (tiene('cos(φ)')) {
     const cos = d['cos(φ)'];
     // Sin parte resistiva no hay potencia activa, y al revés: R = Z·cos φ y P = S·cos φ.
-    const activa = ['R', 'P', 'P_kW'].find(v => tiene(v));
+    const activa = ['R', 'P'].find(v => tiene(v));
     if (activa && cos === 0 && d[activa] > 0) {
-      return error(`Datos incompatibles: con cos(φ) = 0 la carga es solo reactiva, así que ${simbolo(activa)} tendría que ser 0.`, 'cos(φ)', activa);
+      return error(`Datos incompatibles: con cos(φ) = 0 la carga es solo reactiva, así que ${activa} tendría que ser 0.`, 'cos(φ)', activa);
     }
     if (tiene('R') && d['R'] === 0 && cos > 0) {
       return error('Datos incompatibles: con R = 0 la carga es solo reactiva, así que cos(φ) tendría que ser 0.', 'R', 'cos(φ)');
@@ -76,7 +75,7 @@ export function validarDatos(variables: string[], datos: Record<string, number |
 /** Calcula y revisa el resultado. Una magnitud sin signo no puede dar negativa. */
 export function calcularValidado(ecuacion: Equation, datos: Datos, nombrar: Nombrar): { valor: number } | ErrorDatos {
   const objetivo = ecuacion.formula.split(' = ')[0];
-  const revisar = `Revisa ${ecuacion.variables.map(simbolo).join(', ')}.`;
+  const revisar = `Revisa ${ecuacion.variables.join(', ')}.`;
   const { variables } = ecuacion;
   const valor = ecuacion.compute(datos);
 
@@ -96,7 +95,7 @@ export function calcularValidado(ecuacion: Equation, datos: Datos, nombrar: Nomb
       variables: [...variables] };
   }
   if (valor < 0 && !conSigno(objetivo)) {
-    return { mensaje: `Datos incompatibles: ${simbolo(objetivo)} daría un valor negativo. ${revisar}`, variables: [...variables] };
+    return { mensaje: `Datos incompatibles: ${objetivo} daría un valor negativo. ${revisar}`, variables: [...variables] };
   }
   return { valor: Math.max(-limite, Math.min(limite, valor)) };
 }

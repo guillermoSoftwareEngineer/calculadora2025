@@ -1,25 +1,26 @@
 import type { EquationCatalog } from './equations';
 
 // Estrella equilibrada: V línea-línea, I línea, R/X/Z por fase.
-// Potencias totales. X y Q positivos para cargas inductivas, negativos para capacitivas.
+// Potencias totales en W, VA y VAr. X y Q positivos para cargas inductivas, negativos para capacitivas.
 export const acGeneralEquations: EquationCatalog = {
-  Q_kVAr: [
-    { formula: 'Q_kVAr = S_kVA * sen(φ)', variables: ['S_kVA', 'sen(φ)'], compute: p => p['S_kVA'] * p['sen(φ)'] },
-    { formula: 'Q_kVAr = P_kW * tan(φ)', variables: ['P_kW', 'tan(φ)'], compute: p => p['P_kW'] * p['tan(φ)'] },
-    { formula: 'Q_kVAr = 3 * I² * X / 1000', variables: ['I', 'X'], compute: p => 3 * p['I'] ** 2 * p['X'] / 1000 },
-    { formula: 'Q_kVAr = sqrt(3) * V * I * sen(φ) / 1000', variables: ['V', 'I', 'sen(φ)'], compute: p => Math.sqrt(3) * p['V'] * p['I'] * p['sen(φ)'] / 1000 }
+  P: [
+    { formula: 'P = sqrt(3) * V * I * cos(φ)', variables: ['V', 'I', 'cos(φ)'], compute: p => Math.sqrt(3) * p['V'] * p['I'] * p['cos(φ)'] },
+    { formula: 'P = 3 * I² * R', variables: ['I', 'R'], compute: p => 3 * p['I'] ** 2 * p['R'] },
+    { formula: 'P = S * cos(φ)', variables: ['S', 'cos(φ)'], compute: p => p['S'] * p['cos(φ)'] },
+    { formula: 'P = (V * cos(φ))² / R', variables: ['V', 'cos(φ)', 'R'], compute: p => (p['V'] * p['cos(φ)']) ** 2 / p['R'] },
+    { formula: 'P = Q / tan(φ)', variables: ['Q', 'tan(φ)'], compute: p => p['Q'] / p['tan(φ)'] }
   ],
-  P_kW: [
-    { formula: 'P_kW = S_kVA * cos(φ)', variables: ['S_kVA', 'cos(φ)'], compute: p => p['S_kVA'] * p['cos(φ)'] },
-    { formula: 'P_kW = Q_kVAr / tan(φ)', variables: ['Q_kVAr', 'tan(φ)'], compute: p => p['Q_kVAr'] / p['tan(φ)'] },
-    { formula: 'P_kW = 3 * I² * R / 1000', variables: ['I', 'R'], compute: p => 3 * p['I'] ** 2 * p['R'] / 1000 },
-    { formula: 'P_kW = sqrt(3) * V * I * cos(φ) / 1000', variables: ['V', 'I', 'cos(φ)'], compute: p => Math.sqrt(3) * p['V'] * p['I'] * p['cos(φ)'] / 1000 }
+  S: [
+    { formula: 'S = P / cos(φ)', variables: ['P', 'cos(φ)'], compute: p => p['P'] / p['cos(φ)'] },
+    { formula: 'S = sqrt(P² + Q²)', variables: ['P', 'Q'], compute: p => Math.hypot(p['P'], p['Q']) },
+    { formula: 'S = 3 * I² * Z', variables: ['I', 'Z'], compute: p => 3 * p['I'] ** 2 * p['Z'] },
+    { formula: 'S = sqrt(3) * V * I', variables: ['V', 'I'], compute: p => Math.sqrt(3) * p['V'] * p['I'] }
   ],
-  S_kVA: [
-    { formula: 'S_kVA = P_kW / cos(φ)', variables: ['P_kW', 'cos(φ)'], compute: p => p['P_kW'] / p['cos(φ)'] },
-    { formula: 'S_kVA = sqrt(P_kW² + Q_kVAr²)', variables: ['P_kW', 'Q_kVAr'], compute: p => Math.hypot(p['P_kW'], p['Q_kVAr']) },
-    { formula: 'S_kVA = 3 * I² * Z / 1000', variables: ['I', 'Z'], compute: p => 3 * p['I'] ** 2 * p['Z'] / 1000 },
-    { formula: 'S_kVA = sqrt(3) * V * I / 1000', variables: ['V', 'I'], compute: p => Math.sqrt(3) * p['V'] * p['I'] / 1000 }
+  Q: [
+    { formula: 'Q = S * sen(φ)', variables: ['S', 'sen(φ)'], compute: p => p['S'] * p['sen(φ)'] },
+    { formula: 'Q = P * tan(φ)', variables: ['P', 'tan(φ)'], compute: p => p['P'] * p['tan(φ)'] },
+    { formula: 'Q = 3 * I² * X', variables: ['I', 'X'], compute: p => 3 * p['I'] ** 2 * p['X'] },
+    { formula: 'Q = sqrt(3) * V * I * sen(φ)', variables: ['V', 'I', 'sen(φ)'], compute: p => Math.sqrt(3) * p['V'] * p['I'] * p['sen(φ)'] }
   ],
   X: [
     { formula: 'X = R * tan(φ)', variables: ['R', 'tan(φ)'], compute: p => p['R'] * p['tan(φ)'] },
@@ -29,12 +30,12 @@ export const acGeneralEquations: EquationCatalog = {
   I: [
     { formula: 'I = V / (sqrt(3) * Z)', variables: ['V', 'Z'], compute: p => p['V'] / (Math.sqrt(3) * p['Z']) },
     { formula: 'I = P / (sqrt(3) * V * cos(φ))', variables: ['P', 'V', 'cos(φ)'], compute: p => p['P'] / (Math.sqrt(3) * p['V'] * p['cos(φ)']) },
-    { formula: 'I = 1000 * S_kVA / (sqrt(3) * V)', variables: ['S_kVA', 'V'], compute: p => 1000 * p['S_kVA'] / (Math.sqrt(3) * p['V']) },
+    { formula: 'I = S / (sqrt(3) * V)', variables: ['S', 'V'], compute: p => p['S'] / (Math.sqrt(3) * p['V']) },
     { formula: 'I = sqrt(P / (3 * R))', variables: ['P', 'R'], compute: p => Math.sqrt(p['P'] / (3 * p['R'])) }
   ],
   V: [
     { formula: 'V = sqrt(3) * I * Z', variables: ['I', 'Z'], compute: p => Math.sqrt(3) * p['I'] * p['Z'] },
-    { formula: 'V = 1000 * S_kVA / (sqrt(3) * I)', variables: ['S_kVA', 'I'], compute: p => 1000 * p['S_kVA'] / (Math.sqrt(3) * p['I']) },
+    { formula: 'V = S / (sqrt(3) * I)', variables: ['S', 'I'], compute: p => p['S'] / (Math.sqrt(3) * p['I']) },
     { formula: 'V = sqrt(P * R) / cos(φ)', variables: ['P', 'R', 'cos(φ)'], compute: p => Math.sqrt(p['P'] * p['R']) / p['cos(φ)'] }
   ],
   R: [
@@ -42,12 +43,6 @@ export const acGeneralEquations: EquationCatalog = {
     { formula: 'R = sqrt(Z² - X²)', variables: ['Z', 'X'], compute: p => Math.sqrt(p['Z'] ** 2 - p['X'] ** 2) },
     { formula: 'R = V * cos(φ) / (sqrt(3) * I)', variables: ['V', 'cos(φ)', 'I'], compute: p => p['V'] * p['cos(φ)'] / (Math.sqrt(3) * p['I']) },
     { formula: 'R = P / (3 * I²)', variables: ['P', 'I'], compute: p => p['P'] / (3 * p['I'] ** 2) }
-  ],
-  P: [
-    { formula: 'P = sqrt(3) * V * I * cos(φ)', variables: ['V', 'I', 'cos(φ)'], compute: p => Math.sqrt(3) * p['V'] * p['I'] * p['cos(φ)'] },
-    { formula: 'P = 3 * I² * R', variables: ['I', 'R'], compute: p => 3 * p['I'] ** 2 * p['R'] },
-    { formula: 'P = S * cos(φ)', variables: ['S', 'cos(φ)'], compute: p => p['S'] * p['cos(φ)'] },
-    { formula: 'P = (V * cos(φ))² / R', variables: ['V', 'cos(φ)', 'R'], compute: p => (p['V'] * p['cos(φ)']) ** 2 / p['R'] }
   ],
   'tan(φ)': [
     { formula: 'tan(φ) = Q / P', variables: ['Q', 'P'], compute: p => p['Q'] / p['P'] },

@@ -1,6 +1,6 @@
 /*
- * Magnitudes de los catálogos. P, S y Q están en W, VA y VAr; las que llevan subíndice
- * (P_kW, S_kVA, Q_kVAr) son las mismas magnitudes expresadas en kilounidades.
+ * Magnitudes de los catálogos. Las ecuaciones calculan siempre en estas unidades;
+ * kW, kVA y kVAr solo se usan para escribir los datos y mostrar el resultado.
  */
 interface Magnitud { nombre: string; unidad: string; menu?: string }
 
@@ -12,12 +12,9 @@ const MAGNITUDES: Record<string, Magnitud> = {
   Z: { nombre: 'Impedancia', unidad: 'Ω' },
   XL: { nombre: 'Reactancia inductiva', unidad: 'Ω' },
   XC: { nombre: 'Reactancia capacitiva', unidad: 'Ω' },
-  P: { nombre: 'Potencia activa', unidad: 'W', menu: 'Potencia activa (P) en W' },
-  S: { nombre: 'Potencia aparente', unidad: 'VA', menu: 'Potencia aparente (S) en VA' },
-  Q: { nombre: 'Potencia reactiva', unidad: 'VAr', menu: 'Potencia reactiva (Q) en VAr' },
-  P_kW: { nombre: 'Potencia activa', unidad: 'kW', menu: 'Potencia activa (P) en kW' },
-  S_kVA: { nombre: 'Potencia aparente', unidad: 'kVA', menu: 'Potencia aparente (S) en kVA' },
-  Q_kVAr: { nombre: 'Potencia reactiva', unidad: 'kVAr', menu: 'Potencia reactiva (Q) en kVAr' },
+  P: { nombre: 'Potencia activa', unidad: 'W' },
+  S: { nombre: 'Potencia aparente', unidad: 'VA' },
+  Q: { nombre: 'Potencia reactiva', unidad: 'VAr' },
   f: { nombre: 'Frecuencia', unidad: 'Hz' },
   L: { nombre: 'Inductancia', unidad: 'H' },
   C: { nombre: 'Capacitancia', unidad: 'F' },
@@ -27,10 +24,21 @@ const MAGNITUDES: Record<string, Magnitud> = {
   'tan(φ)': { nombre: 'Tangente de φ', unidad: '', menu: 'Tangente de φ' }
 };
 
-/** Símbolo sin la unidad: P_kW → P. */
-export const simbolo = (variable: string): string => variable.split('_')[0];
 export const nombreDe = (variable: string): string => MAGNITUDES[variable]?.nombre ?? variable;
-/** Unidad de la magnitud; vacía si no tiene. */
+/** Unidad en la que calcula el catálogo; vacía si la magnitud no tiene. */
 export const unidadDe = (variable: string): string => MAGNITUDES[variable]?.unidad ?? '';
 /** Texto del menú de variables, p. ej. «Voltaje (V)». */
 export const etiquetaMenu = (variable: string): string => MAGNITUDES[variable]?.menu ?? `${nombreDe(variable)} (${variable})`;
+
+/** Solo las potencias dejan elegir unidad: W o kW, VA o kVA, VAr o kVAr. */
+export const esPotencia = (variable: string): boolean => ['P', 'S', 'Q'].includes(variable);
+export const unidadesDe = (variable: string): string[] =>
+  esPotencia(variable) ? [unidadDe(variable), `k${unidadDe(variable)}`] : [unidadDe(variable)];
+/** Cuántas unidades base hay en una unidad: 1000 en kW, kVA y kVAr. */
+export const factorDe = (unidad: string): number => ['kW', 'kVA', 'kVAr'].includes(unidad) ? 1000 : 1;
+
+/** Pasa los datos escritos a W, VA y VAr, que es como calculan las ecuaciones. */
+export function aUnidadBase<T extends number | null>(datos: Record<string, T>, unidades: Record<string, string>): Record<string, T> {
+  return Object.fromEntries(Object.entries(datos).map(([v, valor]) =>
+    [v, (typeof valor === 'number' ? valor * factorDe(unidades[v] ?? '') : valor) as T]));
+}

@@ -26,7 +26,7 @@ describe('Validaciones: datos imposibles', () => {
   it('rechaza cos φ = 0 cuando hay resistencia o potencia activa', () => {
     esperarError(acMonofasicoEquations, 'P = (V * cos(φ))² / R', { V: 120, 'cos(φ)': 0, R: 10 }, ['cos(φ)', 'R'], 'R tendría que ser 0');
     esperarError(acMonofasicoEquations, 'I = V * cos(φ) / R', { V: 120, 'cos(φ)': 0, R: 10 }, ['cos(φ)', 'R'], 'R tendría que ser 0');
-    esperarError(acGeneralEquations, 'S_kVA = P_kW / cos(φ)', { P_kW: 5, 'cos(φ)': 0 }, ['cos(φ)', 'P_kW'], 'P tendría que ser 0');
+    esperarError(acGeneralEquations, 'S = P / cos(φ)', { P: 5, 'cos(φ)': 0 }, ['cos(φ)', 'P'], 'P tendría que ser 0');
   });
 
   it('rechaza R = 0 con cos φ mayor que cero o con tan φ', () => {
@@ -36,9 +36,9 @@ describe('Validaciones: datos imposibles', () => {
 
   it('rechaza signos opuestos y un cero junto a un valor distinto de cero', () => {
     for (const tan of [-1, 0]) {
-      esperarError(acGeneralEquations, 'P_kW = Q_kVAr / tan(φ)', { Q_kVAr: 5, 'tan(φ)': tan }, ['Q_kVAr', 'tan(φ)'], 'mismo signo');
+      esperarError(acGeneralEquations, 'P = Q / tan(φ)', { Q: 5, 'tan(φ)': tan }, ['Q', 'tan(φ)'], 'mismo signo');
     }
-    esperarValor(acGeneralEquations, 'P_kW = Q_kVAr / tan(φ)', { Q_kVAr: -5, 'tan(φ)': -1 }, 5, 1e-12);
+    esperarValor(acGeneralEquations, 'P = Q / tan(φ)', { Q: -5, 'tan(φ)': -1 }, 5, 1e-12);
   });
 
   it('nombra solo el dato en cero que causa la división por cero', () => {
@@ -65,7 +65,7 @@ describe('Validaciones: datos correctos que no se deben rechazar', () => {
   it('acepta todas las ecuaciones con cargas inductivas, capacitivas y resistivas', () => {
     const circuito = (fases: 1 | 3, R: number, X: number): Datos => {
       const Z = Math.sqrt(R * R + X * X), I = 10, P = fases * I * I * R, Q = fases * I * I * X, S = fases * I * I * Z;
-      return { V: I * Z * Math.sqrt(fases), I, R, X, Z, P, Q, S, P_kW: P / 1000, Q_kVAr: Q / 1000, S_kVA: S / 1000,
+      return { V: I * Z * Math.sqrt(fases), I, R, X, Z, P, Q, S,
         'cos(φ)': R / Z, 'sen(φ)': X / Z, 'tan(φ)': X / R };
     };
     const casos: [EquationCatalog, Datos][] = [
@@ -75,7 +75,7 @@ describe('Validaciones: datos correctos que no se deben rechazar', () => {
     for (const [catalogo, magnitudes] of casos) {
       for (const ecuacion of Object.values(catalogo).flat()) {
         // Con X = 0 no se puede despejar P desde Q y tan φ: es 0/0.
-        if (magnitudes['X'] === 0 && ecuacion.formula === 'P_kW = Q_kVAr / tan(φ)') continue;
+        if (magnitudes['X'] === 0 && ecuacion.formula === 'P = Q / tan(φ)') continue;
         const datos = Object.fromEntries(ecuacion.variables.map(v => [v, magnitudes[v]]));
         const r = resolver(catalogo, ecuacion.formula, datos);
         expect('valor' in r).withContext(`${ecuacion.formula} ${JSON.stringify(r)}`).toBeTrue();

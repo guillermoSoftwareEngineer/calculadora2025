@@ -18,7 +18,6 @@ function circuito(fases: 1 | 3, vFase: number, R: number, X: number): Magnitudes
   const S = fases * vFase * I;
   return {
     V: fases === 3 ? vFase * Math.sqrt(3) : vFase, I, R, X, Z, P, Q, S,
-    P_kW: P / 1000, Q_kVAr: Q / 1000, S_kVA: S / 1000,
     'cos(φ)': R / Z, 'sen(φ)': X / Z, 'tan(φ)': X / R
   };
 }
@@ -99,7 +98,7 @@ describe('Analizador de fórmulas', () => {
     expect(formulaALatex('I = P / (V * sqrt(3))')).toBe('I = \\frac{P}{V \\cdot \\sqrt{3}}');
     expect(formulaALatex('P = (V * cos(φ))² / R')).toBe('P = \\frac{\\left(V \\cdot \\cos\\varphi\\right)^2}{R}');
     expect(formulaALatex('Z = sqrt(R² + (XL - XC)²)')).toBe('Z = \\sqrt{R^2 + \\left(X_L - X_C\\right)^2}');
-    expect(formulaALatex('Q_kVAr = 3 * I² * X / 1000')).toBe('Q_{\\mathrm{kVAr}} = \\frac{3 \\cdot I^2 \\cdot X}{1000}');
+    expect(formulaALatex('Q = 3 * I² * X')).toBe('Q = 3 \\cdot I^2 \\cdot X');
   });
 
   it('KaTeX acepta todas las fórmulas del catálogo y de las páginas', () => {

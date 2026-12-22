@@ -5,7 +5,7 @@ export type Expresion =
   | { tipo: 'raiz' | 'cuadrado' | 'grupo'; dentro: Expresion }
   | { tipo: '+' | '-' | '*' | '/'; izq: Expresion; der: Expresion };
 
-const SIMBOLO = /\s*(tan²\(φ\)|(?:cos|sen|tan)\(φ\)|sqrt|[A-Za-z]+(?:_[A-Za-z]+)?|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
+const SIMBOLO = /\s*(tan²\(φ\)|(?:cos|sen|tan)\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
 
 function separar(texto: string): string[] {
   const simbolos: string[] = [];
@@ -70,7 +70,6 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
 
 const VARIABLES: Record<string, string> = {
   XL: 'X_L', XC: 'X_C', 'ω': '\\omega', 'π': '\\pi',
-  P_kW: 'P_{\\mathrm{kW}}', S_kVA: 'S_{\\mathrm{kVA}}', Q_kVAr: 'Q_{\\mathrm{kVAr}}',
   'cos(φ)': '\\cos\\varphi', 'sen(φ)': '\\operatorname{sen}\\varphi', 'tan(φ)': '\\tan\\varphi'
 };
 const variable = (nombre: string) => VARIABLES[nombre] ?? nombre;

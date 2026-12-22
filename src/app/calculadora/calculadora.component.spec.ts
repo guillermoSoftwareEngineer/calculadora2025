@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CalculadoraComponent } from './calculadora.component';
 import { encodeCalculation } from './share-state';
+import { ENLACES_ANTIGUOS } from './enlaces-antiguos.fixture';
+import { unidadAntigua } from './enlaces-antiguos.unidades';
+import { formatearNumero } from './numero-co';
 import { provideRouter } from '@angular/router';
 
 describe('Calculadora: renderizado y flujo de usuario', () => {
@@ -79,7 +82,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
         component.getSubsubopciones().forEach((equation, index) => {
           component.seleccionarSubsubopcion(index);
           fixture.detectChanges();
-          expect(page.querySelectorAll('.inputs-grid input').length).toBe(equation.variables.length + 1);
+          expect(page.querySelectorAll('.inputs-grid input:not([type=radio])').length).toBe(equation.variables.length + 1);
         });
       }
     }
@@ -111,21 +114,33 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('muestra kW como kW, convierte a W en las equivalencias y permite expandir escalas', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('P_kW');
-    component.seleccionarSubsubopcion(0);
-    component.formulario = { S_kVA: 3, 'cos(φ)': 0.8 };
+    component.seleccionarSubopcion('P');
+    component.seleccionarSubsubopcion(2); // P = S·cos φ
+    component.cambiarUnidadDato('S', 'kVA');
+    component.cambiarUnidadResultado('kW');
+    component.formulario = { S: 3, 'cos(φ)': 0.8 };
     component.calcular();
     fixture.detectChanges();
-    expect(component.resultado).toBeCloseTo(2.4, 8);
+    expect(component.resultado).toBeCloseTo(2400, 8);
+    expect(page.querySelector('.res-num')?.textContent).toBe('2,40');
     expect(component.unidad).toBe('kW');
     expect(component.unidadBase).toBe('W');
     expect(component.conversiones.base).toBe('2.400,00');
     expect(component.conversiones.k).toBe('2,40');
     expect(page.querySelector('.res-unit')?.textContent?.trim()).toBe('kW');
-    expect(page.querySelectorAll('.conversion-card').length).toBe(4);
+    const escalas = () => Array.from(page.querySelectorAll('.prefix-unit')).map(e => e.textContent);
+    expect(escalas()).withContext('sin milivatios').toEqual(['W', 'kW', 'MW']);
     page.querySelector<HTMLButtonElement>('.btn-scales')!.click();
     fixture.detectChanges();
-    expect(page.querySelectorAll('.conversion-card').length).toBe(10);
+    expect(escalas()).toEqual(['W', 'kW', 'MW', 'GW', 'TW']);
+    // En corriente los submúltiplos sí se usan, con el prefijo pegado a la unidad.
+    component.mostrarTodasEscalas = false;
+    component.cargarPreset('monofasico-residencial');
+    fixture.detectChanges();
+    expect(escalas()).toEqual(['mA', 'A', 'kA', 'MA']);
+    page.querySelector<HTMLButtonElement>('.btn-scales')!.click();
+    fixture.detectChanges();
+    expect(escalas()).toEqual(['fA', 'pA', 'nA', 'µA', 'mA', 'A', 'kA', 'MA', 'GA', 'TA']);
   });
 
   it('rechaza factores imposibles, entradas infinitas y potencias incompatibles', () => {
@@ -173,12 +188,14 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   it('conserva el signo capacitivo y no reduce a cero las escalas grandes', () => {
     component.seleccionarOpcion('Análisis AC trifásico');
-    component.seleccionarSubopcion('Q_kVAr');
+    component.seleccionarSubopcion('Q');
     component.seleccionarSubsubopcion(0);
-    component.formulario = { S_kVA: 3, 'sen(φ)': -0.6 };
+    component.cambiarUnidadDato('S', 'kVA');
+    component.cambiarUnidadResultado('kVAr');
+    component.formulario = { S: 3, 'sen(φ)': -0.6 };
     component.calcular();
     fixture.detectChanges();
-    expect(component.resultado).toBeCloseTo(-1.8, 8);
+    expect(component.resultado).toBeCloseTo(-1800, 8);
     expect(component.unidad).toBe('kVAr');
     expect(component.unidadBase).toBe('VAr');
     expect(component.conversiones.base).toBe('-1.800,00');
@@ -259,13 +276,14 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     const textos = () => Array.from(page.querySelectorAll('.btn-suboption')).map(b => b.textContent!.trim());
     component.seleccionarOpcion('Análisis AC trifásico');
     fixture.detectChanges();
-    expect(textos()).toEqual(['Potencia activa (P) en W', 'Potencia activa (P) en kW', 'Potencia aparente (S) en kVA', 'Potencia reactiva (Q) en kVAr',
+    expect(textos()).toEqual(['Potencia activa (P)', 'Potencia aparente (S)', 'Potencia reactiva (Q)',
       'Voltaje (V)', 'Corriente (I)', 'Resistencia (R)', 'Reactancia (X)', 'Factor de potencia (cos φ)', 'Seno de φ', 'Tangente de φ']);
-    component.seleccionarSubopcion('Q_kVAr');
+    component.seleccionarSubopcion('Q');
     component.seleccionarSubsubopcion(0);
     fixture.detectChanges();
     expect(page.querySelector('.var-badge')?.textContent).toBe('S');
-    expect(page.querySelector('label')?.textContent).toContain('Potencia aparente total (kVA)');
+    expect(page.querySelector('label')?.textContent).toContain('Potencia aparente total');
+    expect(Array.from(page.querySelectorAll('app-selector-unidad label')).map(l => l.textContent!.trim())).toEqual(['VA', 'kVA']);
   });
 
   it('ofrece en cada módulo todas las variables de su catálogo', () => {
@@ -280,9 +298,84 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.restaurarEnlace('https://example.com/?calc=1&s=general&target=KW&eq=kW+%3D+kVA+*+cos%28%CF%86%29&d=2&kva=3&fp=0.8');
     fixture.detectChanges();
     expect(component.errorEnlace).toBe('');
-    expect(component.resultado).toBeCloseTo(2.4, 8);
-    expect(component.textoResultado).toContain('Potencia activa (P) en kW');
+    expect(component.resultado).toBeCloseTo(2400, 8);
+    expect(component.textoResultado).toContain('Potencia activa (P)');
     expect(component.textoResultado).toContain('S = 3 kVA');
+    expect(component.textoResultado).toContain('Resultado: 2,40 kW');
+  });
+
+  it('muestra en pantalla los 87 enlaces antiguos con el número y la unidad de antes', () => {
+    for (const [consulta, resultado] of ENLACES_ANTIGUOS) {
+      component.restaurarEnlace('https://example.com/?' + consulta);
+      fixture.detectChanges();
+      expect(page.querySelector('.res-num')?.textContent).withContext(consulta).toBe(formatearNumero(resultado, 2));
+      expect(page.querySelector('.res-unit')?.textContent).withContext(consulta).toBe(unidadAntigua(consulta) || '(sin unidad)');
+    }
+  });
+
+  it('el selector del dato conserva el número escrito y el del resultado solo cambia cómo se muestra', () => {
+    const elegir = (nombre: string, unidad: string) => {
+      page.querySelector<HTMLInputElement>(`input[name="${nombre}"][value="${unidad}"]`)!.click();
+      fixture.detectChanges();
+    };
+    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarSubopcion('P');
+    component.seleccionarSubsubopcion(1); // P = S·cos φ
+    component.formulario = { S: 5, 'cos(φ)': 0.8 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('4,00');
+    elegir('unidad_S', 'kVA');
+    expect(component.formulario['S']).toBe(5);
+    expect(page.querySelector('#paso-resultado')).withContext('hay que recalcular').toBeNull();
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('4.000,00');
+    elegir('unidad_resultado', 'kW');
+    expect(page.querySelector('.res-num')?.textContent).toBe('4,00');
+    expect(page.querySelector('.sr-only[role=status]')?.textContent).toBe('Resultado: 4,00 kW');
+    expect(page.querySelector('[role=radiogroup]')?.getAttribute('aria-label')).toBe('Unidad de Potencia aparente');
+    // Los ejemplos vuelven a W: no heredan los kW elegidos antes.
+    component.cargarPreset('trifasico-resistivo');
+    expect(component.resultadoFormateado + ' ' + component.unidad).toBe('3.810,51 W');
+  });
+
+  it('compara las potencias en la misma unidad aunque se escriban en unidades distintas', () => {
+    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarSubopcion('cos(φ)');
+    component.seleccionarSubsubopcion(1); // cos φ = P/S
+    component.formulario = { P: 4, S: 5000 };
+    component.cambiarUnidadDato('P', 'kW');
+    component.calcular();
+    expect(component.resultado).toBeCloseTo(0.8, 10);
+    component.cambiarUnidadDato('P', 'W');
+    component.cambiarUnidadDato('S', 'kVA');
+    component.formulario = { P: 6000, S: 5 };
+    component.calcular();
+    expect(component.errorMensaje).toContain('P no puede ser mayor que S');
+  });
+
+  /*
+   * Fuente externa: Tony R. Kuphaldt, Lessons in Electric Circuits, vol. II (AC), capítulo 11,
+   * «Practical power factor correction». https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html
+   * Carga a 240 V y 9,615 A con 1,5 kW: el libro obtiene S = 2,308 kVA, cos φ = 0,65 y Q = 1,754 kVAr.
+   */
+  it('reproduce el ejemplo de Kuphaldt escribiendo y leyendo en kilounidades', () => {
+    const resolver = (sistema: string, objetivo: string, formula: string, datos: Record<string, number>, unidades: Record<string, string>) => {
+      component.seleccionarOpcion(sistema);
+      component.seleccionarSubopcion(objetivo);
+      component.seleccionarSubsubopcion(component.getSubsubopciones().findIndex(e => e.formula === formula));
+      component.unidades = { ...component.unidades, ...unidades };
+      component.formulario = datos;
+      component.decimales = 3;
+      component.calcular();
+      return `${component.resultadoFormateado} ${component.unidad}`.trim();
+    };
+    const mono = 'Análisis AC coseno de φ';
+    expect(resolver(mono, 'S', 'S = V * I', { V: 240, I: 9.615 }, { S: 'kVA' })).toBe('2,308 kVA');
+    expect(resolver(mono, 'cos(φ)', 'cos(φ) = P / S', { P: 1.5, S: 2.308 }, { P: 'kW', S: 'kVA' })).toBe('0,650');
+    // El triángulo de potencias es el mismo en monofásico y trifásico; aquí solo lo ofrece el módulo trifásico.
+    expect(resolver('Análisis AC trifásico', 'S', 'S = sqrt(P² + Q²)', { P: 1.5, Q: 1754 }, { P: 'kW', Q: 'VAr', S: 'kVA' })).toBe('2,308 kVA');
   });
 
   it('anuncia el error a los lectores de pantalla y lo enlaza con el campo', () => {
@@ -331,7 +424,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   it('restaura un enlace y recalcula sin confiar en un resultado de la URL', () => {
     const equation = component.acGeneralEquations['P'][0];
     const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'P',
-      equation, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, decimals: 3 });
+      equation, inputs: { V: 220, I: 15, 'cos(φ)': 0.9 }, unidades: { P: 'W' }, decimals: 3 });
     component.restaurarEnlace(url + '&resultado=1');
     expect(component.resultado).toBeCloseTo(5144.190898, 5);
     expect(component.decimales).toBe(3);
@@ -371,7 +464,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.errorEnlace).toContain('incompleto');
     expect(page.querySelector('[role="alert"]')).not.toBeNull();
     const url = encodeCalculation(window.location.href, { system: 'Análisis AC trifásico', target: 'P',
-      equation: component.acGeneralEquations['P'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, decimals: 2 });
+      equation: component.acGeneralEquations['P'][0], inputs: { V: 220, I: 15, 'cos(φ)': 2 }, unidades: { P: 'W' }, decimals: 2 });
     component.restaurarEnlace(url);
     expect(component.resultado).toBeNull();
     expect(component.errorMensaje).not.toBeNull();

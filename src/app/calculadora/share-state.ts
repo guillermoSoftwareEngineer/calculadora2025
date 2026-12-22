@@ -1,4 +1,5 @@
 import { Equation, EquationCatalog, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { esPotencia, unidadDe, unidadesDe } from './variables';
 
 const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   mono: { label: 'Sistemas monofásicos', catalog: monofasicoEquations },
@@ -9,27 +10,36 @@ const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
 };
 // Nombres de los datos en el enlace. No cambiarlos: los usan los enlaces ya compartidos.
 const aliases: Record<string, string> = {
-  V: 'v', I: 'i', R: 'r', P: 'w', S: 'va', Q: 'var',
-  P_kW: 'kw', S_kVA: 'kva', Q_kVAr: 'kvar', X: 'x', Z: 'z',
+  V: 'v', I: 'i', R: 'r', X: 'x', Z: 'z',
   f: 'f', L: 'l', C: 'c', XL: 'xl', XC: 'xc', 'ω': 'omega',
   'cos(φ)': 'fp', 'sen(φ)': 'sin', 'tan(φ)': 'tan'
 };
+// En las potencias el nombre indica la unidad: `w=1500` son vatios y `kw=1.5`, kilovatios.
+const aliasDeUnidad: Record<string, string> = { W: 'w', kW: 'kw', VA: 'va', kVA: 'kva', VAr: 'var', kVAr: 'kvar' };
 
 // Los enlaces compartidos antes de usar P, S y Q llevan los nombres antiguos en `target` y `eq`.
-const variablesAntiguas: Record<string, string> = { W: 'P', VA: 'S', VAR: 'Q', kW: 'P_kW', kVA: 'S_kVA', kVAR: 'Q_kVAr' };
+// En KW, KVA y KVAR el nombre decía también la unidad del resultado.
+const variablesAntiguas: Record<string, string> = { W: 'P', VA: 'S', VAR: 'Q', kW: 'P', kVA: 'S', kVAR: 'Q' };
+const unidadesAntiguas: Record<string, string> = { KW: 'kW', KVA: 'kVA', KVAR: 'kVAr' };
 const objetivosAntiguos: Record<string, string> = {
-  ...variablesAntiguas, KW: 'P_kW', KVA: 'S_kVA', KVAR: 'Q_kVAr',
+  W: 'P', VA: 'S', KW: 'P', KVA: 'S', KVAR: 'Q',
   Vatios: 'P', Potencia: 'P', Resistencia: 'R', Corriente: 'I', Voltaje: 'V', 'coseno de φ': 'cos(φ)',
   'Frecuencia Angular (ω)': 'ω', 'Reactancia Inductiva (XL)': 'XL', 'Reactancia Capacitiva (XC)': 'XC', 'Impedancia (Z)': 'Z'
 };
 const actualizarObjetivo = (target: string) => Object.hasOwn(objetivosAntiguos, target) ? objetivosAntiguos[target] : target;
-const actualizarFormula = (formula: string) => formula.replace(/\b(?:kVAR|kVA|kW|VAR|VA|W)\b/g, nombre => variablesAntiguas[nombre]);
+/** Cambia los nombres y quita el factor 1000: ahora lo aplica la unidad elegida. */
+const actualizarFormula = (formula: string) => formula
+  .replace(/\b(?:kVAR|kVA|kW|VAR|VA|W)\b/g, nombre => variablesAntiguas[nombre])
+  .replace(/ \/ 1000$|\b1000 \* /, '');
 
 export interface SharedCalculation {
   system: string;
   target: string;
   equation: Equation;
+  /** Datos tal como se escribieron, en la unidad de `unidades`. */
   inputs: Record<string, number>;
+  /** Unidad de cada potencia de la ecuación, incluido el resultado. */
+  unidades: Record<string, string>;
   decimals: number;
 }
 
@@ -39,8 +49,9 @@ export function encodeCalculation(base: string, state: SharedCalculation): strin
   const params = new URLSearchParams({ calc: '1', s: entry[0], target: state.target, eq: state.equation.formula, d: String(state.decimals) });
   for (const variable of state.equation.variables) {
     if (!Number.isFinite(state.inputs[variable])) throw new Error('Faltan datos para compartir.');
-    params.set(aliases[variable], String(state.inputs[variable]));
+    params.set(esPotencia(variable) ? aliasDeUnidad[state.unidades[variable]] : aliases[variable], String(state.inputs[variable]));
   }
+  if (esPotencia(state.target)) params.set('u', state.unidades[state.target]);
   const url = new URL(base);
   url.search = params.toString();
   url.hash = '';
@@ -58,7 +69,8 @@ export function decodeCalculation(address: string): SharedCalculation | null {
   const key = params.get('s') ?? '';
   if (!Object.hasOwn(systems, key)) throw invalid();
   const system = systems[key];
-  const target = actualizarObjetivo(params.get('target') ?? '');
+  const objetivo = params.get('target') ?? '';
+  const target = actualizarObjetivo(objetivo);
   if (!Object.hasOwn(system.catalog, target)) throw invalid();
   const formula = actualizarFormula(params.get('eq') ?? '');
   const equation = system.catalog[target].find(item => item.formula === formula);
@@ -66,10 +78,22 @@ export function decodeCalculation(address: string): SharedCalculation | null {
   const decimalText = params.get('d') ?? '2';
   if (!/^[0-6]$/.test(decimalText)) throw invalid();
   const inputs: Record<string, number> = {};
+  const unidades: Record<string, string> = {};
+  if (esPotencia(target)) {
+    unidades[target] = params.get('u') ?? unidadesAntiguas[objetivo] ?? unidadDe(target);
+    if (!unidadesDe(target).includes(unidades[target])) throw invalid();
+  }
   for (const variable of equation.variables) {
-    const raw = params.get(aliases[variable]) ?? '';
+    let alias = aliases[variable];
+    if (esPotencia(variable)) {
+      const presentes = unidadesDe(variable).filter(unidad => params.has(aliasDeUnidad[unidad]));
+      if (presentes.length !== 1) throw invalid();
+      unidades[variable] = presentes[0];
+      alias = aliasDeUnidad[presentes[0]];
+    }
+    const raw = params.get(alias) ?? '';
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) throw invalid();
     inputs[variable] = Number(raw);
   }
-  return { system: system.label, target, equation, inputs, decimals: Number(decimalText) };
+  return { system: system.label, target, equation, inputs, unidades, decimals: Number(decimalText) };
 }

@@ -32,10 +32,9 @@ for (const sign of [1, -1]) {
     verify(`AC estrella ${sign > 0 ? 'inductiva' : 'capacitiva'}, I=${current} A`, acGeneralEquations,
       { V: 100 * Math.sqrt(3) * scale, I: current, R: 8, X: sign * 6, Z: 10,
         P: 2400 * powerScale, Q: sign * 1800 * powerScale, S: 3000 * powerScale,
-        P_kW: 2.4 * powerScale, Q_kVAr: sign * 1.8 * powerScale, S_kVA: 3 * powerScale,
         'cos(φ)': 0.8, 'sen(φ)': sign * 0.6, 'tan(φ)': sign * 0.75 },
-      { Q_kVAr: sign * 1.8 * powerScale, P_kW: 2.4 * powerScale, S_kVA: 3 * powerScale,
-        X: sign * 6, I: current, V: 100 * Math.sqrt(3) * scale, R: 8, P: 2400 * powerScale,
+      { Q: sign * 1800 * powerScale, P: 2400 * powerScale, S: 3000 * powerScale,
+        X: sign * 6, I: current, V: 100 * Math.sqrt(3) * scale, R: 8,
         'tan(φ)': sign * 0.75, 'cos(φ)': 0.8, 'sen(φ)': sign * 0.6 });
   }
 }
@@ -53,7 +52,7 @@ describe('Límites físicos', () => {
     expect(acGeneralEquations['P'][0].compute({ V: 400, I: 10, 'cos(φ)': 0 })).toBe(0);
   });
   it('una carga resistiva tiene potencia reactiva cero', () => {
-    expect(acGeneralEquations['Q_kVAr'][2].compute({ I: 10, X: 0 })).toBe(0);
+    expect(acGeneralEquations['Q'][2].compute({ I: 10, X: 0 })).toBe(0);
   });
 });
 
@@ -74,9 +73,8 @@ describe('P, S y Q con el ejemplo de Kuphaldt', () => {
     expect(cos).toBeCloseTo(0.705, 3);
   });
 
-  it('P, S y Q forman el triángulo de potencias, también en kilounidades', () => {
-    const kilo = { P_kW: libro['P'] / 1000, Q_kVAr: libro['Q'] / 1000 };
-    expect(calcular(acGeneralEquations, 'S_kVA = sqrt(P_kW² + Q_kVAr²)', kilo) * 1000).toBeCloseTo(libro['S'], 2);
+  it('P, S y Q forman el triángulo de potencias', () => {
+    expect(calcular(acGeneralEquations, 'S = sqrt(P² + Q²)', libro)).toBeCloseTo(libro['S'], 2);
     expect(calcular(acGeneralEquations, 'tan(φ) = Q / P', libro)).toBeCloseTo(119.998 / 119.365, 8);
   });
 });

@@ -68,7 +68,7 @@
       <div class="notes-grid">
         <div class="note-box">
           <div class="note-title">UNIDADES DE ENTRADA</div>
-          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. P, S y Q van en W, VA y VAr; las fórmulas con subíndice kW, kVA o kVAr reciben y entregan kilounidades.</p>
+          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. P, S y Q se escriben en W, VA y VAr o en kW, kVA y kVAr: elige la unidad junto al campo y en el resultado. La calculadora hace la conversión.</p>
         </div>
         <div class="note-box">
           <div class="note-title">FACTOR DE POTENCIA</div>
@@ -234,24 +234,28 @@
           <!-- Campos dinámicos para cada variable requerida por la fórmula -->
           <div class="form-group" *ngFor="let v of selectedEquation.variables">
             <label [for]="'input_' + v">
-              <span class="var-badge">{{ simbolo(v) }}</span>
-              {{ nombreEntrada(v) }} ({{ unidadEntrada(v) }}):
+              <span class="var-badge">{{ v }}</span>
+              {{ nombreEntrada(v) }}{{ esPotencia(v) ? '' : ' (' + unidadEntrada(v) + ')' }}:
             </label>
-            <input
-              type="text"
-              appNumeroCo
-              #numero="numeroCo"
-              autocomplete="off"
-              [id]="'input_' + v"
-              [name]="'input_' + v"
-              [(ngModel)]="formulario[v]"
-              (ngModelChange)="invalidarResultado()"
-              inputmode="decimal"
-              [attr.aria-invalid]="variablesConError.includes(v) ? 'true' : null"
-              [attr.aria-describedby]="variablesConError.includes(v) ? 'error-calculo' : null"
-              placeholder="0,00"
-              required
-            />
+            <div class="campo-unidad">
+              <input
+                type="text"
+                appNumeroCo
+                #numero="numeroCo"
+                autocomplete="off"
+                [id]="'input_' + v"
+                [name]="'input_' + v"
+                [(ngModel)]="formulario[v]"
+                (ngModelChange)="invalidarResultado()"
+                inputmode="decimal"
+                [attr.aria-invalid]="variablesConError.includes(v) ? 'true' : null"
+                [attr.aria-describedby]="variablesConError.includes(v) ? 'error-calculo' : null"
+                placeholder="0,00"
+                required
+              />
+              <app-selector-unidad *ngIf="esPotencia(v)" [opciones]="unidadesDe(v)" [unidad]="unidadEntrada(v)"
+                [nombre]="'unidad_' + v" [etiqueta]="'Unidad de ' + nombreEntrada(v)" (unidadChange)="cambiarUnidadDato(v, $event)"></app-selector-unidad>
+            </div>
             <small class="lectura-numero" *ngIf="numero.interpretacion">Se lee como {{ numero.interpretacion }} {{ unidadEntrada(v) }}</small>
           </div>
 
@@ -304,6 +308,11 @@
           <span class="res-num">{{ resultadoFormateado }}</span>
           <span class="res-unit">{{ unidad || '(sin unidad)' }}</span>
         </div>
+        <div class="res-selector" *ngIf="esPotencia(subopcionSeleccionada!)">
+          <span aria-hidden="true">Mostrar en</span>
+          <app-selector-unidad [opciones]="unidadesDe(subopcionSeleccionada!)" [unidad]="unidad" nombre="unidad_resultado"
+            etiqueta="Unidad del resultado" (unidadChange)="cambiarUnidadResultado($event)"></app-selector-unidad>
+        </div>
         <p class="res-supuesto" *ngIf="convencion as c">Supone: {{ c.supuesto }}</p>
       </div>
 
@@ -323,8 +332,7 @@
         <div class="conversiones-grid">
           <div class="conversion-card" *ngFor="let p of prefijosMostrados">
             <div class="card-prefix">
-              <span class="prefix-symbol">{{ simboloPrefijo(p) }}</span>
-              <span class="prefix-unit">{{ unidadBase }}</span>
+              <span class="prefix-unit">{{ simboloPrefijo(p) + unidadBase }}</span>
             </div>
             <div class="prefix-value">
               {{ conversiones[p] }}
@@ -332,7 +340,7 @@
           </div>
         </div>
         <button type="button" class="btn-reset btn-scales" (click)="mostrarTodasEscalas = !mostrarTodasEscalas">
-          {{ mostrarTodasEscalas ? 'Ver menos escalas' : 'Ver todas las escalas (femto a tera)' }}
+          {{ mostrarTodasEscalas ? 'Ver menos escalas' : esPotencia(subopcionSeleccionada!) ? 'Ver todas las escalas (hasta tera)' : 'Ver todas las escalas (femto a tera)' }}
         </button>
       </div>
     </div>

@@ -8,7 +8,8 @@ import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
-import { etiquetaMenu, nombreDe, simbolo, unidadDe } from './variables';
+import { aUnidadBase, esPotencia, etiquetaMenu, factorDe, nombreDe, unidadDe, unidadesDe } from './variables';
+import { SelectorUnidadComponent } from './selector-unidad.component';
 import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
 
@@ -34,7 +35,7 @@ interface Conversions {
 @Component({
   selector: 'app-calculadora',
   standalone: true,
-  imports: [CommonModule, FormsModule, NumeroCoDirective, FormulaComponent, RouterLink, RouterLinkActive],
+  imports: [CommonModule, FormsModule, NumeroCoDirective, FormulaComponent, SelectorUnidadComponent, RouterLink, RouterLinkActive],
   templateUrl: './calculadora.component.html',
   styleUrls: ['./calculadora.component.css']
 })
@@ -115,6 +116,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.subopcionSeleccionada = state.target;
       this.selectedEquation = state.equation;
       this.formulario = state.inputs;
+      this.unidades = { ...this.unidades, ...state.unidades };
       this.decimales = state.decimals;
       this.paso = 4;
       this.calcular();
@@ -124,11 +126,32 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     }
   }
 
-  readonly simbolo = simbolo;
+  readonly esPotencia = esPotencia;
+  readonly unidadesDe = unidadesDe;
   readonly etiquetaMenu = etiquetaMenu;
 
+  /** Unidad elegida para cada potencia. Se conserva al cambiar de ecuación. */
+  unidades: Record<string, string> = this.unidadesIniciales();
+
+  private unidadesIniciales(): Record<string, string> {
+    return { P: unidadDe('P'), S: unidadDe('S'), Q: unidadDe('Q') };
+  }
+
   unidadEntrada(variable: string): string {
-    return unidadDe(variable) || 'sin unidad';
+    return this.unidades[variable] ?? (unidadDe(variable) || 'sin unidad');
+  }
+
+  /** Cambia la unidad de un dato. El número escrito no cambia: 5 W pasa a ser 5 kW. */
+  cambiarUnidadDato(variable: string, unidad: string): void {
+    this.unidades[variable] = unidad;
+    this.invalidarResultado();
+  }
+
+  /** Cambia la unidad del resultado sin recalcular: 2.400 W pasa a mostrarse como 2,4 kW. */
+  cambiarUnidadResultado(unidad: string): void {
+    this.unidades[this.subopcionSeleccionada!] = unidad;
+    this.mensajeAccion = '';
+    this.enlaceCompartido = '';
   }
 
   /** Qué supone cada módulo. Se muestra junto a la fórmula, en el resultado y en el texto copiado. */
@@ -178,12 +201,12 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   }
 
   get resultadoFormateado(): string {
-    return this.resultado === null ? '' : formatearNumero(this.resultado, Math.min(Math.max(this.decimales || 0, 0), 6));
+    return this.resultado === null ? '' : formatearNumero(this.resultado / factorDe(this.unidad), Math.min(Math.max(this.decimales || 0, 0), 6));
   }
 
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
-    const inputs = this.selectedEquation.variables.map(v => `${simbolo(v)} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
+    const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
     return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
   }
 
@@ -206,7 +229,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     if (this.resultado === null || !this.selectedEquation) return;
     this.enlaceCompartido = encodeCalculation(window.location.href, {
       system: this.opcionSeleccionada!, target: this.subopcionSeleccionada!, equation: this.selectedEquation,
-      inputs: this.formulario as Record<string, number>, decimals: this.decimales
+      inputs: this.formulario as Record<string, number>, unidades: this.unidades, decimals: this.decimales
     });
     try {
       await this.escribirPortapapeles(this.enlaceCompartido);
@@ -234,7 +257,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
     'Análisis AC coseno de φ': ['P', 'S', 'I', 'R', 'V', 'cos(φ)'],
     'Análisis AC velocidad angular': ['ω', 'XL', 'XC', 'Z'],
-    'Análisis AC trifásico': ['P', 'P_kW', 'S_kVA', 'Q_kVAr', 'V', 'I', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
+    'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };
 
   opcionSeleccionada: string | null = null;
@@ -243,19 +266,25 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   formulario: { [key: string]: number | null } = { input1: null, input2: null, input3: null };
 
+  /** Resultado en la unidad base (W, VA, VAr, V, A…). La unidad elegida solo cambia cómo se muestra. */
   resultado: number | null = null;
-  unidad: string = '';
 
-  /* Panel de conversiones: unidad base (W, VA, VAr) y factor respecto a la unidad del resultado (kW → W = 1000) */
-  unidadBase: string = '';
-  factorBase: number = 1;
+  get unidad(): string {
+    return this.unidades[this.subopcionSeleccionada ?? ''] ?? this.unidadBase;
+  }
+
+  get unidadBase(): string {
+    return unidadDe(this.subopcionSeleccionada ?? '');
+  }
+
   mostrarTodasEscalas: boolean = false;
 
-  private readonly prefijosBasicos: (keyof Conversions)[] = ['m', 'base', 'k', 'M'];
-  private readonly prefijosCompletos: (keyof Conversions)[] = ['f', 'p', 'n', 'u', 'm', 'base', 'k', 'M', 'G', 'T'];
-
+  /** Escalas de las equivalencias. Las potencias no usan submúltiplos: en una instalación no se habla de mW. */
   get prefijosMostrados(): (keyof Conversions)[] {
-    return this.mostrarTodasEscalas ? this.prefijosCompletos : this.prefijosBasicos;
+    if (esPotencia(this.subopcionSeleccionada ?? '')) {
+      return this.mostrarTodasEscalas ? ['base', 'k', 'M', 'G', 'T'] : ['base', 'k', 'M'];
+    }
+    return this.mostrarTodasEscalas ? ['f', 'p', 'n', 'u', 'm', 'base', 'k', 'M', 'G', 'T'] : ['m', 'base', 'k', 'M'];
   }
 
   /** Símbolo del prefijo para mostrarlo en pantalla (u → µ, base → sin prefijo). */
@@ -395,6 +424,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /* Presets rápidos para reclutadores y evaluaciones en 1-clic */
   cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
     this.errorMensaje = null;
+    this.unidades = this.unidadesIniciales();
     this.paso = 4;
     if (tipo === 'trifasico-resistivo') {
       this.opcionSeleccionada = 'Sistemas trifásicos';
@@ -436,8 +466,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.variablesConError = [];
     if (this.selectedEquation) {
       const { variables } = this.selectedEquation;
-      const nombrar = (v: string) => `${this.nombreEntrada(v)} (${simbolo(v)})`;
-      const datos = Object.fromEntries(variables.map(v => [v, this.formulario[v]]));
+      const nombrar = (v: string) => `${this.nombreEntrada(v)} (${v})`;
+      const datos = aUnidadBase(Object.fromEntries(variables.map(v => [v, this.formulario[v]])), this.unidades);
       const calculo = validarDatos(variables, datos, nombrar)
         ?? calcularValidado(this.selectedEquation, datos as Record<string, number>, nombrar);
       if ('mensaje' in calculo) {
@@ -448,16 +478,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       }
 
       this.resultado = calculo.valor;
-      this.asignarUnidad();
-      if (!Number.isFinite(this.resultado * this.factorBase)) {
-        this.resultado = null;
-        this.unidad = '';
-        this.unidadBase = '';
-        this.factorBase = 1;
-        this.errorMensaje = 'El resultado supera el rango numérico disponible. Revisa las unidades y magnitudes.';
-        return;
-      }
-      this.conversiones = this.crearConversiones(this.resultado * this.factorBase);
+      this.conversiones = this.crearConversiones(this.resultado);
       this.scrollHacia('paso-resultado');
     }
   }
@@ -480,22 +501,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       }
     }
     this.resultado = null;
-    this.unidad = '';
-    this.unidadBase = '';
-    this.factorBase = 1;
     this.conversiones = this.crearConversiones(0);
-  }
-
-  asignarUnidad(): void {
-    this.unidad = unidadDe(this.subopcionSeleccionada ?? '');
-    const kilo: Record<string, string> = { kVAr: 'VAr', kW: 'W', kVA: 'VA' };
-    if (kilo[this.unidad]) {
-      this.unidadBase = kilo[this.unidad];
-      this.factorBase = 1000;
-    } else {
-      this.unidadBase = this.unidad;
-      this.factorBase = 1;
-    }
   }
 
   actualizarDecimales(): void {
@@ -503,7 +509,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.enlaceCompartido = '';
     this.decimales = Number.isFinite(this.decimales) ? Math.min(6, Math.max(0, Math.trunc(this.decimales))) : 2;
     if (this.resultado !== null) {
-      this.conversiones = this.crearConversiones(this.resultado * this.factorBase);
+      this.conversiones = this.crearConversiones(this.resultado);
     }
   }
 
