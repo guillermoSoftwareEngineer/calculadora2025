@@ -1,21 +1,22 @@
 import { Equation, EquationCatalog, TipoCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
-import { esPotencia, unidadDe, unidadesDe } from './variables';
+import { eligeUnidad, unidadDe, unidadesDe } from './variables';
 
 const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   mono: { label: 'Sistemas monofásicos', catalog: monofasicoEquations },
   tri: { label: 'Sistemas trifásicos', catalog: trifasicoEquations },
-  ac: { label: 'Análisis AC coseno de φ', catalog: acMonofasicoEquations },
+  ac: { label: 'Análisis AC monofásico', catalog: acMonofasicoEquations },
   rlc: { label: 'Análisis AC velocidad angular', catalog: acVelocidadEquations },
   general: { label: 'Análisis AC trifásico', catalog: acGeneralEquations }
 };
 // Nombres de los datos en el enlace. No cambiarlos: los usan los enlaces ya compartidos.
 const aliases: Record<string, string> = {
   V: 'v', I: 'i', R: 'r', X: 'x', Z: 'z',
-  f: 'f', L: 'l', C: 'c', XL: 'xl', XC: 'xc', 'ω': 'omega',
+  f: 'f', XL: 'xl', XC: 'xc', 'ω': 'omega',
   'cos(φ)': 'fp', 'sen(φ)': 'sin', 'tan(φ)': 'tan'
 };
-// En las potencias el nombre indica la unidad: `w=1500` son vatios y `kw=1.5`, kilovatios.
-const aliasDeUnidad: Record<string, string> = { W: 'w', kW: 'kw', VA: 'va', kVA: 'kva', VAr: 'var', kVAr: 'kvar' };
+// Si se puede elegir la unidad, el nombre la indica: `w=1500` son vatios y `kw=1.5`, kilovatios.
+// `l` y `c` siguen siendo henrios y faradios, como en los enlaces antiguos.
+const aliasDeUnidad: Record<string, string> = { W: 'w', kW: 'kw', VA: 'va', kVA: 'kva', VAr: 'var', kVAr: 'kvar', H: 'l', mH: 'mh', F: 'c', 'µF': 'uf' };
 
 // Los enlaces compartidos antes de usar P, S y Q llevan los nombres antiguos en `target` y `eq`.
 // En KW, KVA y KVAR el nombre decía también la unidad del resultado.
@@ -38,7 +39,7 @@ export interface SharedCalculation {
   equation: Equation;
   /** Datos tal como se escribieron, en la unidad de `unidades`. */
   inputs: Record<string, number>;
-  /** Unidad de cada potencia de la ecuación, incluido el resultado. */
+  /** Unidad de cada magnitud que la deja elegir, incluido el resultado. */
   unidades: Record<string, string>;
   /** Solo en las ecuaciones cuyo signo depende del tipo de carga. */
   carga?: TipoCarga;
@@ -51,9 +52,9 @@ export function encodeCalculation(base: string, state: SharedCalculation): strin
   const params = new URLSearchParams({ calc: '1', s: entry[0], target: state.target, eq: state.equation.formula, d: String(state.decimals) });
   for (const variable of state.equation.variables) {
     if (!Number.isFinite(state.inputs[variable])) throw new Error('Faltan datos para compartir.');
-    params.set(esPotencia(variable) ? aliasDeUnidad[state.unidades[variable]] : aliases[variable], String(state.inputs[variable]));
+    params.set(eligeUnidad(variable) ? aliasDeUnidad[state.unidades[variable]] : aliases[variable], String(state.inputs[variable]));
   }
-  if (esPotencia(state.target)) params.set('u', state.unidades[state.target]);
+  if (eligeUnidad(state.target)) params.set('u', state.unidades[state.target]);
   if (state.equation.signoPorCarga) params.set('carga', state.carga ?? 'inductiva');
   const url = new URL(base);
   url.search = params.toString();
@@ -82,13 +83,13 @@ export function decodeCalculation(address: string): SharedCalculation | null {
   if (!/^[0-6]$/.test(decimalText)) throw invalid();
   const inputs: Record<string, number> = {};
   const unidades: Record<string, string> = {};
-  if (esPotencia(target)) {
+  if (eligeUnidad(target)) {
     unidades[target] = params.get('u') ?? unidadesAntiguas[objetivo] ?? unidadDe(target);
     if (!unidadesDe(target).includes(unidades[target])) throw invalid();
   }
   for (const variable of equation.variables) {
     let alias = aliases[variable];
-    if (esPotencia(variable)) {
+    if (eligeUnidad(variable)) {
       const presentes = unidadesDe(variable).filter(unidad => params.has(aliasDeUnidad[unidad]));
       if (presentes.length !== 1) throw invalid();
       unidades[variable] = presentes[0];

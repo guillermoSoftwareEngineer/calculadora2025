@@ -26,7 +26,7 @@ function rlcSerie(R: number, f: number, L: number, C: number): Magnitudes {
   const w = 2 * Math.PI * f;
   const XL = w * L;
   const XC = 1 / (w * C);
-  return { R, f, L, C, 'ω': w, XL, XC, Z: Math.sqrt(R * R + (XL - XC) * (XL - XC)) };
+  return { R, f, L, C, 'ω': w, XL, XC, X: XL - XC, Z: Math.sqrt(R * R + (XL - XC) * (XL - XC)) };
 }
 
 function evaluar(e: Expresion, datos: Magnitudes): number {
@@ -56,10 +56,10 @@ const modulos: { nombre: string; catalogo: EquationCatalog; circuitos: Magnitude
     circuitos: [circuito(1, 120, 10, 0), circuito(1, 230, 52.9, 0), circuito(1, 13.7, 0.37, 0)] },
   { nombre: 'Trifásico', catalogo: trifasicoEquations,
     circuitos: [circuito(3, 220 / r3, 12.7, 0), circuito(3, 480 / r3, 7.3, 0), circuito(3, 13200 / r3, 151, 0)] },
-  { nombre: 'AC coseno de φ', catalogo: acMonofasicoEquations,
+  { nombre: 'AC monofásico', catalogo: acMonofasicoEquations,
     circuitos: [circuito(1, 100, 8, 6), circuito(1, 120, 3.3, -1.9), circuito(1, 277, 41, 87)] },
   { nombre: 'AC velocidad angular', catalogo: acVelocidadEquations,
-    circuitos: [rlcSerie(3, 60, 0.05, 1e-4), rlcSerie(47, 50, 0.2, 1e-5), rlcSerie(0.8, 400, 1e-3, 4.7e-5)] },
+    circuitos: [rlcSerie(3, 60, 0.05, 1e-4), rlcSerie(47, 50, 0.2, 1e-5), rlcSerie(0.8, 400, 1e-3, 4.7e-5), rlcSerie(12, 60, 0.3, 1e-4)] },
   { nombre: 'AC trifásico', catalogo: acGeneralEquations,
     circuitos: [circuito(3, 220 / r3, 8, 6), circuito(3, 480 / r3, 3.1, -4.7), circuito(3, 4160 / r3, 21, 2.5)] }
 ];
@@ -73,7 +73,7 @@ for (const { nombre, catalogo, circuitos } of modulos) {
   describe(`Coherencia física: ${nombre}`, () => {
     for (const [simbolo, ecuaciones] of Object.entries(catalogo)) {
       ecuaciones.forEach(ecuacion => {
-        it(`${ecuacion.formula}: cálculo y texto coinciden con tres circuitos`, () => {
+        it(`${ecuacion.formula}: cálculo y texto coinciden con todos los circuitos`, () => {
           const { objetivo, expresion } = analizarFormula(ecuacion.formula);
           expect(objetivo).toBe(simbolo);
           expect(ecuacion.variables).withContext('autorreferencia').not.toContain(simbolo);
@@ -114,9 +114,9 @@ describe('Analizador de fórmulas', () => {
   it('la fórmula capacitiva lleva el signo menos y da el mismo valor que el cálculo', () => {
     expect(formulaALatex('Q = -sqrt(S² - P²)')).toBe('Q = -\\sqrt{S^2 - P^2}');
     expect(formulaALatex('tan(φ) = -sqrt(S² - P²) / P')).toBe('\\tan\\varphi = -\\frac{\\sqrt{S^2 - P^2}}{P}');
-    for (const [catalogo, datos] of [[acGeneralEquations, circuito(3, 480 / r3, 3.1, -4.7)], [acMonofasicoEquations, circuito(1, 120, 3.3, -1.9)]] as const) {
+    for (const [catalogo, datos] of [[acGeneralEquations, circuito(3, 480 / r3, 3.1, -4.7)], [acMonofasicoEquations, circuito(1, 120, 3.3, -1.9)], [acVelocidadEquations, rlcSerie(47, 50, 0.2, 1e-5)]] as const) {
       const conSigno = Object.values(catalogo).flat().filter(e => e.signoPorCarga);
-      expect(conSigno.length).toBe(4);
+      expect(conSigno.length).toBe(catalogo === acVelocidadEquations ? 1 : 4);
       for (const ecuacion of conSigno) {
         expect(formulaAplicada(ecuacion, 'inductiva')).toBe(ecuacion.formula);
         const { objetivo, expresion } = analizarFormula(formulaAplicada(ecuacion, 'capacitiva'));

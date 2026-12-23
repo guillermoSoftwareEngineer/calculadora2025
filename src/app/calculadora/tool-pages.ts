@@ -17,7 +17,7 @@ export const TOOL_PAGES: ToolPage[] = [
     description: 'Calcula cos φ a partir de potencia activa y aparente en un circuito AC sinusoidal monofásico equivalente.',
     convention: 'P en W y S en VA sobre la misma carga. En régimen sinusoidal el factor de potencia coincide con cos φ; no se modelan armónicos.',
     formula: 'cos φ = P/S', latex: String.raw`\cos\varphi = \frac{P}{S}`, example: 'Con P = 800 W y S = 1.000 VA: cos φ = 800/1.000 = 0,8, sin unidad.',
-    system: 'Análisis AC coseno de φ', target: 'cos(φ)', equationIndex: 1, inputs: { P: 800, S: 1000 } },
+    system: 'Análisis AC monofásico', target: 'cos(φ)', equationIndex: 1, inputs: { P: 800, S: 1000 } },
   { path: 'impedancia', title: 'Calculadora de impedancia y reactancias',
     description: 'Calcula el módulo de la impedancia de un circuito RLC serie, su frecuencia angular y sus reactancias inductiva y capacitiva.',
     convention: 'R, XL y XC en ohmios; XL y XC son magnitudes no negativas. El resultado es |Z|, no un fasor complejo. L en H y C en F.',

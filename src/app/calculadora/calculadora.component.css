@@ -133,7 +133,6 @@ nav#nav.scrolled {
   font-size: 9px;
   letter-spacing: 0.16em;
   color: var(--dim);
-  text-transform: uppercase;
   transition: color 0.2s;
 }
 
@@ -183,7 +182,6 @@ nav#nav.scrolled {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
   margin-bottom: 1.5rem;
 }
 
@@ -389,7 +387,6 @@ nav#nav.scrolled {
   font-size: 0.6875rem;
   color: var(--accent-soft);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .panel-title {
@@ -535,7 +532,6 @@ nav#nav.scrolled {
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 /* Indicador del flujo guiado */
@@ -800,7 +796,6 @@ nav#nav.scrolled {
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   color: var(--accent-soft);
-  text-transform: uppercase;
   display: block;
   margin-bottom: 0.75rem;
 }

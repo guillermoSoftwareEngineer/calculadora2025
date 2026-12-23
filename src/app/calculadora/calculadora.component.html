@@ -68,7 +68,7 @@
       <div class="notes-grid">
         <div class="note-box">
           <div class="note-title">UNIDADES DE ENTRADA</div>
-          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz, L en henrios y C en faradios. P, S y Q se escriben en W, VA y VAr o en kW, kVA y kVAr: elige la unidad junto al campo y en el resultado. La calculadora hace la conversión.</p>
+          <p>Formato de Colombia: 3.810,51. V en voltios, I en amperios, R/X/Z en ohmios, f en Hz. P, S y Q se escriben en W, VA y VAr o en kW, kVA y kVAr; L, en mH o H; C, en µF o F: elige la unidad junto al campo y en el resultado. La calculadora hace la conversión.</p>
         </div>
         <div class="note-box">
           <div class="note-title">FACTOR DE POTENCIA</div>
@@ -76,7 +76,7 @@
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
-          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>: divídelos entre 3. AC coseno de φ usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>: divídelos entre 3. AC monofásico usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
         </div>
       </div>
 
@@ -93,6 +93,9 @@
           <div class="sym-item"><span class="sym-code">Z</span><span class="sym-desc">Impedancia Total (Ω)</span></div>
           <div class="sym-item"><span class="sym-code">XL</span><span class="sym-desc">Reactancia Inductiva (Ω)</span></div>
           <div class="sym-item"><span class="sym-code">XC</span><span class="sym-desc">Reactancia Capacitiva (Ω)</span></div>
+          <div class="sym-item"><span class="sym-code">X</span><span class="sym-desc">Reactancia Neta, XL − XC (Ω)</span></div>
+          <div class="sym-item"><span class="sym-code">L</span><span class="sym-desc">Inductancia (H)</span></div>
+          <div class="sym-item"><span class="sym-code">C</span><span class="sym-desc">Capacitancia (F)</span></div>
           <div class="sym-item"><span class="sym-code">ω</span><span class="sym-desc">Velocidad Angular (rad/s)</span></div>
           <div class="sym-item"><span class="sym-code">cos(φ)</span><span class="sym-desc">Factor de Potencia</span></div>
           <div class="sym-item"><span class="sym-code">f</span><span class="sym-desc">Frecuencia (Hz)</span></div>
@@ -169,7 +172,7 @@
     <div class="subopciones-container step-card" id="paso-variables" tabindex="-1" *ngIf="paso === 2 && opcionSeleccionada">
       <div class="step-badge">
         <span class="step-num">02</span>
-        <span class="step-label">SELECCIONA LA VARIABLE OBJETIVO: {{ opcionSeleccionada }}</span>
+        <span class="step-label">SELECCIONA LA VARIABLE OBJETIVO: {{ mayusculas(opcionSeleccionada) }}</span>
       </div>
       <div class="subopciones-list">
         <button
@@ -238,7 +241,7 @@
           <div class="form-group" *ngFor="let v of selectedEquation.variables">
             <label [for]="'input_' + v">
               <span class="var-badge">{{ v }}</span>
-              {{ nombreEntrada(v) }}{{ esPotencia(v) ? '' : ' (' + unidadEntrada(v) + ')' }}:
+              {{ nombreEntrada(v) }}{{ eligeUnidad(v) ? '' : ' (' + unidadEntrada(v) + ')' }}:
             </label>
             <div class="campo-unidad">
               <input
@@ -256,7 +259,7 @@
                 placeholder="0,00"
                 required
               />
-              <app-selector-opcion *ngIf="esPotencia(v)" [opciones]="unidadesDe(v)" [valor]="unidadEntrada(v)"
+              <app-selector-opcion *ngIf="eligeUnidad(v)" [opciones]="unidadesDe(v)" [valor]="unidadEntrada(v)"
                 [nombre]="'unidad_' + v" [etiqueta]="'Unidad de ' + nombreEntrada(v)" (valorChange)="cambiarUnidadDato(v, $event)"></app-selector-opcion>
             </div>
             <small class="lectura-numero" *ngIf="numero.interpretacion">Se lee como {{ numero.interpretacion }} {{ unidadEntrada(v) }}</small>
@@ -319,7 +322,7 @@
           <span class="res-num">{{ resultadoFormateado }}</span>
           <span class="res-unit">{{ unidad || '(sin unidad)' }}</span>
         </div>
-        <div class="res-selector" *ngIf="esPotencia(subopcionSeleccionada!)">
+        <div class="res-selector" *ngIf="eligeUnidad(subopcionSeleccionada!)">
           <span aria-hidden="true">Mostrar en</span>
           <app-selector-opcion [opciones]="unidadesDe(subopcionSeleccionada!)" [valor]="unidad" nombre="unidad_resultado"
             etiqueta="Unidad del resultado" (valorChange)="cambiarUnidadResultado($event)"></app-selector-opcion>
@@ -351,7 +354,7 @@
           </div>
         </div>
         <button type="button" class="btn-reset btn-scales" (click)="mostrarTodasEscalas = !mostrarTodasEscalas">
-          {{ mostrarTodasEscalas ? 'Ver menos escalas' : esPotencia(subopcionSeleccionada!) ? 'Ver todas las escalas (hasta tera)' : 'Ver todas las escalas (femto a tera)' }}
+          {{ etiquetaEscalas }}
         </button>
       </div>
     </div>

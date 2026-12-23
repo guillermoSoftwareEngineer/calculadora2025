@@ -1,6 +1,6 @@
 /*
  * Magnitudes de los catálogos. Las ecuaciones calculan siempre en estas unidades;
- * kW, kVA y kVAr solo se usan para escribir los datos y mostrar el resultado.
+ * kW, kVA, kVAr, mH y µF solo se usan para escribir los datos y mostrar el resultado.
  */
 interface Magnitud { nombre: string; unidad: string; menu?: string }
 
@@ -30,15 +30,24 @@ export const unidadDe = (variable: string): string => MAGNITUDES[variable]?.unid
 /** Texto del menú de variables, p. ej. «Voltaje (V)». */
 export const etiquetaMenu = (variable: string): string => MAGNITUDES[variable]?.menu ?? `${nombreDe(variable)} (${variable})`;
 
-/** Solo las potencias dejan elegir unidad: W o kW, VA o kVA, VAr o kVAr. */
 export const esPotencia = (variable: string): boolean => ['P', 'S', 'Q'].includes(variable);
-export const unidadesDe = (variable: string): string[] =>
-  esPotencia(variable) ? [unidadDe(variable), `k${unidadDe(variable)}`] : [unidadDe(variable)];
-/** Cuántas unidades base hay en una unidad: 1000 en kW, kVA y kVAr. */
-export const factorDe = (unidad: string): number => ['kW', 'kVA', 'kVAr'].includes(unidad) ? 1000 : 1;
+
+// Magnitudes que dejan elegir unidad. La primera es la que aparece al empezar.
+const UNIDADES: Record<string, string[]> = { P: ['W', 'kW'], S: ['VA', 'kVA'], Q: ['VAr', 'kVAr'], L: ['mH', 'H'], C: ['µF', 'F'] };
+export const unidadesDe = (variable: string): string[] => UNIDADES[variable] ?? [unidadDe(variable)];
+export const eligeUnidad = (variable: string): boolean => variable in UNIDADES;
+export const unidadesIniciales = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(UNIDADES).map(([variable, [primera]]) => [variable, primera]));
+
+const FACTORES: Record<string, number> = { kW: 1000, kVA: 1000, kVAr: 1000, mH: 1e-3, 'µF': 1e-6 };
+/** Cuántas unidades base hay en una unidad: 1000 en kW, 0,001 en mH. */
+export const factorDe = (unidad: string): number => FACTORES[unidad] ?? 1;
+
+/** Pasa a mayúsculas sin tocar las letras griegas: Φ, Ω y Μ son otros símbolos, no φ, ω y µ. */
+export const mayusculas = (texto: string): string => texto.replace(/[a-záéíóúüñ]+/g, letras => letras.toUpperCase());
 
 /**
- * Pasa los datos escritos a W, VA y VAr, que es como calculan las ecuaciones.
+ * Pasa los datos escritos a la unidad en que calculan las ecuaciones: W, VA, VAr, H y F.
  * Se redondea a 15 cifras porque 1,001 × 1000 da 1000,9999999999999 en el computador.
  */
 export function aUnidadBase<T extends number | null>(datos: Record<string, T>, unidades: Record<string, string>): Record<string, T> {

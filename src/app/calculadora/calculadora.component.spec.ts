@@ -4,6 +4,7 @@ import { encodeCalculation } from './share-state';
 import { ENLACES_ANTIGUOS } from './enlaces-antiguos.fixture';
 import { unidadAntigua } from './enlaces-antiguos.unidades';
 import { formatearNumero } from './numero-co';
+import { mayusculas } from './variables';
 import { provideRouter } from '@angular/router';
 
 describe('Calculadora: renderizado y flujo de usuario', () => {
@@ -144,7 +145,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('rechaza factores imposibles, entradas infinitas y potencias incompatibles', () => {
-    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarOpcion('Análisis AC monofásico');
     component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(0);
     for (const values of [{ V: 100, I: 10, 'cos(φ)': 1.2 }, { V: Infinity, I: 10, 'cos(φ)': 0.8 }, { V: -100, I: 10, 'cos(φ)': 0.8 }]) {
@@ -318,7 +319,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       page.querySelector<HTMLInputElement>(`input[name="${nombre}"][value="${unidad}"]`)!.click();
       fixture.detectChanges();
     };
-    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarOpcion('Análisis AC monofásico');
     component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(1); // P = S·cos φ
     component.formulario = { S: 5, 'cos(φ)': 0.8 };
@@ -341,7 +342,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('compara las potencias en la misma unidad aunque se escriban en unidades distintas', () => {
-    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarOpcion('Análisis AC monofásico');
     component.seleccionarSubopcion('cos(φ)');
     component.seleccionarSubsubopcion(1); // cos φ = P/S
     component.formulario = { P: 4, S: 5000 };
@@ -376,7 +377,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(page.querySelector('.res-num')?.textContent).toBe('2.400.000,00');
   });
 
-  for (const sistema of ['Análisis AC trifásico', 'Análisis AC coseno de φ']) it(`${sistema}: pide el tipo de carga solo donde falta el signo, con inductiva por defecto`, () => {
+  for (const sistema of ['Análisis AC trifásico', 'Análisis AC monofásico']) it(`${sistema}: pide el tipo de carga solo donde falta el signo, con inductiva por defecto`, () => {
     component.seleccionarOpcion(sistema);
     const casos: [string, Record<string, number>, number][] = [
       ['Q = sqrt(S² - P²)', { S: 3000, P: 2400 }, 1800], ['X = sqrt(Z² - R²)', { Z: 10, R: 8 }, 6],
@@ -412,8 +413,8 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('AC monofásico ofrece las 11 variables, la unidad de Q y un enlace que conserva la carga capacitiva', async () => {
-    component.seleccionarOpcion('Análisis AC coseno de φ');
-    expect(component.subopciones['Análisis AC coseno de φ']).toEqual(component.subopciones['Análisis AC trifásico']);
+    component.seleccionarOpcion('Análisis AC monofásico');
+    expect(component.subopciones['Análisis AC monofásico']).toEqual(component.subopciones['Análisis AC trifásico']);
     component.seleccionarSubopcion('Q');
     component.seleccionarSubsubopcion(component.getSubsubopciones().findIndex(e => e.signoPorCarga));
     component.cambiarUnidadDato('S', 'kVA');
@@ -458,10 +459,90 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(page.querySelector('.convencion')?.textContent).toContain('ZΔ = 3·ZY');
     expect(page.querySelectorAll('.convencion sub').length).toBe(2);
     expect(page.querySelector('.convencion')?.textContent).toContain('equilibrado. R, X y Z');
-    component.seleccionarOpcion('Análisis AC coseno de φ');
+    component.seleccionarOpcion('Análisis AC monofásico');
     component.seleccionarSubopcion('P');
     fixture.detectChanges();
     expect(page.querySelector('.nota-lista')).toBeNull();
+  });
+
+  it('despeja C y L en µF y mH, y el enlace conserva la unidad', async () => {
+    component.seleccionarOpcion('Análisis AC velocidad angular');
+    component.seleccionarSubopcion('C');
+    component.seleccionarSubsubopcion(0); // C = 1/(2πf·XC)
+    component.formulario = { f: 60, XC: 531 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('5,00');
+    expect(page.querySelector('.res-unit')?.textContent).toBe('µF');
+    expect(Array.from(page.querySelectorAll('.prefix-unit')).map(e => e.textContent)).toEqual(['nF', 'µF', 'mF', 'F']);
+    spyOn(component, 'escribirPortapapeles').and.resolveTo();
+    await component.compartirCalculo();
+    const enlace = component.enlaceCompartido;
+    component.cambiarUnidadResultado('F');
+    component.restaurarEnlace(enlace);
+    expect(component.resultadoFormateado + ' ' + component.unidad).toBe('5,00 µF');
+    component.seleccionarSubopcion('L');
+    component.seleccionarSubsubopcion(0); // L = XL/(2πf)
+    component.formulario = { XL: 188, f: 1e4 };
+    component.calcular();
+    expect(component.resultadoFormateado + ' ' + component.unidad).toBe('2,99 mH');
+  });
+
+  it('cambiar µF por F borra el resultado y un enlace antiguo se abre en faradios', () => {
+    component.restaurarEnlace('https://example.com/?' + ENLACES_ANTIGUOS.find(([consulta]) => consulta.endsWith('&f=60&c=0.0001'))![0]);
+    fixture.detectChanges();
+    expect(component.unidadEntrada('C')).toBe('F');
+    expect(page.querySelector('.res-num')?.textContent).toBe('26,53');
+    page.querySelector<HTMLInputElement>('input[name="unidad_C"][value="µF"]')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('#paso-resultado')).toBeNull();
+    component.formulario['C'] = 100;
+    component.calcular();
+    expect(component.resultadoFormateado).toBe('26,53');
+  });
+
+  it('X = −√(Z² − R²) toma el signo de la carga capacitiva también en reactancia', () => {
+    component.seleccionarOpcion('Análisis AC velocidad angular');
+    component.seleccionarSubopcion('X');
+    component.seleccionarSubsubopcion(3);
+    component.cambiarTipoCarga('capacitiva');
+    component.formulario = { Z: 13, R: 5 };
+    component.calcular();
+    expect(component.resultado).toBe(-12);
+    expect(component.formulaMostrada).toBe('X = -sqrt(Z² - R²)');
+    expect(component.convencion?.supuesto).toBe('Circuito RLC serie, carga capacitiva');
+  });
+
+  it('ningún texto en mayúsculas cambia φ, ω o µ por Φ, Ω o Μ', () => {
+    expect(mayusculas('Análisis AC coseno de φ: ω en rad/s, 5 µF')).toBe('ANÁLISIS AC COSENO DE φ: ω EN RAD/S, 5 µF');
+    const revisar = (lugar: string) => {
+      // Φ y Μ no se usan en la app; Ω solo es la unidad ohmio.
+      expect(page.textContent).withContext(lugar).not.toMatch(/[ΦΜ]/);
+      page.querySelectorAll('*').forEach(e => {
+        const propio = Array.from(e.childNodes).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join('');
+        if (/[α-ωµ]/.test(propio)) expect(getComputedStyle(e).textTransform).withContext(`${lugar}: ${propio.trim()}`).toBe('none');
+      });
+    };
+    page.querySelector('details')!.open = true;
+    for (const sistema of component.opcionesPrincipales) {
+      component.seleccionarOpcion(sistema);
+      fixture.detectChanges();
+      expect(page.querySelector('.step-label')!.textContent).toBe('SELECCIONA LA VARIABLE OBJETIVO: ' + mayusculas(sistema));
+      revisar(sistema);
+      for (const variable of component.subopciones[sistema]) {
+        component.seleccionarSubopcion(variable);
+        fixture.detectChanges();
+        revisar(`${sistema}, ${variable}`);
+        component.seleccionarSubsubopcion(0);
+        fixture.detectChanges();
+        revisar(`${sistema}, ${variable}, datos`);
+      }
+    }
+    for (const boton of Array.from(page.querySelectorAll<HTMLButtonElement>('.btn-preset'))) {
+      boton.click();
+      fixture.detectChanges();
+      revisar(boton.textContent!);
+    }
   });
 
   it('no rechaza dos potencias iguales por el redondeo del computador', () => {
@@ -492,7 +573,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       component.calcular();
       return `${component.resultadoFormateado} ${component.unidad}`.trim();
     };
-    const mono = 'Análisis AC coseno de φ';
+    const mono = 'Análisis AC monofásico';
     expect(resolver(mono, 'S', 'S = V * I', { V: 240, I: 9.615 }, { S: 'kVA' })).toBe('2,308 kVA');
     expect(resolver(mono, 'cos(φ)', 'cos(φ) = P / S', { P: 1.5, S: 2.308 }, { P: 'kW', S: 'kVA' })).toBe('0,650');
     // El triángulo de potencias es el mismo en monofásico y trifásico; aquí solo lo ofrece el módulo trifásico.

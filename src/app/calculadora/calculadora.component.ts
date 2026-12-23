@@ -8,7 +8,7 @@ import { decodeCalculation, encodeCalculation } from './share-state';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
-import { aUnidadBase, esPotencia, etiquetaMenu, factorDe, nombreDe, unidadDe, unidadesDe } from './variables';
+import { aUnidadBase, eligeUnidad, esPotencia, etiquetaMenu, factorDe, mayusculas, nombreDe, unidadDe, unidadesDe, unidadesIniciales } from './variables';
 import { SelectorOpcionComponent } from './selector-opcion.component';
 import { FormulaComponent } from './formula.component';
 import { NumeroCoDirective, formatearDato, formatearNumero } from './numero-co';
@@ -127,12 +127,13 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     }
   }
 
-  readonly esPotencia = esPotencia;
+  readonly eligeUnidad = eligeUnidad;
+  readonly mayusculas = mayusculas;
   readonly unidadesDe = unidadesDe;
   readonly etiquetaMenu = etiquetaMenu;
 
-  /** Unidad elegida para cada potencia. Se conserva al cambiar de ecuación. */
-  unidades: Record<string, string> = this.unidadesIniciales();
+  /** Unidad elegida para cada potencia, L y C. Se conserva al cambiar de ecuación. */
+  unidades: Record<string, string> = unidadesIniciales();
 
   /** Da el signo a X, Q, sen φ y tan φ cuando la ecuación termina en una raíz. */
   tipoCarga: TipoCarga = 'inductiva';
@@ -141,10 +142,6 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   cambiarTipoCarga(tipo: string): void {
     this.tipoCarga = tipo as TipoCarga;
     this.invalidarResultado();
-  }
-
-  private unidadesIniciales(): Record<string, string> {
-    return { P: unidadDe('P'), S: unidadDe('S'), Q: unidadDe('Q') };
   }
 
   unidadEntrada(variable: string): string {
@@ -167,13 +164,13 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /** Qué supone cada módulo. Se muestra junto a la fórmula, en el resultado y en el texto copiado. */
   private readonly convenciones: Record<string, { supuesto: string; detalle: string }> = {
     'Sistemas monofásicos': { supuesto: 'Carga resistiva (cos φ = 1)',
-      detalle: 'Si hay desfase, por ejemplo en un motor, usa Análisis AC coseno de φ.' },
+      detalle: 'Si hay desfase, por ejemplo en un motor, usa Análisis AC monofásico.' },
     'Sistemas trifásicos': { supuesto: 'Sistema equilibrado con carga resistiva (cos φ = 1)',
       detalle: 'V e I de línea y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
-    'Análisis AC coseno de φ': { supuesto: 'Circuito monofásico sinusoidal',
+    'Análisis AC monofásico': { supuesto: 'Circuito monofásico sinusoidal',
       detalle: 'V e I en valores eficaces. R y X son las partes resistiva y reactiva de la impedancia; Z es su módulo. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' },
     'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
-      detalle: 'XL y XC se escriben sin signo; Z es el módulo de la impedancia.' },
+      detalle: 'XL y XC se escriben sin signo. X = XL − XC es positiva si domina la bobina (carga inductiva) y negativa si domina el condensador (capacitiva). Z es el módulo de la impedancia.' },
     'Análisis AC trifásico': { supuesto: 'Sistema equilibrado',
       detalle: 'V e I de línea y potencias totales. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
   };
@@ -282,7 +279,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   opcionesPrincipales: string[] = [
     'Sistemas monofásicos',
     'Sistemas trifásicos',
-    'Análisis AC coseno de φ',
+    'Análisis AC monofásico',
     'Análisis AC velocidad angular',
     'Análisis AC trifásico'
   ];
@@ -290,8 +287,8 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   subopciones: { [key: string]: string[] } = {
     'Sistemas monofásicos': ['P', 'R', 'I', 'V'],
     'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
-    'Análisis AC coseno de φ': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)'],
-    'Análisis AC velocidad angular': ['ω', 'XL', 'XC', 'Z'],
+    'Análisis AC monofásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)'],
+    'Análisis AC velocidad angular': ['ω', 'f', 'XL', 'XC', 'X', 'L', 'C', 'Z'],
     'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };
 
@@ -301,7 +298,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   formulario: { [key: string]: number | null } = { input1: null, input2: null, input3: null };
 
-  /** Resultado en la unidad base (W, VA, VAr, V, A…). La unidad elegida solo cambia cómo se muestra. */
+  /** Resultado en la unidad base (W, VA, VAr, V, A, H, F…). La unidad elegida solo cambia cómo se muestra. */
   resultado: number | null = null;
 
   get unidad(): string {
@@ -314,12 +311,21 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   mostrarTodasEscalas: boolean = false;
 
-  /** Escalas de las equivalencias. Las potencias no usan submúltiplos: en una instalación no se habla de mW. */
+  /** Escalas de las equivalencias. Las potencias no usan submúltiplos: en una instalación no se habla de mW. L y C, solo submúltiplos. */
   get prefijosMostrados(): (keyof Conversions)[] {
     if (esPotencia(this.subopcionSeleccionada ?? '')) {
       return this.mostrarTodasEscalas ? ['base', 'k', 'M', 'G', 'T'] : ['base', 'k', 'M'];
     }
+    if (['L', 'C'].includes(this.subopcionSeleccionada ?? '')) {
+      return this.mostrarTodasEscalas ? ['f', 'p', 'n', 'u', 'm', 'base'] : ['n', 'u', 'm', 'base'];
+    }
     return this.mostrarTodasEscalas ? ['f', 'p', 'n', 'u', 'm', 'base', 'k', 'M', 'G', 'T'] : ['m', 'base', 'k', 'M'];
+  }
+
+  get etiquetaEscalas(): string {
+    if (this.mostrarTodasEscalas) return 'Ver menos escalas';
+    if (esPotencia(this.subopcionSeleccionada ?? '')) return 'Ver todas las escalas (hasta tera)';
+    return ['L', 'C'].includes(this.subopcionSeleccionada ?? '') ? 'Ver todas las escalas (desde femto)' : 'Ver todas las escalas (femto a tera)';
   }
 
   /** Símbolo del prefijo para mostrarlo en pantalla (u → µ, base → sin prefijo). */
@@ -420,7 +426,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
         return this.monofasicoEquations[this.subopcionSeleccionada] || [];
       case 'Sistemas trifásicos':
         return this.trifasicoEquations[this.subopcionSeleccionada] || [];
-      case 'Análisis AC coseno de φ':
+      case 'Análisis AC monofásico':
         return this.acMonofasicoEquations[this.subopcionSeleccionada] || [];
       case 'Análisis AC velocidad angular':
         return this.acVelocidadEquations[this.subopcionSeleccionada] || [];
@@ -441,7 +447,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       case 'Sistemas trifásicos':
         this.selectedEquation = this.trifasicoEquations[this.subopcionSeleccionada][index];
         break;
-      case 'Análisis AC coseno de φ':
+      case 'Análisis AC monofásico':
         this.selectedEquation = this.acMonofasicoEquations[this.subopcionSeleccionada][index];
         break;
       case 'Análisis AC velocidad angular':
@@ -459,7 +465,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /* Presets rápidos para reclutadores y evaluaciones en 1-clic */
   cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
     this.errorMensaje = null;
-    this.unidades = this.unidadesIniciales();
+    this.unidades = unidadesIniciales();
     this.tipoCarga = 'inductiva';
     this.paso = 4;
     if (tipo === 'trifasico-resistivo') {
@@ -488,7 +494,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.subopcionSeleccionada = 'XL';
       this.selectedEquation = this.acVelocidadEquations['XL'][0];
       this.resetearFormulario(false);
-      this.formulario = { 'f': 60, 'L': 0.05 };
+      this.formulario = { 'f': 60, 'L': 50 }; // mH
       this.calcular();
     }
   }

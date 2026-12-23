@@ -133,6 +133,31 @@ describe('Validaciones: fórmulas monofásicas con impedancia', () => {
   });
 });
 
+describe('Validaciones: reactancia', () => {
+  const rechaza = (formula: string, datos: Datos, variables: string[], texto: string) => esperarError(acVelocidadEquations, formula, datos, variables, texto);
+
+  it('nombra el dato en cero que impide despejar', () => {
+    rechaza('L = XL / (2 * π * f)', { XL: 10, f: 0 }, ['f'], 'f no puede ser 0');
+    rechaza('C = 1 / (ω * XC)', { 'ω': 377, XC: 0 }, ['XC'], 'XC no puede ser 0');
+    rechaza('f = XL / (2 * π * L)', { XL: 0, L: 0 }, ['L'], 'L no puede ser 0');
+    rechaza('X = 2 * π * f * L - 1 / (2 * π * f * C)', { f: 60, L: 0.01, C: 0 }, ['C'], 'C no puede ser 0');
+  });
+
+  it('rechaza valores negativos, reactancias imposibles y R mayor que Z', () => {
+    rechaza('XL = 2 * π * f * L', { f: -60, L: 0.01 }, ['f'], 'f no puede tener un valor negativo');
+    rechaza('X = XL - XC', { XL: -5, XC: 2 }, ['XL'], 'XL no puede tener un valor negativo');
+    rechaza('XL = X + XC', { X: -9, XC: 5 }, ['X', 'XC'], 'XL daría un valor negativo');
+    rechaza('XC = XL - X', { XL: 5, X: 9 }, ['XL', 'X'], 'XC daría un valor negativo');
+    rechaza('X = sqrt(Z² - R²)', { Z: 5, R: 8 }, ['R', 'Z'], 'R no puede ser mayor que Z');
+  });
+
+  it('acepta la resonancia y la X negativa de una carga capacitiva', () => {
+    esperarValor(acVelocidadEquations, 'X = XL - XC', { XL: 20, XC: 20 }, 0, 0);
+    esperarValor(acVelocidadEquations, 'XC = XL - X', { XL: 8, X: -12 }, 20, 0);
+    esperarValor(acVelocidadEquations, 'X = ω * L - 1 / (ω * C)', { 'ω': 100, L: 0.08, C: 1 / 2000 }, -12, 1e-9);
+  });
+});
+
 /*
  * Fuente externa: OpenStax, College Physics 2e, sección 23.12 «RLC Series AC Circuits»,
  * ejemplos 23.12 y 23.14. https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits

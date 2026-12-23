@@ -64,23 +64,6 @@ export const trifasicoEquations: EquationCatalog = {
     ]
   };
 
-export const acVelocidadEquations: EquationCatalog = {
-    'ω': [
-      { formula: 'ω = 2 * π * f', variables: ['f'], compute: inp => 2 * Math.PI * +inp['f'] },
-    ],
-    'XL': [
-      { formula: 'XL = 2 * π * f * L', variables: ['f', 'L'], compute: inp => 2 * Math.PI * +inp['f'] * +inp['L'] },
-      { formula: 'XL = ω * L', variables: ['ω', 'L'], compute: inp => +inp['ω'] * +inp['L'] }
-    ],
-    'XC': [
-      { formula: 'XC = 1 / (2 * π * f * C)', variables: ['f', 'C'], compute: inp => 1 / (2 * Math.PI * +inp['f'] * +inp['C']) },
-      { formula: 'XC = 1 / (ω * C)', variables: ['ω', 'C'], compute: inp => 1 / (+inp['ω'] * +inp['C']) }
-    ],
-    'Z': [
-      { formula: 'Z = sqrt(R² + (XL - XC)²)', variables: ['R', 'XL', 'XC'], compute: inp => Math.sqrt(Math.pow(+inp['R'], 2) + Math.pow(+inp['XL'] - +inp['XC'], 2)) }
-    ]
-  };
-
-
+export { acVelocidadEquations } from './ac-reactancia';
 export { acGeneralEquations } from './ac-general';
 export { acMonofasicoEquations } from './ac-monofasico';

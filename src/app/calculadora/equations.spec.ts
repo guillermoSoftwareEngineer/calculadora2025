@@ -43,10 +43,13 @@ for (const sign of [1, -1]) {
   }
 }
 
-verify('RLC serie: f=50 Hz, L=0.1 H, C=100 µF', acVelocidadEquations,
-  { f: 50, 'ω': 314.1592653589793, L: 0.1, C: 0.0001, R: 3, XL: 9, XC: 5 },
-  { 'ω': 314.1592653589793, 'XL': 31.41592653589793,
-    'XC': 31.83098861837907, 'Z': 5 });
+// ω = 100 rad/s: 0,2 H son 20 Ω y 1/800 F, 8 Ω. X = ±12 Ω y, con R = 5 Ω, Z = 13 Ω (triángulo 5-12-13).
+verify('RLC serie: domina la bobina', acVelocidadEquations,
+  { 'ω': 100, f: 50 / Math.PI, L: 0.2, C: 1 / 800, R: 5, XL: 20, XC: 8, X: 12, Z: 13 },
+  { 'ω': 100, f: 50 / Math.PI, L: 0.2, C: 1 / 800, R: 5, XL: 20, XC: 8, X: 12, Z: 13 });
+verify('RLC serie: domina el condensador', acVelocidadEquations,
+  { 'ω': 100, f: 50 / Math.PI, L: 0.08, C: 1 / 2000, R: 5, XL: 8, XC: 20, X: -12, Z: 13 },
+  { 'ω': 100, f: 50 / Math.PI, L: 0.08, C: 1 / 2000, R: 5, XL: 8, XC: 20, X: -12, Z: 13 }, 'capacitiva');
 
 describe('Límites físicos', () => {
   it('RLC en resonancia tiene módulo Z = R', () => {
@@ -229,4 +232,32 @@ describe('AC monofásico con impedancia y fuentes externas', () => {
     cerca(resolver('X = sqrt(Z² - R²)', libro, 'capacitiva'), 1.13 - 531, 2e-3);
     cerca(resolver('Q = sqrt(S² - P²)', libro, 'capacitiva'), 0.226 ** 2 * (1.13 - 531), 3e-3);
   });
+});
+
+/*
+ * Fuente externa: OpenStax, College Physics 2e, secciones 23.11 y 23.12, ejemplos 23.10, 23.11 y 23.12.
+ * https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive
+ * https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits
+ * R = 40,0 Ω, L = 3,00 mH y C = 5,00 µF. A 60 Hz: XL = 1,13 Ω, XC = 531 Ω y Z = 531 Ω.
+ * A 10 kHz: XL = 188 Ω, XC = 3,18 Ω y Z = 190 Ω.
+ */
+describe('Reactancia con los ejemplos de OpenStax', () => {
+  const resolver = (formula: string, datos: Record<string, number>, carga: TipoCarga = 'inductiva') => {
+    const e = acVelocidadEquations[formula.split(' = ')[0]].find(x => x.formula === formula)!;
+    return aplicarCarga(e, e.compute(Object.fromEntries(e.variables.map(v => [v, datos[v]]))), carga);
+  };
+  const casos: { carga: TipoCarga; datos: Record<string, number> }[] = [
+    { carga: 'capacitiva', datos: { f: 60, L: 3e-3, C: 5e-6, R: 40, XL: 1.13, XC: 531, X: 1.13 - 531, Z: 531 } },
+    { carga: 'inductiva', datos: { f: 1e4, L: 3e-3, C: 5e-6, R: 40, XL: 188, XC: 3.18, X: 188 - 3.18, Z: 190 } }
+  ];
+  for (const { carga, datos } of casos) {
+    it(`llega a los valores del libro a ${datos['f']} Hz (carga ${carga})`, () => {
+      for (const formula of ['XL = 2 * π * f * L', 'XC = 1 / (2 * π * f * C)', 'X = XL - XC', 'X = 2 * π * f * L - 1 / (2 * π * f * C)',
+        'X = sqrt(Z² - R²)', 'L = XL / (2 * π * f)', 'C = 1 / (2 * π * f * XC)', 'f = XL / (2 * π * L)', 'f = 1 / (2 * π * XC * C)', 'Z = sqrt(R² + X²)']) {
+        const valor = resolver(formula, datos, carga), libro = datos[formula.split(' = ')[0]];
+        // El libro redondea a tres cifras.
+        expect(Math.abs(valor / libro - 1)).withContext(`${formula}: ${valor} frente a ${libro}`).toBeLessThan(0.006);
+      }
+    });
+  }
 });
