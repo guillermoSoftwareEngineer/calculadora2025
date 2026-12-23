@@ -55,7 +55,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     const orden = sistemas.map(s => component.opcionesPrincipales.indexOf(s));
     expect(orden).toEqual([0, 1, 2, 3, 3, 4]);
     expect(botones().map(b => b.textContent!.trim())).toEqual(component.ejemplos.map(e => e.texto));
-    expect(botones().slice(3, 5).map(b => b.textContent!.trim())).toEqual(['AC Reactancia: ω (60Hz)', 'AC Reactancia: XL (60Hz, 50mH)']);
+    expect(botones().slice(3, 5).map(b => b.textContent!.trim())).toEqual(['AC Reactancia: ω (60\u00a0Hz)', 'AC Reactancia: XL (60\u00a0Hz, 50\u00a0mH)']);
     const resultados = ['12,00 A', '3.810,51 W', '', '376,99 rad/s', '18,85 Ω', '-1,80 kVAr'];
     component.ejemplos.forEach((ejemplo, i) => {
       if ('busqueda' in ejemplo) return;
@@ -107,7 +107,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     pulsarBoton('Ver ejemplos');
     botones()[1].click();
     fixture.detectChanges();
-    expect(page.querySelector('#confirmar-ejemplo')?.textContent).toContain('Carga Trifásica Resistiva 220V (10A)');
+    expect(page.querySelector('#confirmar-ejemplo')?.textContent).toContain('Carga Trifásica Resistiva 220\u00a0V (10\u00a0A)');
     expect(page.querySelector<HTMLInputElement>('#input_V')!.value).toBe('115');
     pulsarBoton('Conservar mis datos');
     expect(page.querySelector('#confirmar-ejemplo')).toBeNull();
