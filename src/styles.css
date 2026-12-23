@@ -4,7 +4,7 @@
    Paleta: navy/slate 60-70% | gris azulado 25-30% | azul eléctrico ≤10%
    ========================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap');
+@import './fonts/fuentes.css';
 
 :root {
   /* Fondo y superficies (idénticos al portafolio) */

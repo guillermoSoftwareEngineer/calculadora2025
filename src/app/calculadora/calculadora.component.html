@@ -408,6 +408,22 @@
     </div>
   </ng-template>
 
+  <!-- LÁMINAS DE FÓRMULAS -->
+  <section class="laminas-panel" id="laminas" aria-labelledby="titulo-laminas">
+    <div class="presets-header">
+      <h2 class="presets-tag" id="titulo-laminas">// LÁMINAS DE FÓRMULAS</h2>
+      <span class="presets-sub">Ábrelas a pantalla completa para ampliarlas o usar la lupa:</span>
+    </div>
+    <div class="laminas-grid">
+      <button *ngFor="let l of laminas; let i = index" type="button" class="btn-lamina" (click)="abrirLamina(i)">
+        <img [src]="l.archivo" alt="" width="2800" height="1900" loading="lazy" decoding="async" />
+        <span><strong>{{ l.titulo }}</strong>{{ l.resumen }}</span>
+      </button>
+    </div>
+    <p *ngIf="falloLaminas" class="error-alert" role="alert">No se pudo abrir el visor. Revisa la conexión y vuelve a intentarlo.</p>
+  </section>
+  <ng-container *ngComponentOutlet="componenteLaminas; inputs: { pedido: pedidoLamina }"></ng-container>
+
   <!-- ENLACES A LAS HERRAMIENTAS -->
   <nav class="tool-nav" aria-label="Herramientas de cálculo eléctrico">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Todas las herramientas</a>

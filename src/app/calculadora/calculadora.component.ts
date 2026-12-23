@@ -9,6 +9,8 @@ import { CONVENCIONES, SISTEMAS, VARIABLES_DE, esSistemaTrifasico, nombreEnSiste
 import { copiarTexto, desplazarHacia } from './pagina';
 import { EJEMPLOS, Ejemplo } from './ejemplos';
 import type { BuscarDatosComponent } from './buscar-datos.component';
+import type { VisorLaminasComponent } from './visor-laminas.component';
+import { LAMINAS } from './laminas';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
@@ -463,6 +465,23 @@ export class CalculadoraComponent implements OnInit {
     this.resetearFormulario(true);
     this.errorMensaje = null;
     this.irAPaso(4);
+  }
+
+  /* Láminas de fórmulas: el visor se descarga la primera vez que se abre una */
+
+  readonly laminas = LAMINAS;
+  componenteLaminas: Type<VisorLaminasComponent> | null = null;
+  pedidoLamina: { indice: number } | null = null;
+  falloLaminas = false;
+
+  async abrirLamina(indice: number): Promise<void> {
+    this.falloLaminas = false;
+    this.pedidoLamina = { indice };
+    try {
+      this.componenteLaminas ??= (await import('./visor-laminas.component')).VisorLaminasComponent;
+    } catch {
+      this.falloLaminas = true;
+    }
   }
 
   /* Ejemplos rápidos: completos en el paso 1 y plegados mientras se escribe */

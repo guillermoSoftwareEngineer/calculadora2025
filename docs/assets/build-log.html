@@ -5,31 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Registro de validación · Calculadora eléctrica · Guillermo Vásquez</title>
-  <style>body{font:1rem/1.7 system-ui,sans-serif;max-width:850px;margin:3rem auto;padding:0 1.5rem;background:#0b1120;color:#e9eef7}a{color:#93c5fd}code{color:#bfdbfe}a:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}li{margin:.6rem 0}</style>
+  <style>body{font:1rem/1.7 system-ui,sans-serif;max-width:850px;margin:3rem auto;padding:0 1.5rem;background:#0b1120;color:#e9eef7}a{color:#93c5fd}code{color:#bfdbfe}a:focus-visible{outline:3px solid #93c5fd;outline-offset:4px}h2{margin-top:2.5rem}table{width:100%;border-collapse:collapse;margin:1.25rem 0;font-size:.95rem}th,td{padding:.6rem .75rem;border:1px solid #26334d;text-align:left;vertical-align:top}th{background:#131d33}td{overflow-wrap:break-word}@media(max-width:600px){body{margin:1.5rem auto;padding:0 1rem}table{font-size:.8125rem}th,td{padding:.45rem .4rem}}</style>
 </head>
 <body>
-  <p>Guillermo Vásquez · Ingeniero de Software</p>
+  <p>Guillermo Vásquez, Ingeniero de Software</p>
   <h1>Registro de validación de la calculadora</h1>
-  <p>Validación local del <time datetime="2026-12-23">23 de diciembre de 2026</time>. Angular 17.3.12, Jasmine y Karma con ChromeHeadless.</p>
-  <ul>
-    <li><code>npm run test:ci</code>: 905 pruebas aprobadas.</li>
-    <li><code>npm run build:pages</code>: compilación de producción correcta.</li>
-    <li>Módulos: Sistemas monofásicos, Sistemas trifásicos, Análisis AC monofásico, Análisis AC reactancia y Análisis AC trifásico.</li>
-    <li>Coherencia física: cada ecuación contrastada, en cálculo y en texto, con tres circuitos de referencia por módulo.</li>
-    <li>Unidades: selector en P, S, Q, L y C, en los datos y en el resultado.</li>
-    <li>Tipo de carga: signo inductivo (+) o capacitivo (−) en las fórmulas cuya raíz lo pierde.</li>
-    <li>Buscar por datos: todas las combinaciones de hasta cuatro datos en los cinco módulos, contrastadas con circuitos resueltos aparte, y aviso cuando dos fórmulas no coinciden. Solo detecta choques entre fórmulas de un paso.</li>
-    <li>Enlaces anteriores: los 87 enlaces de la versión publicada antes, uno por fórmula, abiertos en la compilación final con el mismo resultado.</li>
-    <li>Enlaces compartibles: restauración de fórmula, entradas y precisión; rechazo de enlaces incompletos y datos inválidos.</li>
-    <li>Copiar resultado y compartir: mensajes accesibles y alternativa cuando el portapapeles no está disponible.</li>
-  </ul>
-  <h2>Fuentes externas usadas en las pruebas</h2>
-  <ul>
-    <li>Tony R. Kuphaldt, <cite>Lessons in Electric Circuits</cite>, vol. II (AC), <a href="https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html">capítulo 11</a>.</li>
-    <li>James M. Fiore, <cite>AC Electrical Circuit Analysis</cite>, <a href="https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction">sección 9.4</a>.</li>
-    <li>OpenStax, <cite>College Physics 2e</cite>, secciones <a href="https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive">23.11</a> y <a href="https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits">23.12</a>.</li>
-  </ul>
-  <p>Este registro documenta una ejecución local. No representa certificación eléctrica ni una ejecución del workflow remoto.</p>
-  <p><a href="../">Abrir calculadora</a> · <a href="https://github.com/guillermoSoftwareEngineer/calculadora2025">Repositorio</a> · <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/">Portafolio</a></p>
+  <p><a href="https://guillermosoftwareengineer.github.io/calculadora2025/">Abrir la calculadora</a></p>
+  <p>Este registro resume la revisión local del <time datetime="2026-12-23">23 de diciembre de 2026</time>, hecha con Angular 17.3.12 y Node.js 26. Se ejecutaron todas las pruebas juntas, igual que en GitHub Actions, y se generó la compilación de producción.</p>
+  <p>Las <strong>912 pruebas</strong> pasaron y la compilación terminó sin errores. La carga inicial del sitio es de 685,3 kB, por debajo del límite de 700 kB fijado en el proyecto.</p>
+
+  <h2>Pruebas</h2>
+  <table>
+    <thead><tr><th scope="col">Área</th><th scope="col">Pruebas</th><th scope="col">Qué comprueban</th></tr></thead>
+    <tbody>
+      <tr><td>Ecuaciones</td><td>588</td><td>Casos conocidos, rutas alternativas de cálculo y ejemplos publicados</td></tr>
+      <tr><td>Coherencia física</td><td>213</td><td>Cada fórmula, en cálculo y en texto, frente a circuitos resueltos con la ley de Ohm</td></tr>
+      <tr><td>Interfaz de la calculadora</td><td>54</td><td>Flujo de uso, unidades, tipo de carga, ejemplos y accesibilidad</td></tr>
+      <tr><td>Buscar por datos</td><td>20</td><td>Combinaciones de hasta cuatro datos en los cinco módulos y detección de choques</td></tr>
+      <tr><td>Validaciones</td><td>16</td><td>Datos imposibles o contradictorios y sus mensajes</td></tr>
+      <tr><td>Enlaces compartidos</td><td>10</td><td>Ida y vuelta, enlaces manipulados y enlaces de la versión anterior</td></tr>
+      <tr><td>Visor de láminas</td><td>7</td><td>Ampliación, lupa, teclado y pantalla táctil</td></tr>
+      <tr><td>Formato numérico</td><td>4</td><td>Lectura y escritura con formato de Colombia</td></tr>
+    </tbody>
+  </table>
+  <p>Además, los 87 enlaces de la versión anterior, uno por fórmula, se abrieron en la compilación final y dieron el mismo resultado y la misma unidad.</p>
+
+  <h2>Módulos revisados</h2>
+  <table>
+    <thead><tr><th scope="col">Módulo</th><th scope="col">Variables</th><th scope="col">Fórmulas</th></tr></thead>
+    <tbody>
+      <tr><td>Sistemas monofásicos</td><td>4</td><td>12</td></tr>
+      <tr><td>Sistemas trifásicos</td><td>4</td><td>12</td></tr>
+      <tr><td>Análisis AC monofásico</td><td>11</td><td>64</td></tr>
+      <tr><td>Análisis AC reactancia</td><td>8</td><td>22</td></tr>
+      <tr><td>Análisis AC trifásico</td><td>11</td><td>59</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fuentes externas</h2>
+  <p>Parte de las pruebas compara los resultados con ejemplos resueltos en publicaciones ajenas al proyecto.</p>
+  <table>
+    <thead><tr><th scope="col">Fuente</th><th scope="col">Qué se contrasta</th></tr></thead>
+    <tbody>
+      <tr><td>Tony R. Kuphaldt, <cite>Lessons in Electric Circuits</cite>, vol. II, <a href="https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html">capítulo 11</a></td><td>Potencias, impedancia y factor de potencia en monofásico</td></tr>
+      <tr><td>James M. Fiore, <cite>AC Electrical Circuit Analysis</cite>, <a href="https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction">sección 9.4</a></td><td>Fórmulas trifásicas con impedancia</td></tr>
+      <tr><td>OpenStax, <cite>College Physics 2e</cite>, secciones <a href="https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive">23.11</a> y <a href="https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits">23.12</a></td><td>Reactancia, impedancia y signo capacitivo en circuitos RLC</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Alcance</h2>
+  <p>"Buscar por datos" solo detecta contradicciones entre fórmulas de un paso. Esta revisión documenta el comportamiento del software: no es una certificación eléctrica ni sustituye mediciones en una instalación.</p>
+  <p>El código y las pruebas están en el <a href="https://github.com/guillermoSoftwareEngineer/calculadora2025">repositorio</a>, y los demás proyectos, en el <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/">portafolio</a>.</p>
 </body>
 </html>

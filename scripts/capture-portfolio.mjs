@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
     const relative = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/calculadora2025\//, '');
     const filename = path.resolve(docs, relative || 'index.html');
     if (!filename.startsWith(docs + path.sep)) { res.writeHead(403).end(); return; }
-    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
     res.setHeader('Content-Type', types[path.extname(filename)] ?? 'application/octet-stream');
     res.end(await readFile(filename));
   } catch { res.writeHead(404).end(); }
@@ -77,10 +77,10 @@ try {
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await call('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/calculadora2025/` });
-  await waitFor('document.querySelectorAll(".btn-preset").length === 4');
+  await waitFor('document.querySelectorAll(".btn-preset").length > 1');
   await evaluate('document.fonts.ready.then(() => true)');
   await capture('calculadora-inicio.png');
-  await evaluate('document.querySelector(".btn-preset").click()');
+  await evaluate('document.querySelectorAll(".btn-preset")[1].click()');
   await waitFor('document.querySelector("#paso-resultado") !== null');
   await new Promise(resolve => setTimeout(resolve, 800));
   await evaluate('window.scrollTo({top: document.querySelector("#paso-formulario").getBoundingClientRect().top + window.scrollY - 85, behavior: "instant"})');

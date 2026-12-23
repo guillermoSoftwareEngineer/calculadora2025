@@ -281,7 +281,7 @@ nav#nav.scrolled {
 }
 
 /* ── PRESETS / EVALUACIÓN RÁPIDA EN 1-CLIC ───────────────── */
-.presets-panel {
+.presets-panel, .laminas-panel {
   background: rgba(15, 23, 42, 0.55);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -345,6 +345,14 @@ nav#nav.scrolled {
   flex-shrink: 0;
   stroke: var(--accent);
 }
+
+.laminas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0.875rem; }
+.btn-lamina { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; color: var(--muted); background: rgba(30, 41, 59, 0.45); border: 1px solid var(--border); border-radius: var(--radius); cursor: zoom-in; }
+.btn-lamina:hover { border-color: var(--accent); }
+.btn-lamina:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.btn-lamina img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+.btn-lamina span { padding: 0.75rem 0.875rem; font-family: var(--font-body); font-size: var(--t-small); line-height: 1.5; }
+.btn-lamina strong { display: block; color: var(--text); font-weight: 600; }
 
 #ejemplos:focus, .confirmar-ejemplo:focus { outline: none; }
 .ejemplos-plegados { margin: -0.5rem 0 0.75rem; text-align: right; }

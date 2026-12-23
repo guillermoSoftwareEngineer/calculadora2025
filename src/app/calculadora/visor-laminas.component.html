@@ -1,0 +1,24 @@
+<dialog #dialogo class="visor" aria-labelledby="titulo-lamina" (close)="alCerrar()" (keydown)="alTeclear($event)">
+  <div class="barra">
+    <h2 id="titulo-lamina">{{ laminas[indice].titulo }}</h2>
+    <div class="grupo" role="group" aria-label="Elegir lámina">
+      <button *ngFor="let l of laminas; let i = index" type="button" [attr.aria-pressed]="i === indice" [attr.aria-label]="l.titulo" (click)="elegir(i)">{{ i + 1 }}</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Ampliación">
+      <button type="button" aria-label="Alejar" [disabled]="zoom <= 1" (click)="alejar()">−</button>
+      <span class="nivel" role="status">{{ porcentaje }} %</span>
+      <button type="button" aria-label="Acercar" [disabled]="zoom >= zoomMaximo" (click)="acercar()">+</button>
+    </div>
+    <button type="button" class="suelto" [attr.aria-pressed]="lupa" (click)="alternarLupa()">Lupa</button>
+    <button type="button" class="suelto cerrar" (click)="cerrar()">Cerrar</button>
+  </div>
+  <div #lienzo class="lienzo" tabindex="0" role="group" [attr.aria-label]="laminas[indice].titulo + '. Desplázate con las flechas.'" [class.con-lupa]="lupa" [class.ampliada]="zoom > 1"
+    (pointerdown)="alPulsar($event)" (pointermove)="alMover($event)" (pointerup)="alSoltar($event)" (pointercancel)="alSoltar($event)"
+    (pointerleave)="alSalir()" (scroll)="lente = null" (dblclick)="alternarZoom($event)">
+    <div class="hoja" [style.width.px]="ancho" [style.height.px]="alto">
+      <img [src]="laminas[indice].archivo" [alt]="laminas[indice].resumen" draggable="false" />
+    </div>
+  </div>
+  <div class="lente" *ngIf="lente as l" aria-hidden="true" [style.width.px]="radio * 2" [style.height.px]="radio * 2" [style.left.px]="l.x" [style.top.px]="l.y"
+    [style.backgroundImage]="'url(' + laminas[indice].archivo + ')'" [style.backgroundSize.px]="l.ancho" [style.backgroundPosition]="l.fondoX + 'px ' + l.fondoY + 'px'"></div>
+</dialog>
