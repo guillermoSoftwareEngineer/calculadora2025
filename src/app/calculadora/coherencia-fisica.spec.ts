@@ -114,14 +114,15 @@ describe('Analizador de fórmulas', () => {
   it('la fórmula capacitiva lleva el signo menos y da el mismo valor que el cálculo', () => {
     expect(formulaALatex('Q = -sqrt(S² - P²)')).toBe('Q = -\\sqrt{S^2 - P^2}');
     expect(formulaALatex('tan(φ) = -sqrt(S² - P²) / P')).toBe('\\tan\\varphi = -\\frac{\\sqrt{S^2 - P^2}}{P}');
-    const datos = circuito(3, 480 / r3, 3.1, -4.7);
-    const conSigno = Object.values(acGeneralEquations).flat().filter(e => e.signoPorCarga);
-    expect(conSigno.length).toBe(4);
-    for (const ecuacion of conSigno) {
-      expect(formulaAplicada(ecuacion, 'inductiva')).toBe(ecuacion.formula);
-      const { objetivo, expresion } = analizarFormula(formulaAplicada(ecuacion, 'capacitiva'));
-      esperarIgual(evaluar(expresion, datos), datos[objetivo], ecuacion.formula);
-      expect(() => katex.renderToString(formulaALatex(formulaAplicada(ecuacion, 'capacitiva')), { throwOnError: true, strict: 'error' })).not.toThrow();
+    for (const [catalogo, datos] of [[acGeneralEquations, circuito(3, 480 / r3, 3.1, -4.7)], [acMonofasicoEquations, circuito(1, 120, 3.3, -1.9)]] as const) {
+      const conSigno = Object.values(catalogo).flat().filter(e => e.signoPorCarga);
+      expect(conSigno.length).toBe(4);
+      for (const ecuacion of conSigno) {
+        expect(formulaAplicada(ecuacion, 'inductiva')).toBe(ecuacion.formula);
+        const { objetivo, expresion } = analizarFormula(formulaAplicada(ecuacion, 'capacitiva'));
+        esperarIgual(evaluar(expresion, datos), datos[objetivo], ecuacion.formula);
+        expect(() => katex.renderToString(formulaALatex(formulaAplicada(ecuacion, 'capacitiva')), { throwOnError: true, strict: 'error' })).not.toThrow();
+      }
     }
   });
 

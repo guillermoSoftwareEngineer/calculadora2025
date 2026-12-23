@@ -86,7 +86,7 @@ describe('Validaciones: datos correctos que no se deben rechazar', () => {
         expect('valor' in r).withContext(`${ecuacion.formula} ${JSON.stringify(r)}`).toBeTrue();
       }
     }
-    expect([...sinSolucion].sort()).toEqual(['I = Q / (sqrt(3) * V * sen(φ))', 'I = sqrt(Q / (3 * X))', 'P = Q / tan(φ)', 'R = X / tan(φ)', 'Z = X / sen(φ)']);
+    expect([...sinSolucion].sort()).toEqual(['I = Q / (V * sen(φ))', 'I = Q / (sqrt(3) * V * sen(φ))', 'I = sqrt(Q / (3 * X))', 'I = sqrt(Q / X)', 'P = Q / tan(φ)', 'R = X / tan(φ)', 'Z = X / sen(φ)']);
   });
 });
 
@@ -117,6 +117,22 @@ describe('Validaciones: fórmulas trifásicas con impedancia', () => {
   });
 });
 
+describe('Validaciones: fórmulas monofásicas con impedancia', () => {
+  const rechaza = (formula: string, datos: Datos, variables: string[], texto: string) => esperarError(acMonofasicoEquations, formula, datos, variables, texto);
+
+  it('aplica las mismas reglas que en trifásico', () => {
+    rechaza('X = sqrt(Z² - R²)', { Z: 5, R: 8 }, ['R', 'Z'], 'R no puede ser mayor que Z');
+    rechaza('Q = sqrt(S² - P²)', { S: 1000, P: 1200 }, ['P', 'S'], 'P no puede ser mayor que S');
+    rechaza('P = sqrt(S² - Q²)', { S: 1000, Q: -1200 }, ['Q', 'S'], 'Q no puede ser mayor que S');
+    rechaza('I = sqrt(Q / X)', { Q: 600, X: -6 }, ['Q', 'X'], 'mismo signo');
+    rechaza('Z = R / cos(φ)', { R: 8, 'cos(φ)': 0 }, ['R', 'cos(φ)'], 'solo reactiva');
+    rechaza('sen(φ) = Q / (V * I)', { Q: -1200, V: 100, I: 10 }, ['Q', 'V', 'I'], 'no puede pasar de 1');
+    rechaza('Z = S / I²', { S: 1000, I: 0 }, ['I', 'S'], 'con I = 0');
+    rechaza('I = V / Z', { V: 120, Z: 0 }, ['Z'], 'Z no puede ser 0');
+    rechaza('tan(φ) = sen(φ) / cos(φ)', { 'sen(φ)': 0.9, 'cos(φ)': 0.8 }, ['sen(φ)', 'cos(φ)'], 'mismo ángulo');
+  });
+});
+
 /*
  * Fuente externa: OpenStax, College Physics 2e, sección 23.12 «RLC Series AC Circuits»,
  * ejemplos 23.12 y 23.14. https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits
@@ -128,8 +144,7 @@ describe('Validaciones: ejemplo resuelto de OpenStax', () => {
     esperarValor(acVelocidadEquations, 'Z = sqrt(R² + (XL - XC)²)', { R: 40, XL: 1.13, XC: 531 }, 531, 0.5);
     esperarValor(acMonofasicoEquations, 'P = V * I * cos(φ)', { V: 120, I: 0.226, 'cos(φ)': 0.0753 }, 2.04, 0.005);
     esperarValor(acMonofasicoEquations, 'cos(φ) = P / (V * I)', { P: 2.04, V: 120, I: 0.226 }, 0.0753, 0.0001);
-    // cos φ = R/Z solo está en el módulo trifásico, pero la relación es la misma.
-    esperarValor(acGeneralEquations, 'cos(φ) = R / Z', { R: 40, Z: 531 }, 0.0753, 0.0001);
+    esperarValor(acMonofasicoEquations, 'cos(φ) = R / Z', { R: 40, Z: 531 }, 0.0753, 0.0001);
   });
 
   it('rechaza los mismos datos si se intercambian R y Z o se anula cos φ', () => {

@@ -376,13 +376,13 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(page.querySelector('.res-num')?.textContent).toBe('2.400.000,00');
   });
 
-  it('pide el tipo de carga solo donde falta el signo, con inductiva por defecto', () => {
-    component.seleccionarOpcion('Análisis AC trifásico');
+  for (const sistema of ['Análisis AC trifásico', 'Análisis AC coseno de φ']) it(`${sistema}: pide el tipo de carga solo donde falta el signo, con inductiva por defecto`, () => {
+    component.seleccionarOpcion(sistema);
     const casos: [string, Record<string, number>, number][] = [
       ['Q = sqrt(S² - P²)', { S: 3000, P: 2400 }, 1800], ['X = sqrt(Z² - R²)', { Z: 10, R: 8 }, 6],
       ['sen(φ) = sqrt(1 - cos²(φ))', { 'cos(φ)': 0.8 }, 0.6], ['tan(φ) = sqrt(S² - P²) / P', { S: 3000, P: 2400 }, 0.75]
     ];
-    const conTipo = Object.values(component.acGeneralEquations).flat().filter(e => e.signoPorCarga).map(e => e.formula);
+    const conTipo = Object.values(sistema === 'Análisis AC trifásico' ? component.acGeneralEquations : component.acMonofasicoEquations).flat().filter(e => e.signoPorCarga).map(e => e.formula);
     expect(conTipo.sort()).toEqual(casos.map(c => c[0]).sort());
     for (const [formula, datos, valor] of casos) {
       component.seleccionarSubopcion(formula.split(' = ')[0]);
@@ -409,6 +409,30 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.seleccionarSubsubopcion(0);
     fixture.detectChanges();
     expect(page.querySelector('input[name="tipo_carga"]')).toBeNull();
+  });
+
+  it('AC monofásico ofrece las 11 variables, la unidad de Q y un enlace que conserva la carga capacitiva', async () => {
+    component.seleccionarOpcion('Análisis AC coseno de φ');
+    expect(component.subopciones['Análisis AC coseno de φ']).toEqual(component.subopciones['Análisis AC trifásico']);
+    component.seleccionarSubopcion('Q');
+    component.seleccionarSubsubopcion(component.getSubsubopciones().findIndex(e => e.signoPorCarga));
+    component.cambiarUnidadDato('S', 'kVA');
+    component.cambiarUnidadResultado('kVAr');
+    component.cambiarTipoCarga('capacitiva');
+    component.formulario = { S: 1, P: 800 };
+    component.calcular();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).toBe('-0,60');
+    expect(page.querySelector('.res-unit')?.textContent).toBe('kVAr');
+    expect(page.querySelector('.convencion')?.textContent).toContain('Circuito monofásico sinusoidal, carga capacitiva');
+    expect(page.querySelector('.convencion')?.textContent).not.toContain('línea');
+    spyOn(component, 'escribirPortapapeles').and.resolveTo();
+    await component.compartirCalculo();
+    const enlace = component.enlaceCompartido;
+    component.cargarPreset('trifasico-resistivo');
+    component.restaurarEnlace(enlace);
+    expect(component.resultadoFormateado + ' ' + component.unidad).toBe('-0,60 kVAr');
+    expect(component.formulaMostrada).toBe('Q = -sqrt(S² - P²)');
   });
 
   it('muestra una sola vez, encima de la lista, las condiciones de las fórmulas trifásicas', () => {

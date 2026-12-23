@@ -64,39 +64,6 @@ export const trifasicoEquations: EquationCatalog = {
     ]
   };
 
-export const acMonofasicoEquations: EquationCatalog = {
-    'P': [
-      { formula: 'P = V * I * cos(φ)', variables: ['V', 'I', 'cos(φ)'], compute: inp => +inp['V'] * +inp['I'] * +inp['cos(φ)'] },
-      { formula: 'P = S * cos(φ)', variables: ['S', 'cos(φ)'], compute: inp => +inp['S'] * +inp['cos(φ)'] },
-      { formula: 'P = (V * cos(φ))² / R', variables: ['V', 'cos(φ)', 'R'], compute: inp => Math.pow(+inp['V'] * +inp['cos(φ)'], 2) / +inp['R'] }
-    ],
-    'S': [
-      { formula: 'S = V * I', variables: ['V', 'I'], compute: inp => +inp['V'] * +inp['I'] },
-      { formula: 'S = P / cos(φ)', variables: ['P', 'cos(φ)'], compute: inp => +inp['P'] / +inp['cos(φ)'] },
-      { formula: 'S = I² * R / cos(φ)', variables: ['I', 'R', 'cos(φ)'], compute: inp => Math.pow(+inp['I'], 2) * +inp['R'] / +inp['cos(φ)'] }
-    ],
-    'I': [
-      { formula: 'I = V * cos(φ) / R', variables: ['V', 'cos(φ)', 'R'], compute: inp => (+inp['V'] * +inp['cos(φ)']) / +inp['R'] },
-      { formula: 'I = P / (V * cos(φ))', variables: ['P', 'V', 'cos(φ)'], compute: inp => +inp['P'] / (+inp['V'] * +inp['cos(φ)']) },
-      { formula: 'I = S / V', variables: ['S', 'V'], compute: inp => +inp['S'] / +inp['V'] }
-    ],
-    'R': [
-      { formula: 'R = (V * cos(φ)) / I', variables: ['V', 'cos(φ)', 'I'], compute: inp => (+inp['V'] * +inp['cos(φ)']) / +inp['I'] },
-      { formula: 'R = (S * cos(φ)) / I²', variables: ['S', 'cos(φ)', 'I'], compute: inp => (+inp['S'] * +inp['cos(φ)']) / Math.pow(+inp['I'], 2) },
-      { formula: 'R = (V * cos(φ))² / P', variables: ['V', 'cos(φ)', 'P'], compute: inp => Math.pow(+inp['V'] * +inp['cos(φ)'], 2) / +inp['P'] }
-    ],
-    'V': [
-      { formula: 'V = S / I', variables: ['S', 'I'], compute: inp => +inp['S'] / +inp['I'] },
-      { formula: 'V = (I * R) / cos(φ)', variables: ['I', 'R', 'cos(φ)'], compute: inp => (+inp['I'] * +inp['R']) / +inp['cos(φ)'] },
-      { formula: 'V = P / (I * cos(φ))', variables: ['P', 'I', 'cos(φ)'], compute: inp => +inp['P'] / (+inp['I'] * +inp['cos(φ)']) }
-    ],
-    'cos(φ)': [
-      { formula: 'cos(φ) = P / (V * I)', variables: ['P', 'V', 'I'], compute: inp => +inp['P'] / (+inp['V'] * +inp['I']) },
-      { formula: 'cos(φ) = P / S', variables: ['P', 'S'], compute: inp => +inp['P'] / +inp['S'] },
-      { formula: 'cos(φ) = (I² * R) / S', variables: ['I', 'R', 'S'], compute: inp => Math.pow(+inp['I'], 2) * +inp['R'] / +inp['S'] }
-    ]
-  };
-
 export const acVelocidadEquations: EquationCatalog = {
     'ω': [
       { formula: 'ω = 2 * π * f', variables: ['f'], compute: inp => 2 * Math.PI * +inp['f'] },
@@ -116,3 +83,4 @@ export const acVelocidadEquations: EquationCatalog = {
 
 
 export { acGeneralEquations } from './ac-general';
+export { acMonofasicoEquations } from './ac-monofasico';

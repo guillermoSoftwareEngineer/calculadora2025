@@ -171,7 +171,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas trifásicos': { supuesto: 'Sistema equilibrado con carga resistiva (cos φ = 1)',
       detalle: 'V e I de línea y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
     'Análisis AC coseno de φ': { supuesto: 'Circuito monofásico sinusoidal',
-      detalle: 'R es la parte resistiva de la impedancia, no su módulo.' },
+      detalle: 'V e I en valores eficaces. R y X son las partes resistiva y reactiva de la impedancia; Z es su módulo. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' },
     'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
       detalle: 'XL y XC se escriben sin signo; Z es el módulo de la impedancia.' },
     'Análisis AC trifásico': { supuesto: 'Sistema equilibrado',
@@ -185,12 +185,13 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   get convencion(): { supuesto: string; detalle: string } | null {
     const base = this.convenciones[this.opcionSeleccionada ?? ''];
     if (!base) return null;
-    if (!this.selectedEquation || !this.esTrifasico) return base;
+    if (!this.selectedEquation) return base;
+    const supuesto = base.supuesto + (this.selectedEquation.signoPorCarga ? `, carga ${this.tipoCarga}` : '');
+    if (!this.esTrifasico) return { supuesto, detalle: base.detalle };
     const conexion = this.usaImpedancia(this.selectedEquation)
       ? 'R, X y Z son valores por fase de una carga en estrella. En triángulo, Z_Δ = 3·Z_Y: divide R, X y Z entre 3 antes de escribirlos y multiplica por 3 si son el resultado.'
       : 'Vale para cargas en estrella y en triángulo.';
-    const carga = this.selectedEquation.signoPorCarga ? `, carga ${this.tipoCarga}` : '';
-    return { supuesto: base.supuesto + carga, detalle: `${conexion} ${base.detalle}` };
+    return { supuesto, detalle: `${conexion} ${base.detalle}` };
   }
 
   /** Condiciones de toda la lista de ecuaciones trifásicas; se muestran una sola vez, encima. */
@@ -289,7 +290,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   subopciones: { [key: string]: string[] } = {
     'Sistemas monofásicos': ['P', 'R', 'I', 'V'],
     'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
-    'Análisis AC coseno de φ': ['P', 'S', 'I', 'R', 'V', 'cos(φ)'],
+    'Análisis AC coseno de φ': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)'],
     'Análisis AC velocidad angular': ['ω', 'XL', 'XC', 'Z'],
     'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };

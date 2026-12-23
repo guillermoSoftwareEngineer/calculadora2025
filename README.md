@@ -17,7 +17,7 @@ El objetivo es reducir errores de interpretación y unidades al contrastar cálc
 ## Enfoque
 
 - Cinco módulos: monofásico resistivo, trifásico resistivo, AC con factor de potencia, velocidad angular/RLC y AC trifásico general.
-- Funciones TypeScript independientes de Angular en `equations.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
+- Funciones TypeScript independientes de Angular en `equations.ts`, `ac-monofasico.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
 - Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
 - Flujo guiado de cuatro pasos, uno visible a la vez, con un ejemplo precargado de 220 V y 10 A.
 - Fórmulas dibujadas con KaTeX a partir del mismo texto del catálogo (`formula.ts`), que se conserva para copiar, compartir y lectores de pantalla.
@@ -43,7 +43,7 @@ Valores RMS en régimen sinusoidal y cargas pasivas. En triángulo hay que pasar
 | --- | --- |
 | Monofásico | Carga resistiva, cos φ = 1; P = VI = I²R = V²/R. |
 | Trifásico | Estrella equilibrada resistiva; V de línea, I de línea (= I de fase), R por fase y P total. |
-| AC coseno de φ | Circuito monofásico equivalente; R es la parte resistiva de Z, no su módulo. P = VI cos φ. |
+| AC coseno de φ | Circuito monofásico equivalente; V e I eficaces; R y X son las partes de la impedancia y Z, su módulo. P = VI cos φ = I²R. X y Q inductivos positivos y capacitivos negativos. |
 | Velocidad angular | RLC serie: ω = 2πf, XL = ωL, XC = 1/(ωC); se entrega el módulo de Z. |
 | AC trifásico | Estrella equilibrada; V de línea, I de línea, R/X/Z por fase, potencias totales. X y Q inductivos positivos y capacitivos negativos. |
 
@@ -51,7 +51,7 @@ En estrella resistiva: `I = V/(√3 R)`, `P = √3 VI = V²/R = 3I²R`, `R = V/(
 
 En AC trifásico: `S = √3 VI`, `P = S cos φ = 3I²R`, `Q = S sen φ = 3I²X`, `S = V²/Z`, `Z = V/(√3 I) = √(R² + X²)`. El módulo reúne las 53 fórmulas de la [lámina 2](src/assets/laminas/formulas-electricas-2.svg), con √3 exacto y la condición en que vale cada una.
 
-En `Q = √(S² − P²)`, `X = √(Z² − R²)`, `sen φ = √(1 − cos²φ)` y `tan φ = √(S² − P²)/P` la raíz pierde el signo: la aplicación pide el tipo de carga, inductiva (+) por defecto o capacitiva (−). En AC monofásico, `R = |Z| cos φ`, por lo que `P = (V cos φ)²/R` sí es válida cuando R > 0. Con |Z| en el denominador corresponde `P = V² cos φ/|Z|`.
+En `Q = √(S² − P²)`, `X = √(Z² − R²)`, `sen φ = √(1 − cos²φ)` y `tan φ = √(S² − P²)/P` la raíz pierde el signo: la aplicación pide el tipo de carga, inductiva (+) por defecto o capacitiva (−). En AC monofásico, el módulo ofrece las mismas 53 relaciones sin los factores √3 y 3: `S = VI = I²Z = V²/Z`, `Q = VI sen φ = I²X`, `Z = V/I`. Allí `R = |Z| cos φ`, por lo que `P = (V cos φ)²/R` sí es válida cuando R > 0. Con |Z| en el denominador corresponde `P = V² cos φ/|Z|`.
 
 Referencia de potencias: [Electrical Installation Guide de Schneider Electric](https://www.electrical-installation.org/enwiki/Definition_of_reactive_power). Las relaciones resistivas se derivan aplicando la ley de Ohm por fase.
 
@@ -71,7 +71,7 @@ cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan
 | --- | --- | --- |
 | Monofásico resistivo | V = 120 V, R = 10 Ω | I = 12 A; P = 1440 W |
 | Estrella resistiva | V = 100√3 V, R = 10 Ω/fase | I = 10 A; P = 3000 W |
-| AC monofásico | V = 100 V, R = 8 Ω, X = 6 Ω | Z = 10 Ω; I = 10 A; P = 800 W; S = 1000 VA |
+| AC monofásico | V = 100 V, R = 8 Ω, X = ±6 Ω | Z = 10 Ω; I = 10 A; P = 800 W; Q = ±600 VAr; S = 1000 VA |
 | AC estrella | V = 100√3 V, R = 8 Ω/fase, X = ±6 Ω/fase | I = 10 A; P = 2400 W; Q = ±1800 VAr; S = 3000 VA |
 | RLC serie | R = 3 Ω, XL = 9 Ω, XC = 5 Ω | módulo Z = 5 Ω |
 

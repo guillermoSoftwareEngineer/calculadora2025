@@ -22,14 +22,17 @@ verify('Monofásico resistivo: 120 V, 10 Ω', monofasicoEquations,
 verify('Estrella resistiva: 100 V por fase, 10 Ω por fase', trifasicoEquations,
   { V: 100 * Math.sqrt(3), I: 10, R: 10, P: 3000 },
   { P: 3000, I: 10, R: 10, V: 100 * Math.sqrt(3) });
-verify('AC monofásico: R=8 Ω, X=6 Ω, Z=10 Ω, V=100 V', acMonofasicoEquations,
-  { V: 100, I: 10, R: 8, P: 800, S: 1000, 'cos(φ)': 0.8 },
-  { P: 800, S: 1000, I: 10, R: 8, V: 100, 'cos(φ)': 0.8 });
-
 for (const sign of [1, -1]) {
   for (const scale of [1, 2]) {
     const current = 10 * scale;
     const powerScale = scale ** 2;
+    verify(`AC monofásico ${sign > 0 ? 'inductivo' : 'capacitivo'}, I=${current} A`, acMonofasicoEquations,
+      { V: 100 * scale, I: current, R: 8, X: sign * 6, Z: 10,
+        P: 800 * powerScale, Q: sign * 600 * powerScale, S: 1000 * powerScale,
+        'cos(φ)': 0.8, 'sen(φ)': sign * 0.6, 'tan(φ)': sign * 0.75 },
+      { V: 100 * scale, I: current, R: 8, X: sign * 6, Z: 10,
+        P: 800 * powerScale, Q: sign * 600 * powerScale, S: 1000 * powerScale,
+        'cos(φ)': 0.8, 'sen(φ)': sign * 0.6, 'tan(φ)': sign * 0.75 }, sign > 0 ? 'inductiva' : 'capacitiva');
     verify(`AC estrella ${sign > 0 ? 'inductiva' : 'capacitiva'}, I=${current} A`, acGeneralEquations,
       { V: 100 * Math.sqrt(3) * scale, I: current, R: 8, X: sign * 6, Z: 10,
         P: 2400 * powerScale, Q: sign * 1800 * powerScale, S: 3000 * powerScale,
@@ -137,13 +140,21 @@ describe('Lámina 2: trifásico con impedancia', () => {
     'tan(φ)': ['Q P', 'X R', 'sen(φ) cos(φ)', 'S P']
   };
 
-  it('AC trifásico incluye las 53 fórmulas', () => {
+  it('AC trifásico incluye las 53 fórmulas y AC monofásico, sus 53 equivalentes', () => {
     expect(Object.values(lamina).flat().length).toBe(53);
     const clave = (variables: string[]) => [...variables].sort().join(' ');
-    for (const [objetivo, formulas] of Object.entries(lamina)) {
-      const disponibles = acGeneralEquations[objetivo].map(e => clave(e.variables));
-      for (const datos of formulas) expect(disponibles).withContext(objetivo).toContain(clave(datos.split(' ')));
+    for (const catalogo of [acGeneralEquations, acMonofasicoEquations]) {
+      for (const [objetivo, formulas] of Object.entries(lamina)) {
+        const disponibles = catalogo[objetivo].map(e => clave(e.variables));
+        for (const datos of formulas) expect(disponibles).withContext(objetivo).toContain(clave(datos.split(' ')));
+      }
     }
+  });
+
+  it('AC monofásico no usa los factores trifásicos √3 y 3', () => {
+    const formulas = Object.values(acMonofasicoEquations).flat().map(e => e.formula);
+    expect(formulas.length).toBe(64);
+    expect(formulas.filter(f => /\b3\b/.test(f))).toEqual([]);
   });
 });
 
@@ -173,5 +184,49 @@ describe('Fórmulas con impedancia y el ejemplo de Fiore', () => {
 
   it('sin esa división el resultado sería tres veces menor', () => {
     cerca(calcular('S = V² / Z', { V: 207.8, Z: 106.9 }), 1212 / 3);
+  });
+});
+
+/*
+ * Fuente externa: Tony R. Kuphaldt, Lessons in Electric Circuits, vol. II (AC), capítulo 11,
+ * «Power in resistive and reactive AC circuits». https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html
+ * Carga inductiva de 60 Ω y 60,319 Ω a 120 V: Z = 85,078 Ω con 45,152°, I = 1,410 A,
+ * P = 119,365 W, Q = 119,998 VAr y S = 169,256 VA.
+ */
+describe('AC monofásico con impedancia y fuentes externas', () => {
+  const resolver = (formula: string, datos: Record<string, number>, carga: TipoCarga = 'inductiva') => {
+    const e = acMonofasicoEquations[formula.split(' = ')[0]].find(x => x.formula === formula)!;
+    return aplicarCarga(e, e.compute(Object.fromEntries(e.variables.map(v => [v, datos[v]]))), carga);
+  };
+  const cerca = (valor: number, libro: number, margen: number) =>
+    expect(Math.abs(valor / libro - 1)).withContext(`${valor} frente a ${libro}`).toBeLessThan(margen);
+
+  it('llega a los valores de Kuphaldt desde V, R y X', () => {
+    const libro: Record<string, number> = { V: 120, R: 60, X: 60.319, Z: 85.078, I: 120 / 85.078, P: 119.365, Q: 119.998, S: 169.256 };
+    cerca(resolver('Z = sqrt(R² + X²)', libro), 85.078, 1e-4);
+    cerca(resolver('I = V / Z', libro), 1.41, 1e-3);
+    cerca(resolver('P = I² * R', libro), 119.365, 1e-4);
+    cerca(resolver('Q = I² * X', libro), 119.998, 1e-4);
+    cerca(resolver('S = I² * Z', libro), 169.256, 1e-4);
+    cerca(resolver('S = V² / Z', libro), 169.256, 1e-4);
+    cerca(resolver('Q = sqrt(S² - P²)', libro), 119.998, 1e-4);
+    cerca(resolver('R = V² * P / (P² + Q²)', libro), 60, 1e-4);
+    cerca(resolver('X = V² * Q / (P² + Q²)', libro), 60.319, 1e-4);
+    cerca(resolver('tan(φ) = X / R', libro), Math.tan(45.152 * Math.PI / 180), 1e-4);
+  });
+
+  /*
+   * Fuente externa: OpenStax, College Physics 2e, sección 23.12, ejemplos 23.12 y 23.14.
+   * https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits
+   * Carga capacitiva: R = 40,0 Ω, XL − XC = 1,13 − 531 Ω, V = 120 V. Z = 531 Ω, I = 0,226 A, cos φ = 0,0753 y P = 2,04 W.
+   */
+  it('llega a los valores capacitivos de OpenStax con el signo negativo', () => {
+    const libro: Record<string, number> = { V: 120, R: 40, X: 1.13 - 531, Z: 531, I: 0.226, 'cos(φ)': 0.0753, P: 2.04, S: 120 * 0.226 };
+    cerca(resolver('Z = sqrt(R² + X²)', libro), 531, 2e-3);
+    cerca(resolver('I = V / Z', libro), 0.226, 1e-3);
+    cerca(resolver('cos(φ) = R / Z', libro), 0.0753, 1e-3);
+    cerca(resolver('P = I² * R', libro), 2.04, 3e-3);
+    cerca(resolver('X = sqrt(Z² - R²)', libro, 'capacitiva'), 1.13 - 531, 2e-3);
+    cerca(resolver('Q = sqrt(S² - P²)', libro, 'capacitiva'), 0.226 ** 2 * (1.13 - 531), 3e-3);
   });
 });
