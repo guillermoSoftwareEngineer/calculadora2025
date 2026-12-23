@@ -4,9 +4,13 @@
 
 Aplicación web para resolver circuitos monofásicos, trifásicos y de corriente alterna. Muestra la fórmula que aplica, valida los datos antes de calcular y permite compartir cada resultado con un enlace. Está hecha con Angular 17 y TypeScript, y todo el cálculo ocurre en el navegador.
 
-![Cálculo trifásico resistivo de 220 V y 10 A con resultado de 3.810,51 W](portfolio/images/calculadora-resultado.png)
-
 Autor: **Guillermo Vásquez, Ingeniero de Software**, con formación previa como Tecnólogo en Electrónica y Electricista Profesional. Su trabajo reciente está en el [portafolio](https://guillermosoftwareengineer.github.io/architect_portfolio_2026/).
+
+## Demostración
+
+![Demostración de la calculadora: un cálculo trifásico, una búsqueda por datos y una lámina con la lupa](.github/demo.gif)
+
+El recorrido calcula la potencia de una carga trifásica de 440 V y 15 A, busca lo que se puede obtener con voltaje, corriente y factor de potencia, y abre una lámina de fórmulas con la lupa.
 
 ## El problema
 
@@ -49,7 +53,15 @@ Se rechazan entradas no numéricas, divisiones por cero, raíces sin solución r
 
 ## Láminas de fórmulas
 
-La página incluye dos láminas de referencia: la [primera](https://guillermosoftwareengineer.github.io/calculadora2025/assets/laminas/formulas-electricas-1.svg) resume corriente continua, monofásica y trifásica, y la [segunda](https://guillermosoftwareengineer.github.io/calculadora2025/assets/laminas/formulas-electricas-2.svg) reúne 53 fórmulas trifásicas con impedancia. Se abren a pantalla completa, donde se pueden ampliar, arrastrar y recorrer con una lupa.
+La calculadora incluye dos láminas de referencia. Se abren a pantalla completa, donde se pueden ampliar, arrastrar y recorrer con una lupa.
+
+La primera resume corriente continua, monofásica y trifásica, con el triángulo de potencias, la reactancia y la impedancia.
+
+![Lámina 1: fórmulas de corriente continua, alterna monofásica y alterna trifásica](src/assets/laminas/formulas-electricas-1.svg)
+
+La segunda reúne 53 fórmulas trifásicas con impedancia y las condiciones en que valen.
+
+![Lámina 2: 53 fórmulas trifásicas con impedancia](src/assets/laminas/formulas-electricas-2.svg)
 
 ## Compartir un cálculo
 
@@ -100,7 +112,7 @@ Las fórmulas son funciones de TypeScript independientes de Angular, y el compon
 | `src/assets/laminas/` | Láminas en SVG |
 | `scripts/` | Preparación de la publicación |
 | `docs/` | Compilación de producción |
-| [SEO-PLAN.md](SEO-PLAN.md) | Decisiones sobre rutas y prerenderizado |
+| [RUTAS.md](RUTAS.md) | Direcciones del sitio y pasos para añadir una herramienta |
 
 ## Desarrollo y publicación
 
