@@ -7,6 +7,7 @@ import { TOOL_PAGES, SITE_URL, ToolPage } from './tool-pages';
 import { decodeCalculation, encodeCalculation, esBusqueda } from './share-state';
 import { CONVENCIONES, SISTEMAS, VARIABLES_DE, esSistemaTrifasico, nombreEnSistema } from './sistemas';
 import { copiarTexto, desplazarHacia } from './pagina';
+import { EJEMPLOS, Ejemplo } from './ejemplos';
 import type { BuscarDatosComponent } from './buscar-datos.component';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -69,6 +70,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.subopcionSeleccionada = this.tool.target;
       this.selectedEquation = this.getSubsubopciones()[this.tool.equationIndex];
       this.formulario = { ...this.tool.inputs };
+      this.datosDeEjemplo = true;
       this.paso = 4;
       this.calcular();
     } else {
@@ -120,11 +122,13 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       }
       const state = decodeCalculation(address);
       if (!state) return;
+      this.cerrarEjemplos();
       this.modo = 'ecuacion';
       this.opcionSeleccionada = state.system;
       this.subopcionSeleccionada = state.target;
       this.selectedEquation = state.equation;
       this.formulario = state.inputs;
+      this.datosDeEjemplo = false;
       this.unidades = { ...this.unidades, ...state.unidades };
       this.tipoCarga = state.carga ?? 'inductiva';
       this.decimales = state.decimals;
@@ -139,12 +143,15 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /** «Buscar por datos» va en su propio componente, que se descarga la primera vez que se abre. */
   modo: 'ecuacion' | 'datos' = 'ecuacion';
   /** Búsqueda compartida que se está abriendo. Es un objeto para poder abrir dos veces el mismo enlace. */
-  enlaceBusqueda: { direccion: string } | null = null;
+  enlaceBusqueda: { direccion: string; ejemplo?: boolean } | null = null;
+  /** La búsqueda avisa por aquí si tiene datos escritos por el usuario. */
+  readonly registroBusqueda = { hayDatosEscritos: () => false };
 
   componenteBusqueda: Type<BuscarDatosComponent> | null = null;
   falloBusqueda = false;
 
   elegirModo(modo: 'ecuacion' | 'datos'): void {
+    this.cerrarEjemplos();
     this.modo = modo;
     this.errorEnlace = '';
     if (modo === 'datos') this.cargarBusqueda();
@@ -371,6 +378,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   irAPaso(numero: number): void {
     if (numero < 1 || numero > this.pasoMaximo) return;
+    this.cerrarEjemplos();
     this.paso = numero;
     this.scrollHacia(this.pasos[numero - 1].id, true);
   }
@@ -381,6 +389,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.subopcionSeleccionada = 'P';
     this.selectedEquation = this.trifasicoEquations['P'][0];
     this.formulario = { V: 220, I: 10 };
+    this.datosDeEjemplo = true;
   }
 
   /*Lógica de selección y navegación contextual*/
@@ -455,42 +464,66 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     this.irAPaso(4);
   }
 
-  /* Presets rápidos para reclutadores y evaluaciones en 1-clic */
-  cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
-    this.errorMensaje = null;
-    this.modo = 'ecuacion';
-    this.unidades = unidadesIniciales();
-    this.tipoCarga = 'inductiva';
-    this.paso = 4;
-    if (tipo === 'trifasico-resistivo') {
-      this.opcionSeleccionada = 'Sistemas trifásicos';
-      this.subopcionSeleccionada = 'P';
-      this.selectedEquation = this.trifasicoEquations['P'][0];
-      this.resetearFormulario(false);
-      this.formulario = { 'V': 220, 'I': 10 };
-      this.calcular();
-    } else if (tipo === 'monofasico-residencial') {
-      this.opcionSeleccionada = 'Sistemas monofásicos';
-      this.subopcionSeleccionada = 'I';
-      this.selectedEquation = this.monofasicoEquations['I'][0];
-      this.resetearFormulario(false);
-      this.formulario = { 'V': 120, 'R': 10 };
-      this.calcular();
-    } else if (tipo === 'velocidad-red') {
-      this.opcionSeleccionada = 'Análisis AC reactancia';
-      this.subopcionSeleccionada = 'ω';
-      this.selectedEquation = this.acVelocidadEquations['ω'][0];
-      this.resetearFormulario(false);
-      this.formulario = { 'f': 60 };
-      this.calcular();
-    } else if (tipo === 'reactancia-inductiva') {
-      this.opcionSeleccionada = 'Análisis AC reactancia';
-      this.subopcionSeleccionada = 'XL';
-      this.selectedEquation = this.acVelocidadEquations['XL'][0];
-      this.resetearFormulario(false);
-      this.formulario = { 'f': 60, 'L': 50 }; // mH
-      this.calcular();
+  /* Ejemplos rápidos: completos en el paso 1 y plegados mientras se escribe */
+
+  readonly ejemplos = EJEMPLOS;
+  ejemplosAbiertos = false;
+  /** Ejemplo que espera a que el usuario acepte perder lo que escribió. */
+  ejemploPendiente: Ejemplo | null = null;
+  /** Los datos del formulario vienen de un ejemplo: reemplazarlos no borra nada del usuario. */
+  private datosDeEjemplo = false;
+
+  get ejemplosPlegados(): boolean {
+    return this.modo === 'datos' || this.paso > 1;
+  }
+
+  alEscribir(): void {
+    this.datosDeEjemplo = false;
+    this.invalidarResultado();
+  }
+
+  /** Cada modo guarda sus propios datos, así que solo importan los del modo que abre el ejemplo. */
+  private reemplazaDatos(ejemplo: Ejemplo): boolean {
+    if ('busqueda' in ejemplo) return this.registroBusqueda.hayDatosEscritos();
+    return !this.datosDeEjemplo && Object.values(this.formulario).some(valor => valor !== null && valor !== undefined);
+  }
+
+  elegirEjemplo(ejemplo: Ejemplo): void {
+    if (this.reemplazaDatos(ejemplo)) {
+      this.ejemploPendiente = ejemplo;
+      this.scrollHacia('confirmar-ejemplo', true);
+    } else this.cargarPreset(ejemplo.id);
+  }
+
+  conservarDatos(): void {
+    this.ejemploPendiente = null;
+    this.scrollHacia('ejemplos', true);
+  }
+
+  cargarPreset(id: string): void {
+    const ejemplo = EJEMPLOS.find(e => e.id === id)!;
+    this.cerrarEjemplos();
+    if ('busqueda' in ejemplo) {
+      this.enlaceBusqueda = { direccion: `${SITE_URL}?${ejemplo.busqueda}`, ejemplo: true };
+      this.elegirModo('datos');
+      return;
     }
+    this.modo = 'ecuacion';
+    this.unidades = { ...unidadesIniciales(), ...ejemplo.unidades };
+    this.tipoCarga = ejemplo.carga ?? 'inductiva';
+    this.opcionSeleccionada = ejemplo.sistema;
+    this.subopcionSeleccionada = ejemplo.variable;
+    this.selectedEquation = this.getSubsubopciones().find(e => e.formula === ejemplo.formula)!;
+    this.resetearFormulario(false);
+    this.formulario = { ...ejemplo.datos };
+    this.datosDeEjemplo = true;
+    this.paso = 4;
+    this.calcular();
+  }
+
+  private cerrarEjemplos(): void {
+    this.ejemplosAbiertos = false;
+    this.ejemploPendiente = null;
   }
 
   /* Sección de Cálculo Seguro */

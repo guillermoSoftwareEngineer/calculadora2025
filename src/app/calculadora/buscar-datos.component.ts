@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BusquedaPorDatos, MARGEN_DATO, magnitudesDe, pideCarga } from './busqueda';
@@ -22,7 +22,7 @@ import { conSubindices, eligeUnidad, etiquetaMenu, factorDe, unidadDe, unidadesD
   templateUrl: './buscar-datos.component.html',
   styleUrls: ['./calculadora.component.css', './buscar-datos.component.css']
 })
-export class BuscarDatosComponent implements OnChanges {
+export class BuscarDatosComponent implements OnChanges, OnInit {
   readonly busqueda = new BusquedaPorDatos('Análisis AC monofásico');
   readonly margenDato = `${MARGEN_DATO * 100} %`;
   readonly opcionesPrincipales = SISTEMAS;
@@ -33,10 +33,24 @@ export class BuscarDatosComponent implements OnChanges {
   errorEnlace = '';
 
   /** Búsqueda compartida que hay que abrir. */
-  @Input() enlace: { direccion: string } | null = null;
+  @Input() enlace: { direccion: string; ejemplo?: boolean } | null = null;
+  /** La calculadora pregunta por aquí si un ejemplo borraría algo escrito por el usuario. */
+  @Input() registro: { hayDatosEscritos: () => boolean } | null = null;
+  private datosDeEjemplo = false;
 
-  ngOnChanges(): void {
-    if (!this.enlace) return;
+  ngOnInit(): void {
+    if (this.registro) this.registro.hayDatosEscritos = () =>
+      !this.datosDeEjemplo && Object.values(this.busqueda.formulario).some(valor => valor !== null && valor !== undefined);
+  }
+
+  alEscribir(): void {
+    this.datosDeEjemplo = false;
+    this.busqueda.invalidar();
+  }
+
+  ngOnChanges(cambios: SimpleChanges): void {
+    if (!cambios['enlace'] || !this.enlace) return;
+    this.datosDeEjemplo = !!this.enlace.ejemplo;
     this.errorEnlace = '';
     try {
       const state = decodeSearch(this.enlace.direccion);

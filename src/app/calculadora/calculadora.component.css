@@ -346,6 +346,15 @@ nav#nav.scrolled {
   stroke: var(--accent);
 }
 
+#ejemplos:focus, .confirmar-ejemplo:focus { outline: none; }
+.ejemplos-plegados { margin: -0.5rem 0 0.75rem; text-align: right; }
+.btn-ejemplos { min-height: 44px; padding: 0 0.25rem; font-family: var(--font-body); font-size: var(--t-small); color: var(--accent-soft); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.btn-ejemplos:hover { color: var(--text); }
+#lista-ejemplos { padding: 0.25rem 0 0.75rem; text-align: left; }
+.confirmar-ejemplo { padding: 1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: rgba(59, 130, 246, 0.1); }
+.confirmar-ejemplo p { margin: 0 0 0.875rem; font-size: var(--t-small); line-height: 1.6; color: var(--text); }
+.confirmar-ejemplo .btn-reset { min-height: 44px; color: var(--text); }
+
 /* ── PANELES Y TARJETAS TÉCNICAS ─────────────────────────── */
 .panel-card, .step-card {
   background: var(--card);

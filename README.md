@@ -36,7 +36,7 @@ Una aplicación con ejemplos ejecutables, fórmulas visibles y conversiones SI, 
 
 La evidencia es la suite de pruebas y el build; no equivale a certificar una instalación, simular una UPS o medir telemetría. El ejemplo trifásico rápido representa una carga resistiva, no un motor con factor de potencia desconocido.
 
-Validación local del 23 de diciembre de 2026: **899 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en 1341 × 592 y 390 × 844. Los 87 enlaces de cálculo de la versión anterior, uno por fórmula, se abrieron en la compilación final y dieron el mismo resultado. Detalle en el [registro de validación](src/assets/build-log.html).
+Validación local del 23 de diciembre de 2026: **904 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en 1341 × 592 y 390 × 844. Los 87 enlaces de cálculo de la versión anterior, uno por fórmula, se abrieron en la compilación final y dieron el mismo resultado. Detalle en el [registro de validación](src/assets/build-log.html).
 
 ## Convenciones eléctricas
 

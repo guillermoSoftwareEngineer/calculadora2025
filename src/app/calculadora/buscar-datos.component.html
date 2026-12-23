@@ -40,7 +40,7 @@
         </label>
         <div class="campo-unidad">
           <input type="text" appNumeroCo #numero="numeroCo" autocomplete="off" inputmode="decimal" placeholder="0,00" required
-            [id]="'dato_' + v" [name]="'dato_' + v" [(ngModel)]="busqueda.formulario[v]" (ngModelChange)="busqueda.invalidar()"
+            [id]="'dato_' + v" [name]="'dato_' + v" [(ngModel)]="busqueda.formulario[v]" (ngModelChange)="alEscribir()"
             [attr.aria-invalid]="busqueda.error?.variables?.includes(v) ? 'true' : null"
             [attr.aria-describedby]="busqueda.error?.variables?.includes(v) ? 'error-busqueda' : null" />
           <app-selector-opcion *ngIf="eligeUnidad(v)" [opciones]="unidadesDe(v)" [valor]="unidadBusqueda(v)" [nombre]="'unidad_dato_' + v"

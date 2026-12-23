@@ -31,15 +31,135 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(guia.compareDocumentPosition(herramienta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('renderiza resultados y conversiones para los cuatro ejemplos', () => {
-    const results = [220 * 10 * Math.sqrt(3), 12, 2 * Math.PI * 60, 2 * Math.PI * 60 * 0.05];
-    page.querySelectorAll<HTMLButtonElement>('.btn-preset').forEach((button, index) => {
-      button.click();
+  const botones = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.btn-preset'));
+  const escribir = async (campoId: string, valor: string) => {
+    await fixture.whenStable();
+    const campo = page.querySelector<HTMLInputElement>(`[id="${campoId}"]`)!;
+    campo.value = valor;
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+  const pulsarBoton = (texto: string) => {
+    Array.from(page.querySelectorAll('button')).find(b => b.textContent?.trim() === texto)!.click();
+    fixture.detectChanges();
+  };
+  const esperarBusqueda = async (selector: string) => {
+    for (let i = 0; i < 50 && !page.querySelector(selector); i++) {
+      await new Promise(seguir => setTimeout(seguir, 10));
       fixture.detectChanges();
-      expect(component.resultado).toBeCloseTo(results[index], 2);
-      expect(page.querySelector('#paso-resultado')).not.toBeNull();
+    }
+  };
+
+  it('ofrece seis ejemplos en el orden del menú de sistemas y cada uno muestra su resultado', () => {
+    const sistemas = component.ejemplos.map(e => 'busqueda' in e ? 'Análisis AC monofásico' : e.sistema);
+    const orden = sistemas.map(s => component.opcionesPrincipales.indexOf(s));
+    expect(orden).toEqual([0, 1, 2, 3, 3, 4]);
+    expect(botones().map(b => b.textContent!.trim())).toEqual(component.ejemplos.map(e => e.texto));
+    expect(botones().slice(3, 5).map(b => b.textContent!.trim())).toEqual(['AC Reactancia: ω (60Hz)', 'AC Reactancia: XL (60Hz, 50mH)']);
+    const resultados = ['12,00 A', '3.810,51 W', '', '376,99 rad/s', '18,85 Ω', '-1,80 kVAr'];
+    component.ejemplos.forEach((ejemplo, i) => {
+      if ('busqueda' in ejemplo) return;
+      component.cargarPreset(ejemplo.id);
+      fixture.detectChanges();
+      expect(`${page.querySelector('.res-num')?.textContent} ${page.querySelector('.res-unit')?.textContent}`).withContext(ejemplo.id).toBe(resultados[i]);
       expect(page.querySelector('.error-alert')).toBeNull();
     });
+    expect(component.formulaMostrada).toBe('Q = -sqrt(S² - P²)');
+  });
+
+  it('el ejemplo de Buscar por datos abre el caso de Kuphaldt sin choques', async () => {
+    botones()[2].click();
+    fixture.detectChanges();
+    await esperarBusqueda('.hallazgo');
+    expect(Array.from(page.querySelectorAll('.hallazgo-valor')).map(e => e.textContent)).toEqual(['119,29 W', '169,20 VA', '119,92 VAr', '85,11 Ω', '1,01']);
+    expect(page.querySelector('.choques')).toBeNull();
+  });
+
+  it('muestra los ejemplos completos en el paso 1 y plegados en los demás y al buscar por datos', () => {
+    const plegado = () => page.querySelector('#lista-ejemplos')?.hasAttribute('hidden');
+    expect(page.querySelector('.presets-panel')).not.toBeNull();
+    expect(page.querySelector('.btn-ejemplos')).toBeNull();
+    for (const paso of [2, 3, 4]) {
+      component.irAPaso(paso);
+      fixture.detectChanges();
+      expect(page.querySelector('.presets-panel')).withContext(`paso ${paso}`).toBeNull();
+      expect(plegado()).withContext(`paso ${paso}`).toBeTrue();
+      pulsarBoton('Ver ejemplos');
+      expect(plegado()).toBeFalse();
+      expect(botones().length).toBe(6);
+      expect(page.querySelector('.btn-ejemplos')!.getAttribute('aria-expanded')).toBe('true');
+    }
+    component.irAPaso(1);
+    pulsarBoton('Buscar por datos');
+    expect(plegado()).toBeTrue();
+    expect(page.querySelectorAll('#ejemplos').length).toBe(1);
+  });
+
+  it('pide confirmación antes de reemplazar datos escritos, pero no los de otro ejemplo', async () => {
+    botones()[1].click();
+    fixture.detectChanges();
+    pulsarBoton('Ver ejemplos');
+    botones()[0].click();
+    fixture.detectChanges();
+    expect(page.querySelector('.res-num')?.textContent).withContext('de un ejemplo a otro no pregunta').toBe('12,00');
+
+    await escribir('input_V', '115');
+    pulsarBoton('Ver ejemplos');
+    botones()[1].click();
+    fixture.detectChanges();
+    expect(page.querySelector('#confirmar-ejemplo')?.textContent).toContain('Carga Trifásica Resistiva 220V (10A)');
+    expect(page.querySelector<HTMLInputElement>('#input_V')!.value).toBe('115');
+    pulsarBoton('Conservar mis datos');
+    expect(page.querySelector('#confirmar-ejemplo')).toBeNull();
+    expect(component.formulario).toEqual({ V: 115, R: 10 });
+
+    botones()[1].click();
+    fixture.detectChanges();
+    pulsarBoton('Reemplazar');
+    expect(component.formulario).toEqual({ V: 220, I: 10 });
+    expect(page.querySelector('.res-num')?.textContent).toBe('3.810,51');
+  });
+
+  it('también pregunta desde el paso 1 y con datos llegados por un enlace', () => {
+    component.restaurarEnlace('https://example.com/?' + ENLACES_ANTIGUOS[0][0]);
+    component.irAPaso(1);
+    fixture.detectChanges();
+    botones()[1].click();
+    fixture.detectChanges();
+    expect(page.querySelector('#confirmar-ejemplo')).not.toBeNull();
+    pulsarBoton('Conservar mis datos');
+    expect(component.formulario).toEqual({ V: 120, R: 10 });
+  });
+
+  it('en Buscar por datos pregunta solo si el ejemplo reemplaza lo escrito en ese modo', async () => {
+    pulsarBoton('Buscar por datos');
+    await esperarBusqueda('app-buscar-datos');
+    page.querySelector<HTMLInputElement>('input[name="conoce_V"]')!.click();
+    fixture.detectChanges();
+    await escribir('dato_V', '208');
+    pulsarBoton('Ver ejemplos');
+    botones()[2].click();
+    fixture.detectChanges();
+    expect(page.querySelector('#confirmar-ejemplo')).not.toBeNull();
+    pulsarBoton('Conservar mis datos');
+    expect(page.querySelector<HTMLInputElement>('#dato_V')!.value).toBe('208');
+
+    botones()[0].click();
+    fixture.detectChanges();
+    expect(component.modo).withContext('los datos del otro modo se conservan').toBe('ecuacion');
+    pulsarBoton('Buscar por datos');
+    expect(page.querySelector<HTMLInputElement>('#dato_V')!.value).toBe('208');
+
+    pulsarBoton('Ver ejemplos');
+    botones()[2].click();
+    fixture.detectChanges();
+    pulsarBoton('Reemplazar');
+    await fixture.whenStable();
+    expect(page.querySelector<HTMLInputElement>('#dato_V')!.value).toBe('120');
+    pulsarBoton('Ver ejemplos');
+    botones()[2].click();
+    fixture.detectChanges();
+    expect(page.querySelector('#confirmar-ejemplo')).withContext('los datos son del ejemplo').toBeNull();
   });
 
   it('guía un paso a la vez con el ejemplo de 220 V y 10 A precargado', async () => {
@@ -92,7 +212,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('acepta entradas decimales y oculta el resultado anterior al detectar datos invalidos', async () => {
-    page.querySelectorAll<HTMLButtonElement>('.btn-preset')[1].click();
+    component.cargarPreset('monofasico-residencial');
     fixture.detectChanges();
     await fixture.whenStable();
     const input = page.querySelector<HTMLInputElement>('#input_R')!;
@@ -688,10 +808,10 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
         revisar(`${sistema}, ${variable}, datos`);
       }
     }
-    for (const boton of Array.from(page.querySelectorAll<HTMLButtonElement>('.btn-preset'))) {
-      boton.click();
+    for (const { id } of component.ejemplos) {
+      component.cargarPreset(id);
       fixture.detectChanges();
-      revisar(boton.textContent!);
+      revisar(id);
     }
   });
 

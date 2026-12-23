@@ -131,8 +131,16 @@
       <button type="button" class="btn-modo" [class.active]="modo === 'datos'" [attr.aria-pressed]="modo === 'datos'" (click)="elegirModo('datos')">Buscar por datos</button>
     </div>
 
+    <div class="ejemplos-plegados" id="ejemplos" tabindex="-1" *ngIf="ejemplosPlegados">
+      <button type="button" class="btn-ejemplos" [attr.aria-expanded]="ejemplosAbiertos" aria-controls="lista-ejemplos"
+        (click)="ejemplosAbiertos = !ejemplosAbiertos; ejemploPendiente = null">{{ ejemplosAbiertos ? 'Ocultar ejemplos' : 'Ver ejemplos' }}</button>
+      <div id="lista-ejemplos" [hidden]="!ejemplosAbiertos">
+        <ng-container *ngTemplateOutlet="listaEjemplos"></ng-container>
+      </div>
+    </div>
+
     <div [hidden]="modo !== 'datos'">
-      <ng-container *ngComponentOutlet="componenteBusqueda; inputs: { enlace: enlaceBusqueda }"></ng-container>
+      <ng-container *ngComponentOutlet="componenteBusqueda; inputs: { enlace: enlaceBusqueda, registro: registroBusqueda }"></ng-container>
       <p *ngIf="!componenteBusqueda && !falloBusqueda" class="step-card" role="status">Cargando «Buscar por datos»…</p>
       <p *ngIf="falloBusqueda" class="error-alert" role="alert">No se pudo cargar este modo. Revisa la conexión y vuelve a pulsar «Buscar por datos», o recarga la página.</p>
     </div>
@@ -265,7 +273,7 @@
                 [id]="'input_' + v"
                 [name]="'input_' + v"
                 [(ngModel)]="formulario[v]"
-                (ngModelChange)="invalidarResultado()"
+                (ngModelChange)="alEscribir()"
                 inputmode="decimal"
                 [attr.aria-invalid]="variablesConError.includes(v) ? 'true' : null"
                 [attr.aria-describedby]="variablesConError.includes(v) ? 'error-calculo' : null"
@@ -375,31 +383,30 @@
     </ng-container>
   </div>
 
-  <!-- EJEMPLOS RÁPIDOS -->
-  <section class="presets-panel">
+  <!-- EJEMPLOS RÁPIDOS: aquí en el paso 1; en los demás, plegados dentro de la calculadora -->
+  <section class="presets-panel" id="ejemplos" tabindex="-1" aria-label="Ejemplos" *ngIf="!ejemplosPlegados">
     <div class="presets-header">
       <span class="presets-tag">// EJEMPLOS</span>
       <span class="presets-sub">Cargan los datos y muestran el resultado:</span>
     </div>
-    <div class="presets-grid">
-      <button type="button" class="btn-preset" (click)="cargarPreset('trifasico-resistivo')">
-        <i class="fas fa-bolt" style="color: #3B82F6;"></i>
-        <span>Carga Trifásica Resistiva 220V (10A)</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('monofasico-residencial')">
-        <i class="fas fa-plug" style="color: #3B82F6;"></i>
-        <span>Carga Monofásica 120V (10Ω)</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('velocidad-red')">
-        <i class="fas fa-wave-square" style="color: #3B82F6;"></i>
-        <span>Velocidad Angular 60Hz</span>
-      </button>
-      <button type="button" class="btn-preset" (click)="cargarPreset('reactancia-inductiva')">
-        <i class="fas fa-microchip" style="color: #3B82F6;"></i>
-        <span>Reactancia XL (60Hz, 50mH)</span>
+    <ng-container *ngTemplateOutlet="listaEjemplos"></ng-container>
+  </section>
+
+  <ng-template #listaEjemplos>
+    <div class="presets-grid" *ngIf="!ejemploPendiente">
+      <button *ngFor="let ejemplo of ejemplos" type="button" class="btn-preset" (click)="elegirEjemplo(ejemplo)">
+        <i class="fas {{ ejemplo.icono }}" style="color: #3B82F6;" aria-hidden="true"></i>
+        <span>{{ ejemplo.texto }}</span>
       </button>
     </div>
-  </section>
+    <div class="confirmar-ejemplo" id="confirmar-ejemplo" tabindex="-1" role="alertdialog" aria-labelledby="pregunta-ejemplo" *ngIf="ejemploPendiente as pendiente">
+      <p id="pregunta-ejemplo">Ya escribiste datos. ¿Quieres reemplazarlos por el ejemplo «{{ pendiente.texto }}»?</p>
+      <div class="form-actions">
+        <button type="button" class="btn-reset" (click)="conservarDatos()">Conservar mis datos</button>
+        <button type="button" class="btn-reset" (click)="cargarPreset(pendiente.id)">Reemplazar</button>
+      </div>
+    </div>
+  </ng-template>
 
   <!-- ENLACES A LAS HERRAMIENTAS -->
   <nav class="tool-nav" aria-label="Herramientas de cálculo eléctrico">
