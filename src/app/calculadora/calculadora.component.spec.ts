@@ -399,6 +399,11 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       fixture.detectChanges();
       expect(component.resultado).withContext(formula).toBeCloseTo(-valor, 8);
       expect(page.querySelector('.res-supuesto')?.textContent).toContain('carga capacitiva');
+      const aplicada = formula.replace(' = ', ' = -');
+      for (const lugar of ['.active-formula-hud', '.result-formula']) {
+        expect(page.querySelector(`${lugar} [role=img]`)?.getAttribute('aria-label')).withContext(lugar).toBe(aplicada);
+      }
+      expect(component.textoResultado).toContain(aplicada);
     }
     component.seleccionarSubopcion('P');
     component.seleccionarSubsubopcion(0);
@@ -406,18 +411,22 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(page.querySelector('input[name="tipo_carga"]')).toBeNull();
   });
 
-  it('muestra junto a cada fórmula trifásica las condiciones en que vale', () => {
-    component.seleccionarOpcion('Análisis AC trifásico');
-    for (const variable of component.subopciones['Análisis AC trifásico']) {
-      component.seleccionarSubopcion(variable);
-      fixture.detectChanges();
-      const botones = page.querySelectorAll('.btn-formula');
-      component.getSubsubopciones().forEach((ecuacion, i) => {
-        const nota = botones[i].querySelector('.nota-formula')!.textContent!;
-        const conImpedancia = /[RXZ]/.test(ecuacion.formula);
-        expect(nota).withContext(ecuacion.formula).toContain('V e I de línea, carga equilibrada en estrella');
-        expect(nota.includes('R, X y Z por fase') && nota.includes('ZΔ = 3·ZY')).withContext(ecuacion.formula).toBe(conImpedancia);
-      });
+  it('muestra una sola vez, encima de la lista, las condiciones de las fórmulas trifásicas', () => {
+    for (const sistema of ['Sistemas trifásicos', 'Análisis AC trifásico']) {
+      component.seleccionarOpcion(sistema);
+      for (const variable of component.subopciones[sistema]) {
+        component.seleccionarSubopcion(variable);
+        fixture.detectChanges();
+        const notas = page.querySelectorAll('.nota-lista');
+        expect(notas.length).withContext(variable).toBe(1);
+        const lista = page.querySelector('.subsubopciones-list')!;
+        expect(notas[0].compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        const nota = notas[0].textContent!;
+        const conImpedancia = component.getSubsubopciones().some(e => /[RXZ]/.test(e.formula));
+        expect(nota).withContext(variable).toContain('V e I de línea, carga equilibrada en estrella');
+        expect(nota.includes('por fase') && nota.includes('ZΔ = 3·ZY')).withContext(variable).toBe(conImpedancia);
+        page.querySelectorAll('.btn-formula').forEach(boton => expect(boton.children.length).withContext('solo la fórmula').toBe(1));
+      }
     }
     component.seleccionarSubopcion('Z');
     component.seleccionarSubsubopcion(0);
@@ -428,7 +437,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     component.seleccionarOpcion('Análisis AC coseno de φ');
     component.seleccionarSubopcion('P');
     fixture.detectChanges();
-    expect(page.querySelector('.nota-formula')).toBeNull();
+    expect(page.querySelector('.nota-lista')).toBeNull();
   });
 
   it('no rechaza dos potencias iguales por el redondeo del computador', () => {

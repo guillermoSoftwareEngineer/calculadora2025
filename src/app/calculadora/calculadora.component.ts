@@ -1,4 +1,4 @@
-import { Equation, TipoCarga, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { Equation, TipoCarga, aplicarCarga, formulaAplicada, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import { Component, AfterViewInit, OnInit, HostListener, inject, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
@@ -193,6 +193,21 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     return { supuesto: base.supuesto + carga, detalle: `${conexion} ${base.detalle}` };
   }
 
+  /** Condiciones de toda la lista de ecuaciones trifásicas; se muestran una sola vez, encima. */
+  get notaLista(): string {
+    if (!this.esTrifasico) return '';
+    const conImpedancia = this.getSubsubopciones().filter(e => this.usaImpedancia(e)).length;
+    if (!conImpedancia) return 'V e I de línea, carga equilibrada en estrella o en triángulo.';
+    return conImpedancia === this.getSubsubopciones().length
+      ? 'V e I de línea, carga equilibrada en estrella; R, X y Z por fase. En triángulo, Z_Δ = 3·Z_Y.'
+      : 'V e I de línea, carga equilibrada en estrella o en triángulo. Las fórmulas con R, X o Z usan valores por fase en estrella; en triángulo, Z_Δ = 3·Z_Y.';
+  }
+
+  /** Fórmula elegida, con el signo menos si la carga es capacitiva y la raíz lo pierde. */
+  get formulaMostrada(): string {
+    return this.selectedEquation ? formulaAplicada(this.selectedEquation, this.tipoCarga) : '';
+  }
+
   /** La conexión, estrella o triángulo, solo importa si la ecuación usa valores por fase. */
   usaImpedancia(ecuacion: Equation): boolean {
     return [ecuacion.formula.split(' = ')[0], ...ecuacion.variables].some(v => ['R', 'X', 'Z'].includes(v));
@@ -226,7 +241,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
     const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
-    return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.selectedEquation.formula}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
+    return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.formulaMostrada}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
   }
 
   async escribirPortapapeles(texto: string): Promise<void> {

@@ -12,6 +12,10 @@ export type TipoCarga = 'inductiva' | 'capacitiva';
 export const aplicarCarga = (ecuacion: Equation, valor: number, carga: TipoCarga): number =>
   ecuacion.signoPorCarga && carga === 'capacitiva' && valor !== 0 ? -valor : valor;
 
+/** Texto de la fórmula con el signo que se aplicó: con carga capacitiva, Q = -sqrt(S² - P²). */
+export const formulaAplicada = (ecuacion: Equation, carga: TipoCarga): string =>
+  ecuacion.signoPorCarga && carga === 'capacitiva' ? ecuacion.formula.replace(' = ', ' = -') : ecuacion.formula;
+
 // Las claves son el símbolo de la variable que se despeja (ver variables.ts).
 // Voltajes y corrientes RMS. Trifásico: estrella equilibrada, V de línea, R por fase.
 export const monofasicoEquations: EquationCatalog = {

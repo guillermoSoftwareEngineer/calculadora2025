@@ -193,6 +193,7 @@
         <span class="step-num">03</span>
         <span class="step-label">SELECCIONA LA ECUACIÓN DISPONIBLE</span>
       </div>
+      <p class="nota-lista" *ngIf="notaLista"><ng-container *ngFor="let parte of conSubindices(notaLista); let sub = odd"><sub *ngIf="sub">{{ parte }}</sub><ng-container *ngIf="!sub">{{ parte }}</ng-container></ng-container></p>
       <div class="subsubopciones-list">
         <button
           *ngFor="let eq of getSubsubopciones(); let i = index"
@@ -201,10 +202,6 @@
           class="btn-formula"
         >
           <app-formula [formula]="eq.formula"></app-formula>
-          <small class="nota-formula" *ngIf="esTrifasico">
-            <ng-container *ngIf="usaImpedancia(eq); else cualquierConexion">V e I de línea, carga equilibrada en estrella; R, X y Z por fase. En triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>.</ng-container>
-            <ng-template #cualquierConexion>V e I de línea, carga equilibrada en estrella o en triángulo.</ng-template>
-          </small>
         </button>
       </div>
       <div class="form-actions paso-acciones">
@@ -222,7 +219,7 @@
 
       <div class="active-formula-hud">
         <span class="formula-hud-label">FÓRMULA:</span>
-        <app-formula class="formula-hud-code" [formula]="selectedEquation.formula"></app-formula>
+        <app-formula class="formula-hud-code" [formula]="formulaMostrada"></app-formula>
       </div>
 
       <p class="convencion" *ngIf="convencion as c"><strong>{{ c.supuesto }}.</strong>&ngsp;
@@ -316,7 +313,7 @@
       </div>
 
       <div class="resultado-hero">
-        <p class="result-formula">Fórmula aplicada: <app-formula *ngIf="selectedEquation" [formula]="selectedEquation.formula"></app-formula></p>
+        <p class="result-formula">Fórmula aplicada: <app-formula *ngIf="selectedEquation" [formula]="formulaMostrada"></app-formula></p>
         <span class="res-label">VALOR CALCULADO</span>
         <div class="res-display">
           <span class="res-num">{{ resultadoFormateado }}</span>

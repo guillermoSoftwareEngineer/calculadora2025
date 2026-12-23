@@ -1,4 +1,4 @@
-import { EquationCatalog, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { EquationCatalog, formulaAplicada, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import katex from 'katex';
 import { Expresion, analizarFormula, formulaALatex } from './formula';
 import { TOOL_PAGES } from './tool-pages';
@@ -36,6 +36,7 @@ function evaluar(e: Expresion, datos: Magnitudes): number {
     case 'raiz': return Math.sqrt(evaluar(e.dentro, datos));
     case 'cuadrado': return evaluar(e.dentro, datos) ** 2;
     case 'grupo': return evaluar(e.dentro, datos);
+    case 'negativo': return -evaluar(e.dentro, datos);
     case '+': return evaluar(e.izq, datos) + evaluar(e.der, datos);
     case '-': return evaluar(e.izq, datos) - evaluar(e.der, datos);
     case '*': return evaluar(e.izq, datos) * evaluar(e.der, datos);
@@ -107,6 +108,20 @@ describe('Analizador de fórmulas', () => {
     const catalogo = modulos.flatMap(m => Object.values(m.catalogo).flat()).map(e => formulaALatex(e.formula));
     for (const codigo of [...catalogo, ...TOOL_PAGES.map(t => t.latex)]) {
       expect(() => katex.renderToString(codigo, { throwOnError: true, strict: 'error' })).withContext(codigo).not.toThrow();
+    }
+  });
+
+  it('la fórmula capacitiva lleva el signo menos y da el mismo valor que el cálculo', () => {
+    expect(formulaALatex('Q = -sqrt(S² - P²)')).toBe('Q = -\\sqrt{S^2 - P^2}');
+    expect(formulaALatex('tan(φ) = -sqrt(S² - P²) / P')).toBe('\\tan\\varphi = -\\frac{\\sqrt{S^2 - P^2}}{P}');
+    const datos = circuito(3, 480 / r3, 3.1, -4.7);
+    const conSigno = Object.values(acGeneralEquations).flat().filter(e => e.signoPorCarga);
+    expect(conSigno.length).toBe(4);
+    for (const ecuacion of conSigno) {
+      expect(formulaAplicada(ecuacion, 'inductiva')).toBe(ecuacion.formula);
+      const { objetivo, expresion } = analizarFormula(formulaAplicada(ecuacion, 'capacitiva'));
+      esperarIgual(evaluar(expresion, datos), datos[objetivo], ecuacion.formula);
+      expect(() => katex.renderToString(formulaALatex(formulaAplicada(ecuacion, 'capacitiva')), { throwOnError: true, strict: 'error' })).not.toThrow();
     }
   });
 

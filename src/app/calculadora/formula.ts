@@ -2,7 +2,7 @@
 export type Expresion =
   | { tipo: 'numero'; valor: number }
   | { tipo: 'variable'; nombre: string }
-  | { tipo: 'raiz' | 'cuadrado' | 'grupo'; dentro: Expresion }
+  | { tipo: 'raiz' | 'cuadrado' | 'grupo' | 'negativo'; dentro: Expresion }
   | { tipo: '+' | '-' | '*' | '/'; izq: Expresion; der: Expresion };
 
 const SIMBOLO = /\s*((?:cos|sen|tan)²?\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
@@ -30,7 +30,8 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
   };
 
   const suma = (): Expresion => {
-    let nodo = producto();
+    // Signo menos inicial, como en Q = -sqrt(S² - P²).
+    let nodo: Expresion = simbolos[i] === '-' ? (i++, { tipo: 'negativo', dentro: producto() }) : producto();
     while (simbolos[i] === '+' || simbolos[i] === '-') {
       nodo = { tipo: simbolos[i++] as '+' | '-', izq: nodo, der: producto() };
     }
@@ -81,6 +82,7 @@ function latex(e: Expresion): string {
     case 'numero': return String(e.valor);
     case 'variable': return variable(e.nombre);
     case 'raiz': return `\\sqrt{${latex(e.dentro)}}`;
+    case 'negativo': return `-${latex(e.dentro)}`;
     case 'grupo': return `\\left(${latex(e.dentro)}\\right)`;
     case 'cuadrado':
       // tan²φ, no tan φ², que se leería como el cuadrado del ángulo.
