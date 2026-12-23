@@ -2,10 +2,11 @@
 export type Expresion =
   | { tipo: 'numero'; valor: number }
   | { tipo: 'variable'; nombre: string }
-  | { tipo: 'raiz' | 'cuadrado' | 'grupo' | 'negativo'; dentro: Expresion }
+  | { tipo: 'raiz' | 'cuadrado' | 'grupo'; dentro: Expresion }
+  | { tipo: 'signo'; signo: '-' | '±'; dentro: Expresion }
   | { tipo: '+' | '-' | '*' | '/'; izq: Expresion; der: Expresion };
 
-const SIMBOLO = /\s*((?:cos|sen|tan)²?\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-*/]|\d+(?:\.\d+)?)/y;
+const SIMBOLO = /\s*((?:cos|sen|tan)²?\(φ\)|sqrt|[A-Za-z]+|[πω²()+\-±*/]|\d+(?:\.\d+)?)/y;
 
 function separar(texto: string): string[] {
   const simbolos: string[] = [];
@@ -30,8 +31,9 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
   };
 
   const suma = (): Expresion => {
-    // Signo menos inicial, como en Q = -sqrt(S² - P²).
-    let nodo: Expresion = simbolos[i] === '-' ? (i++, { tipo: 'negativo', dentro: producto() }) : producto();
+    // Signo inicial, como en Q = -sqrt(S² - P²) o ±sqrt(S² - P²).
+    let nodo: Expresion = simbolos[i] === '-' || simbolos[i] === '±'
+      ? { tipo: 'signo', signo: simbolos[i++] as '-' | '±', dentro: producto() } : producto();
     while (simbolos[i] === '+' || simbolos[i] === '-') {
       nodo = { tipo: simbolos[i++] as '+' | '-', izq: nodo, der: producto() };
     }
@@ -60,7 +62,7 @@ export function analizarFormula(formula: string): { objetivo: string; expresion:
     }
     if (/²\(φ\)$/.test(simbolo ?? '')) return { tipo: 'cuadrado', dentro: { tipo: 'variable', nombre: simbolo.replace('²', '') } };
     if (/^\d/.test(simbolo ?? '')) return { tipo: 'numero', valor: Number(simbolo) };
-    if (!simbolo || /^[)+\-*/²]$/.test(simbolo)) throw new Error(`Expresión incompleta en «${formula}».`);
+    if (!simbolo || /^[)+\-±*/²]$/.test(simbolo)) throw new Error(`Expresión incompleta en «${formula}».`);
     return { tipo: 'variable', nombre: simbolo };
   };
 
@@ -75,26 +77,32 @@ const VARIABLES: Record<string, string> = {
 };
 const variable = (nombre: string) => VARIABLES[nombre] ?? nombre;
 
-function latex(e: Expresion): string {
+/** En compacta, los productos van sin punto: 2πfL en lugar de 2·π·f·L. */
+function latex(e: Expresion, compacta: boolean): string {
   // La raya de la fracción y la raíz ya agrupan: sus paréntesis sobran.
-  const sinGrupo = (x: Expresion) => latex(x.tipo === 'grupo' ? x.dentro : x);
+  const ver = (x: Expresion) => latex(x, compacta);
+  const sinGrupo = (x: Expresion) => ver(x.tipo === 'grupo' ? x.dentro : x);
   switch (e.tipo) {
     case 'numero': return String(e.valor);
     case 'variable': return variable(e.nombre);
-    case 'raiz': return `\\sqrt{${latex(e.dentro)}}`;
-    case 'negativo': return `-${latex(e.dentro)}`;
-    case 'grupo': return `\\left(${latex(e.dentro)}\\right)`;
+    case 'raiz': return `\\sqrt{${ver(e.dentro)}}`;
+    case 'signo': return `${e.signo === '±' ? '\\pm' : '-'}${ver(e.dentro)}`;
+    case 'grupo': return `\\left(${ver(e.dentro)}\\right)`;
     case 'cuadrado':
       // tan²φ, no tan φ², que se leería como el cuadrado del ángulo.
-      return e.dentro.tipo === 'variable' && e.dentro.nombre.endsWith('(φ)') ? latex(e.dentro).replace('\\varphi', '^2\\varphi') : `${latex(e.dentro)}^2`;
+      return e.dentro.tipo === 'variable' && e.dentro.nombre.endsWith('(φ)') ? ver(e.dentro).replace('\\varphi', '^2\\varphi') : `${ver(e.dentro)}^2`;
     case '/': return `\\frac{${sinGrupo(e.izq)}}{${sinGrupo(e.der)}}`;
-    case '*': return `${latex(e.izq)} \\cdot ${latex(e.der)}`;
-    default: return `${latex(e.izq)} ${e.tipo} ${latex(e.der)}`;
+    case '*': return `${ver(e.izq)} ${compacta ? '' : '\\cdot '}${ver(e.der)}`;
+    default: return `${ver(e.izq)} ${e.tipo} ${ver(e.der)}`;
   }
 }
 
 /** Convierte el texto del catálogo en LaTeX sin cambiar su estructura. */
 export function formulaALatex(formula: string): string {
   const { objetivo, expresion } = analizarFormula(formula);
-  return `${variable(objetivo)} = ${latex(expresion)}`;
+  const compacta = /[πω]/.test(formula);
+  // Si no cabe en una línea, el corte va antes del + o del −, nunca después.
+  const suma = expresion.tipo === '+' || expresion.tipo === '-'
+    ? `${latex(expresion.izq, compacta)} \\allowbreak ${expresion.tipo} \\nobreak ${latex(expresion.der, compacta)}` : latex(expresion, compacta);
+  return `${variable(objetivo)} = ${suma}`;
 }

@@ -22,9 +22,9 @@ describe('Cálculos compartidos con history y compatibilidad hash', () => {
       { system: 'Sistemas monofásicos', target: 'P', equation: monofasicoEquations['P'][0], inputs: { V: 120, R: 10 }, unidades: { P: 'W' } },
       { system: 'Sistemas trifásicos', target: 'P', equation: trifasicoEquations['P'][0], inputs: { V: 220, I: 10 }, unidades: { P: 'kW' } },
       { system: 'Análisis AC monofásico', target: 'P', equation: acMonofasicoEquations['P'][0], inputs: { V: 100, I: 10, 'cos(φ)': 0.8 }, unidades: { P: 'W' } },
-      { system: 'Análisis AC velocidad angular', target: 'XC', equation: acVelocidadEquations['XC'][0], inputs: { f: 60, C: 1e-8 }, unidades: { C: 'F' } },
-      { system: 'Análisis AC velocidad angular', target: 'C', equation: acVelocidadEquations['C'][0], inputs: { f: 60, XC: 531 }, unidades: { C: 'µF' } },
-      { system: 'Análisis AC velocidad angular', target: 'X', equation: acVelocidadEquations['X'][1], inputs: { f: 60, L: 3, C: 5 }, unidades: { L: 'mH', C: 'µF' } },
+      { system: 'Análisis AC reactancia', target: 'XC', equation: acVelocidadEquations['XC'][0], inputs: { f: 60, C: 1e-8 }, unidades: { C: 'F' } },
+      { system: 'Análisis AC reactancia', target: 'C', equation: acVelocidadEquations['C'][0], inputs: { f: 60, XC: 531 }, unidades: { C: 'µF' } },
+      { system: 'Análisis AC reactancia', target: 'X', equation: acVelocidadEquations['X'][1], inputs: { f: 60, L: 3, C: 5 }, unidades: { L: 'mH', C: 'µF' } },
       { system: 'Análisis AC trifásico', target: 'Q', equation: acGeneralEquations['Q'][2], inputs: { I: 10, X: -6 }, unidades: { Q: 'kVAr' } }
     ];
     for (const item of cases) {

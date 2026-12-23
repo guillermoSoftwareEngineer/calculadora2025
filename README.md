@@ -16,7 +16,7 @@ El objetivo es reducir errores de interpretación y unidades al contrastar cálc
 
 ## Enfoque
 
-- Cinco módulos: monofásico resistivo, trifásico resistivo, AC monofásico, velocidad angular y reactancia (RLC serie) y AC trifásico general.
+- Cinco módulos: monofásico resistivo, trifásico resistivo, AC monofásico, AC reactancia (RLC serie) y AC trifásico general.
 - Funciones TypeScript independientes de Angular en `equations.ts`, `ac-monofasico.ts`, `ac-reactancia.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
 - Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
 - Flujo guiado de cuatro pasos, uno visible a la vez, con un ejemplo precargado de 220 V y 10 A.
@@ -44,7 +44,7 @@ Valores RMS en régimen sinusoidal y cargas pasivas. En triángulo hay que pasar
 | Monofásico | Carga resistiva, cos φ = 1; P = VI = I²R = V²/R. |
 | Trifásico | Estrella equilibrada resistiva; V de línea, I de línea (= I de fase), R por fase y P total. |
 | AC monofásico | Circuito monofásico equivalente; V e I eficaces; R y X son las partes de la impedancia y Z, su módulo. P = VI cos φ = I²R. X y Q inductivos positivos y capacitivos negativos. |
-| Velocidad angular | RLC serie: ω = 2πf, XL = ωL, XC = 1/(ωC), X = XL − XC (positiva si domina la bobina, negativa si domina el condensador); también despeja f, L y C, y entrega el módulo de Z. |
+| AC reactancia | RLC serie: ω = 2πf, XL = ωL, XC = 1/(ωC), X = XL − XC (positiva si domina la bobina, negativa si domina el condensador); también despeja f, L y C, y entrega el módulo de Z. |
 | AC trifásico | Estrella equilibrada; V de línea, I de línea, R/X/Z por fase, potencias totales. X y Q inductivos positivos y capacitivos negativos. |
 
 En estrella resistiva: `I = V/(√3 R)`, `P = √3 VI = V²/R = 3I²R`, `R = V/(√3 I) = P/(3I²)` y `V = √(PR)`.

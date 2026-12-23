@@ -1,4 +1,4 @@
-import { Equation, TipoCarga, aplicarCarga, formulaAplicada, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { Equation, TipoCarga, aplicarCarga, formulaAplicada, formulaDeLista, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import { Component, AfterViewInit, OnInit, HostListener, inject, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
@@ -129,6 +129,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   readonly eligeUnidad = eligeUnidad;
   readonly mayusculas = mayusculas;
+  readonly formulaDeLista = formulaDeLista;
   readonly unidadesDe = unidadesDe;
   readonly etiquetaMenu = etiquetaMenu;
 
@@ -169,7 +170,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       detalle: 'V e I de línea y potencia total. Si hay desfase, por ejemplo en un motor, usa Análisis AC trifásico.' },
     'Análisis AC monofásico': { supuesto: 'Circuito monofásico sinusoidal',
       detalle: 'V e I en valores eficaces. R y X son las partes resistiva y reactiva de la impedancia; Z es su módulo. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' },
-    'Análisis AC velocidad angular': { supuesto: 'Circuito RLC serie',
+    'Análisis AC reactancia': { supuesto: 'Circuito RLC serie',
       detalle: 'XL y XC se escriben sin signo. X = XL − XC es positiva si domina la bobina (carga inductiva) y negativa si domina el condensador (capacitiva). Z es el módulo de la impedancia.' },
     'Análisis AC trifásico': { supuesto: 'Sistema equilibrado',
       detalle: 'V e I de línea y potencias totales. X, Q, sen(φ) y tan(φ) son positivos en cargas inductivas y negativos en capacitivas.' }
@@ -280,7 +281,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas monofásicos',
     'Sistemas trifásicos',
     'Análisis AC monofásico',
-    'Análisis AC velocidad angular',
+    'Análisis AC reactancia',
     'Análisis AC trifásico'
   ];
 
@@ -288,7 +289,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     'Sistemas monofásicos': ['P', 'R', 'I', 'V'],
     'Sistemas trifásicos': ['P', 'R', 'I', 'V'],
     'Análisis AC monofásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)'],
-    'Análisis AC velocidad angular': ['ω', 'f', 'XL', 'XC', 'X', 'L', 'C', 'Z'],
+    'Análisis AC reactancia': ['ω', 'f', 'XL', 'XC', 'X', 'L', 'C', 'Z'],
     'Análisis AC trifásico': ['P', 'S', 'Q', 'V', 'I', 'Z', 'R', 'X', 'cos(φ)', 'sen(φ)', 'tan(φ)']
   };
 
@@ -428,7 +429,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
         return this.trifasicoEquations[this.subopcionSeleccionada] || [];
       case 'Análisis AC monofásico':
         return this.acMonofasicoEquations[this.subopcionSeleccionada] || [];
-      case 'Análisis AC velocidad angular':
+      case 'Análisis AC reactancia':
         return this.acVelocidadEquations[this.subopcionSeleccionada] || [];
       case 'Análisis AC trifásico':
         return this.acGeneralEquations[this.subopcionSeleccionada] || [];
@@ -450,7 +451,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       case 'Análisis AC monofásico':
         this.selectedEquation = this.acMonofasicoEquations[this.subopcionSeleccionada][index];
         break;
-      case 'Análisis AC velocidad angular':
+      case 'Análisis AC reactancia':
         this.selectedEquation = this.acVelocidadEquations[this.subopcionSeleccionada][index];
         break;
       case 'Análisis AC trifásico':
@@ -483,14 +484,14 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.formulario = { 'V': 120, 'R': 10 };
       this.calcular();
     } else if (tipo === 'velocidad-red') {
-      this.opcionSeleccionada = 'Análisis AC velocidad angular';
+      this.opcionSeleccionada = 'Análisis AC reactancia';
       this.subopcionSeleccionada = 'ω';
       this.selectedEquation = this.acVelocidadEquations['ω'][0];
       this.resetearFormulario(false);
       this.formulario = { 'f': 60 };
       this.calcular();
     } else if (tipo === 'reactancia-inductiva') {
-      this.opcionSeleccionada = 'Análisis AC velocidad angular';
+      this.opcionSeleccionada = 'Análisis AC reactancia';
       this.subopcionSeleccionada = 'XL';
       this.selectedEquation = this.acVelocidadEquations['XL'][0];
       this.resetearFormulario(false);

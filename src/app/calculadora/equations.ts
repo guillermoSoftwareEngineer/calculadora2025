@@ -16,6 +16,10 @@ export const aplicarCarga = (ecuacion: Equation, valor: number, carga: TipoCarga
 export const formulaAplicada = (ecuacion: Equation, carga: TipoCarga): string =>
   ecuacion.signoPorCarga && carga === 'capacitiva' ? ecuacion.formula.replace(' = ', ' = -') : ecuacion.formula;
 
+/** Texto para elegirla en una lista, cuando aún no se sabe el tipo de carga: Q = ±sqrt(S² - P²). */
+export const formulaDeLista = (ecuacion: Equation): string =>
+  ecuacion.signoPorCarga ? ecuacion.formula.replace(' = ', ' = ±') : ecuacion.formula;
+
 // Las claves son el símbolo de la variable que se despeja (ver variables.ts).
 // Voltajes y corrientes RMS. Trifásico: estrella equilibrada, V de línea, R por fase.
 export const monofasicoEquations: EquationCatalog = {

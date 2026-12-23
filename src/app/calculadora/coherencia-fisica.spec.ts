@@ -1,4 +1,4 @@
-import { EquationCatalog, formulaAplicada, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { EquationCatalog, formulaAplicada, formulaDeLista, aplicarCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import katex from 'katex';
 import { Expresion, analizarFormula, formulaALatex } from './formula';
 import { TOOL_PAGES } from './tool-pages';
@@ -36,7 +36,7 @@ function evaluar(e: Expresion, datos: Magnitudes): number {
     case 'raiz': return Math.sqrt(evaluar(e.dentro, datos));
     case 'cuadrado': return evaluar(e.dentro, datos) ** 2;
     case 'grupo': return evaluar(e.dentro, datos);
-    case 'negativo': return -evaluar(e.dentro, datos);
+    case 'signo': return -evaluar(e.dentro, datos);
     case '+': return evaluar(e.izq, datos) + evaluar(e.der, datos);
     case '-': return evaluar(e.izq, datos) - evaluar(e.der, datos);
     case '*': return evaluar(e.izq, datos) * evaluar(e.der, datos);
@@ -58,7 +58,7 @@ const modulos: { nombre: string; catalogo: EquationCatalog; circuitos: Magnitude
     circuitos: [circuito(3, 220 / r3, 12.7, 0), circuito(3, 480 / r3, 7.3, 0), circuito(3, 13200 / r3, 151, 0)] },
   { nombre: 'AC monofásico', catalogo: acMonofasicoEquations,
     circuitos: [circuito(1, 100, 8, 6), circuito(1, 120, 3.3, -1.9), circuito(1, 277, 41, 87)] },
-  { nombre: 'AC velocidad angular', catalogo: acVelocidadEquations,
+  { nombre: 'AC reactancia', catalogo: acVelocidadEquations,
     circuitos: [rlcSerie(3, 60, 0.05, 1e-4), rlcSerie(47, 50, 0.2, 1e-5), rlcSerie(0.8, 400, 1e-3, 4.7e-5), rlcSerie(12, 60, 0.3, 1e-4)] },
   { nombre: 'AC trifásico', catalogo: acGeneralEquations,
     circuitos: [circuito(3, 220 / r3, 8, 6), circuito(3, 480 / r3, 3.1, -4.7), circuito(3, 4160 / r3, 21, 2.5)] }
@@ -108,6 +108,29 @@ describe('Analizador de fórmulas', () => {
     const catalogo = modulos.flatMap(m => Object.values(m.catalogo).flat()).map(e => formulaALatex(e.formula));
     for (const codigo of [...catalogo, ...TOOL_PAGES.map(t => t.latex)]) {
       expect(() => katex.renderToString(codigo, { throwOnError: true, strict: 'error' })).withContext(codigo).not.toThrow();
+    }
+  });
+
+  it('escribe compactas las fórmulas con π u ω y no deja un + o un − al final de la línea', () => {
+    expect(formulaALatex('C = 1 / (2 * π * f * XC)')).toBe('C = \\frac{1}{2 \\pi f X_C}');
+    expect(formulaALatex('X = 2 * π * f * L - 1 / (2 * π * f * C)')).toBe('X = 2 \\pi f L \\allowbreak - \\nobreak \\frac{1}{2 \\pi f C}');
+    for (const formula of ['X = 2 * π * f * L - 1 / (2 * π * f * C)', 'X = ω * L - 1 / (ω * C)', 'XL = X + XC']) {
+      // KaTeX solo puede cortar entre un bloque katex-base y el siguiente.
+      const caja = document.createElement('div');
+      caja.innerHTML = katex.renderToString(formulaALatex(formula), { output: 'html' });
+      const bloques = Array.from(caja.querySelectorAll('.katex-base')).map(b => b.textContent!.trim());
+      expect(bloques.length).withContext(formula).toBeGreaterThan(1);
+      for (const bloque of bloques) expect(bloque).withContext(formula).not.toMatch(/[+−-]$/);
+    }
+  });
+
+  it('la lista muestra ± solo en las fórmulas que toman el signo del tipo de carga', () => {
+    expect(formulaALatex('X = ±sqrt(Z² - R²)')).toBe('X = \\pm\\sqrt{Z^2 - R^2}');
+    for (const { catalogo } of modulos) {
+      for (const ecuacion of Object.values(catalogo).flat()) {
+        expect(formulaDeLista(ecuacion).includes(' = ±')).withContext(ecuacion.formula).toBe(!!ecuacion.signoPorCarga);
+        expect(() => katex.renderToString(formulaALatex(formulaDeLista(ecuacion)), { throwOnError: true, strict: 'error' })).not.toThrow();
+      }
     }
   });
 

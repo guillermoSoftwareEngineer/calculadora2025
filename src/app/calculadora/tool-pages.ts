@@ -22,7 +22,7 @@ export const TOOL_PAGES: ToolPage[] = [
     description: 'Calcula el módulo de la impedancia de un circuito RLC serie, su frecuencia angular y sus reactancias inductiva y capacitiva.',
     convention: 'R, XL y XC en ohmios; XL y XC son magnitudes no negativas. El resultado es |Z|, no un fasor complejo. L en H y C en F.',
     formula: '|Z| = √(R² + (XL − XC)²)', latex: String.raw`|Z| = \sqrt{R^2 + \left(X_L - X_C\right)^2}`, example: 'Con R = 3 Ω, XL = 9 Ω y XC = 5 Ω: |Z| = √(9 + 16) = 5 Ω.',
-    system: 'Análisis AC velocidad angular', target: 'Z', equationIndex: 0, inputs: { R: 3, XL: 9, XC: 5 } },
+    system: 'Análisis AC reactancia', target: 'Z', equationIndex: 0, inputs: { R: 3, XL: 9, XC: 5 } },
   { path: 'analisis-ac', title: 'Calculadora de análisis AC trifásico',
     description: 'Calcula potencia activa, reactiva y aparente en estrella equilibrada con factor de potencia y magnitudes por fase.',
     convention: 'V de línea, I de línea y R/X/Z por fase. Potencias totales; X y Q positivos para cargas inductivas y negativos para capacitivas.',

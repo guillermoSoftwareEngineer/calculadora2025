@@ -466,7 +466,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('despeja C y L en µF y mH, y el enlace conserva la unidad', async () => {
-    component.seleccionarOpcion('Análisis AC velocidad angular');
+    component.seleccionarOpcion('Análisis AC reactancia');
     component.seleccionarSubopcion('C');
     component.seleccionarSubsubopcion(0); // C = 1/(2πf·XC)
     component.formulario = { f: 60, XC: 531 };
@@ -502,7 +502,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
   });
 
   it('X = −√(Z² − R²) toma el signo de la carga capacitiva también en reactancia', () => {
-    component.seleccionarOpcion('Análisis AC velocidad angular');
+    component.seleccionarOpcion('Análisis AC reactancia');
     component.seleccionarSubopcion('X');
     component.seleccionarSubsubopcion(3);
     component.cambiarTipoCarga('capacitiva');
@@ -511,6 +511,16 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(component.resultado).toBe(-12);
     expect(component.formulaMostrada).toBe('X = -sqrt(Z² - R²)');
     expect(component.convencion?.supuesto).toBe('Circuito RLC serie, carga capacitiva');
+  });
+
+  it('X = ±√(Z² − R²) aparece con ± en la lista de los tres módulos que la tienen', () => {
+    for (const sistema of ['Análisis AC monofásico', 'Análisis AC reactancia', 'Análisis AC trifásico']) {
+      component.seleccionarOpcion(sistema);
+      component.seleccionarSubopcion('X');
+      fixture.detectChanges();
+      const formulas = Array.from(page.querySelectorAll('.btn-formula [role=img]')).map(e => e.getAttribute('aria-label'));
+      expect(formulas).withContext(sistema).toContain('X = ±sqrt(Z² - R²)');
+    }
   });
 
   it('ningún texto en mayúsculas cambia φ, ω o µ por Φ, Ω o Μ', () => {

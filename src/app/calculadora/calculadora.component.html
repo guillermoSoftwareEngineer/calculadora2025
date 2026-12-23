@@ -76,7 +76,7 @@
         </div>
         <div class="note-box">
           <div class="note-title">CONVENCIÓN TRIFÁSICA</div>
-          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>: divídelos entre 3. AC monofásico usa circuito monofásico; Velocidad angular usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
+          <p>Monofásico y trifásico básicos suponen carga resistiva (cos φ = 1). Trifásico y Análisis AC trifásico usan sistemas equilibrados: V de línea, I de línea y potencias totales. Con R, X o Z, la carga está en estrella y son valores por fase; si está en triángulo, Z<sub>Δ</sub> = 3·Z<sub>Y</sub>: divídelos entre 3. AC monofásico usa circuito monofásico; AC reactancia usa RLC serie (|Z|). No se modelan desequilibrios ni armónicos de UPS.</p>
         </div>
       </div>
 
@@ -204,7 +204,7 @@
           [class.active]="eq === selectedEquation"
           class="btn-formula"
         >
-          <app-formula [formula]="eq.formula"></app-formula>
+          <app-formula [formula]="formulaDeLista(eq)"></app-formula>
         </button>
       </div>
       <div class="form-actions paso-acciones">

@@ -5,7 +5,7 @@ const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   mono: { label: 'Sistemas monofásicos', catalog: monofasicoEquations },
   tri: { label: 'Sistemas trifásicos', catalog: trifasicoEquations },
   ac: { label: 'Análisis AC monofásico', catalog: acMonofasicoEquations },
-  rlc: { label: 'Análisis AC velocidad angular', catalog: acVelocidadEquations },
+  rlc: { label: 'Análisis AC reactancia', catalog: acVelocidadEquations },
   general: { label: 'Análisis AC trifásico', catalog: acGeneralEquations }
 };
 // Nombres de los datos en el enlace. No cambiarlos: los usan los enlaces ya compartidos.
