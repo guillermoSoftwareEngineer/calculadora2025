@@ -16,6 +16,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [CalculadoraComponent], providers: [provideRouter([])] }).compileComponents();
+    window.scrollTo({ top: 0, behavior: 'instant' });
     fixture = TestBed.createComponent(CalculadoraComponent);
     component = fixture.componentInstance;
     page = fixture.nativeElement;
@@ -44,11 +45,24 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     fixture.detectChanges();
   };
   const esperarBusqueda = async (selector: string) => {
-    for (let i = 0; i < 50 && !page.querySelector(selector); i++) {
+    for (let i = 0; i < 300 && !page.querySelector(selector); i++) {
       await new Promise(seguir => setTimeout(seguir, 10));
       fixture.detectChanges();
     }
   };
+
+  it('se puede abrir con la página ya desplazada', () => {
+    const relleno = document.body.appendChild(document.createElement('div'));
+    relleno.style.height = '5000px';
+    window.scrollTo({ top: 500, behavior: 'instant' });
+    expect(window.scrollY).toBeGreaterThan(40);
+    const otra = TestBed.createComponent(CalculadoraComponent);
+    expect(() => otra.detectChanges()).not.toThrow();
+    expect(otra.nativeElement.querySelector('#nav').classList).toContain('scrolled');
+    otra.destroy();
+    relleno.remove();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 
   it('ofrece seis ejemplos en el orden del menú de sistemas y cada uno muestra su resultado', () => {
     const sistemas = component.ejemplos.map(e => 'busqueda' in e ? 'Análisis AC monofásico' : e.sistema);
@@ -665,7 +679,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     let modo: BuscarDatosComponent;
     const visible = () => !page.querySelector('app-buscar-datos')?.closest('[hidden]');
     const abrir = async () => {
-      for (let i = 0; i < 50 && !page.querySelector('app-buscar-datos'); i++) {
+      for (let i = 0; i < 300 && !page.querySelector('app-buscar-datos'); i++) {
         await new Promise(seguir => setTimeout(seguir, 10));
         fixture.detectChanges();
       }

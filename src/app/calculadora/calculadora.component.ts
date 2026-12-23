@@ -1,5 +1,5 @@
 import { Equation, TipoCarga, aplicarCarga, formulaAplicada, formulaDeLista, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
-import { Component, AfterViewInit, OnInit, HostListener, Type, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, HostListener, Type, inject, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,7 +43,7 @@ interface Conversions {
   templateUrl: './calculadora.component.html',
   styleUrls: ['./calculadora.component.css']
 })
-export class CalculadoraComponent implements AfterViewInit, OnInit {
+export class CalculadoraComponent implements OnInit {
 
   /* Estado de la barra de navegación idéntico al portafolio */
   isOpen: boolean = false;
@@ -63,6 +63,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
+    this.onWindowScroll(); // la página puede abrirse ya desplazada; hay que saberlo antes de pintar la barra
     this.tool = this.route?.snapshot.data['tool'] ?? null;
     this.actualizarMetadatos();
     if (this.tool) {
@@ -615,13 +616,5 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
 
   closeMenu(): void {
     this.isOpen = false;
-  }
-
-  /*Inicialización del DOM*/
-  ngAfterViewInit(): void {
-    // Si la página carga con scroll existente
-    if (typeof window !== 'undefined') {
-      this.isScrolled = window.scrollY > 40;
-    }
   }
 }
