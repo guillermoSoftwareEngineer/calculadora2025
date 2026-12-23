@@ -5,13 +5,15 @@ import { formatearDato } from './numero-co';
 export interface ErrorDatos {
   mensaje: string;
   variables: string[];
+  /** Los datos se contradicen entre sí; si falta, solo falla esta ecuación. */
+  incompatible?: true;
 }
 type Datos = Record<string, number>;
 type Nombrar = (variable: string) => string;
 
 // Positivos en cargas inductivas y negativos en capacitivas.
 const CON_SIGNO = ['X', 'Q', 'sen(φ)', 'tan(φ)'];
-const conSigno = (variable: string) => CON_SIGNO.includes(variable);
+export const llevaSigno = (variable: string): boolean => CON_SIGNO.includes(variable);
 const PARTE_Y_TOTAL = [['P', 'S'], ['Q', 'S'], ['R', 'Z'], ['X', 'Z']];
 const MARGEN_ANGULO = 0.02;    // 2 %: admite cos, sen y tan redondeados por el usuario
 const MARGEN_REDONDEO = 1e-9;  // error propio de los decimales del computador
@@ -29,7 +31,7 @@ export function validarDatos(variables: string[], datos: Record<string, number |
   const tiene = (...nombres: string[]) => nombres.every(n => variables.includes(n));
 
   for (const v of variables) {
-    if (!conSigno(v) && d[v] < 0) return error(`${nombrar(v)} no puede tener un valor negativo.`, v);
+    if (!llevaSigno(v) && d[v] < 0) return error(`${nombrar(v)} no puede tener un valor negativo.`, v);
     if (v === 'cos(φ)' && d[v] > 1) return error(`${nombrar(v)} debe estar entre 0 y 1.`, v);
     if (v === 'sen(φ)' && Math.abs(d[v]) > 1) return error(`${nombrar(v)} debe estar entre −1 y 1.`, v);
   }
@@ -41,7 +43,7 @@ export function validarDatos(variables: string[], datos: Record<string, number |
   }
 
   // X, Q, sen φ y tan φ cambian de signo a la vez: todos inductivos, capacitivos o cero.
-  const firmados = variables.filter(conSigno);
+  const firmados = variables.filter(llevaSigno);
   const distinto = firmados.find(v => Math.sign(d[v]) !== Math.sign(d[firmados[0]]));
   if (distinto) {
     return error(`Datos incompatibles: ${firmados[0]} y ${distinto} deben tener el mismo signo. Positivo es carga inductiva; negativo, capacitiva.`,
@@ -99,10 +101,10 @@ export function calcularValidado(ecuacion: Equation, datos: Datos, nombrar: Nomb
   const limite = objetivo === 'cos(φ)' || objetivo === 'sen(φ)' ? 1 : Infinity;
   if (Math.abs(valor) > limite + MARGEN_REDONDEO) {
     return { mensaje: `Datos incompatibles: ${objetivo} daría ${formatearDato(Number(valor.toPrecision(3)))} y no puede pasar de 1. ${revisar}`,
-      variables: [...variables] };
+      variables: [...variables], incompatible: true };
   }
-  if (valor < 0 && !conSigno(objetivo)) {
-    return { mensaje: `Datos incompatibles: ${objetivo} daría un valor negativo. ${revisar}`, variables: [...variables] };
+  if (valor < 0 && !llevaSigno(objetivo)) {
+    return { mensaje: `Datos incompatibles: ${objetivo} daría un valor negativo. ${revisar}`, variables: [...variables], incompatible: true };
   }
   return { valor: Math.max(-limite, Math.min(limite, valor)) };
 }

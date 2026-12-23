@@ -39,7 +39,7 @@
       </h1>
 
       <p class="hero-description">
-        <strong>Cómo se usa:</strong> elige el sistema, la variable y la ecuación. Escribe los datos (por ejemplo, 3.810,51) y pulsa Calcular.
+        <strong>Cómo se usa:</strong> elige el sistema, la variable y la ecuación. Escribe los datos (por ejemplo, 3.810,51) y pulsa Calcular. Si no sabes qué ecuación usar, entra a Buscar por datos.
       </p>
     </ng-container>
     <section *ngIf="tool" class="tool-intro">
@@ -63,6 +63,7 @@
       <p class="instructions-intro">
         Resuelve magnitudes de circuitos eléctricos en régimen sinusoidal y valores RMS.
         Se avanza un paso a la vez: <strong>sistema</strong> → <strong>variable objetivo</strong> → <strong>ecuación</strong> → <strong>datos y resultado</strong>.
+        En <strong>Buscar por datos</strong> marcas lo que conoces y ves todo lo que sale con una sola fórmula, sin encadenar cálculos.
       </p>
 
       <div class="notes-grid">
@@ -125,6 +126,128 @@
   <div class="calculadora-container" id="calculadora" tabindex="-1" #calculadora>
     <p *ngIf="errorEnlace" class="error-alert" role="alert">{{ errorEnlace }}</p>
 
+    <div class="modos" role="group" aria-label="Forma de calcular">
+      <button type="button" class="btn-modo" [class.active]="modo === 'ecuacion'" [attr.aria-pressed]="modo === 'ecuacion'" (click)="elegirModo('ecuacion')">Elegir ecuación</button>
+      <button type="button" class="btn-modo" [class.active]="modo === 'datos'" [attr.aria-pressed]="modo === 'datos'" (click)="elegirModo('datos')">Buscar por datos</button>
+    </div>
+
+    <ng-container *ngIf="modo === 'datos'">
+      <p class="sr-only" role="status">{{ busqueda.resultado ? busqueda.resultado.hallazgos.length + ' resultados' + (busqueda.resultado.choques.length ? '. Los datos no son coherentes' : '') : '' }}</p>
+
+      <div class="step-card" id="buscar-datos">
+        <div class="step-badge">
+          <span class="step-num">01</span>
+          <span class="step-label">ELIGE EL SISTEMA Y MARCA LOS DATOS QUE TIENES</span>
+        </div>
+        <div class="sistemas-busqueda" role="group" aria-label="Sistema">
+          <button *ngFor="let opcion of opcionesPrincipales" type="button" class="btn-sistema" [class.active]="opcion === busqueda.sistema"
+            [attr.aria-pressed]="opcion === busqueda.sistema" (click)="busqueda.elegirSistema(opcion)">{{ opcion }}</button>
+        </div>
+        <div class="datos-conocidos" role="group" aria-label="Datos que tienes">
+          <label *ngFor="let v of magnitudesBusqueda" class="dato-conocido" [class.active]="busqueda.marcadas.includes(v)">
+            <input type="checkbox" [name]="'conoce_' + v" [checked]="busqueda.marcadas.includes(v)" (change)="busqueda.alternar(v, magnitudesBusqueda)" />
+            <span>{{ etiquetaMenu(v) }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="step-card" id="valores-busqueda">
+        <div class="step-badge">
+          <span class="step-num">02</span>
+          <span class="step-label">ESCRIBE SUS VALORES</span>
+        </div>
+        <p class="convencion" *ngIf="convencionBusqueda as c"><strong>{{ c.supuesto }}.</strong>&ngsp;
+          <ng-container *ngFor="let parte of conSubindices(c.detalle); let sub = odd"><sub *ngIf="sub">{{ parte }}</sub><ng-container *ngIf="!sub">{{ parte }}</ng-container></ng-container>
+        </p>
+        <div class="error-alert" id="error-busqueda" *ngIf="busqueda.error as e" role="alert">
+          <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+          <span>{{ e.mensaje }}</span>
+        </div>
+        <p class="sin-datos" *ngIf="!busqueda.marcadas.length">Marca arriba los datos que conoces y aparecerán aquí sus campos.</p>
+        <form (ngSubmit)="buscar()" class="calc-form" novalidate>
+          <div class="inputs-grid" *ngIf="busqueda.marcadas.length">
+            <div class="form-group" *ngFor="let v of busqueda.marcadas">
+              <label [for]="'dato_' + v">
+                <span class="var-badge">{{ v }}</span>
+                {{ nombreBusqueda(v) }}{{ eligeUnidad(v) ? '' : ' (' + (unidadBusqueda(v) || 'sin unidad') + ')' }}:
+              </label>
+              <div class="campo-unidad">
+                <input type="text" appNumeroCo #numero="numeroCo" autocomplete="off" inputmode="decimal" placeholder="0,00" required
+                  [id]="'dato_' + v" [name]="'dato_' + v" [(ngModel)]="busqueda.formulario[v]" (ngModelChange)="busqueda.invalidar()"
+                  [attr.aria-invalid]="busqueda.error?.variables?.includes(v) ? 'true' : null"
+                  [attr.aria-describedby]="busqueda.error?.variables?.includes(v) ? 'error-busqueda' : null" />
+                <app-selector-opcion *ngIf="eligeUnidad(v)" [opciones]="unidadesDe(v)" [valor]="unidadBusqueda(v)" [nombre]="'unidad_dato_' + v"
+                  [etiqueta]="'Unidad de ' + nombreBusqueda(v)" (valorChange)="cambiarUnidadBusqueda(v, $event)"></app-selector-opcion>
+              </div>
+              <small class="lectura-numero" *ngIf="numero.interpretacion">Se lee como {{ numero.interpretacion }} {{ unidadBusqueda(v) }}</small>
+            </div>
+
+            <div class="form-group" *ngIf="pideCargaBusqueda">
+              <span class="campo-titulo"><span class="var-badge">±</span> Tipo de carga:</span>
+              <app-selector-opcion [opciones]="tiposCarga" [valor]="busqueda.carga" nombre="tipo_carga_busqueda" etiqueta="Tipo de carga"
+                (valorChange)="cambiarCargaBusqueda($event)"></app-selector-opcion>
+              <small class="lectura-numero">Con estos datos no se conoce el signo de la parte reactiva: lo da el tipo de carga.</small>
+            </div>
+
+            <div class="form-group precision-group">
+              <label for="decimales-busqueda"><span class="var-badge">0-6</span> Cifras Decimales:</label>
+              <input type="number" id="decimales-busqueda" name="decimales_busqueda" min="0" max="6" step="1" inputmode="numeric"
+                [(ngModel)]="busqueda.decimales" (ngModelChange)="actualizarDecimalesBusqueda()" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-calculate">BUSCAR RESULTADOS</button>
+            <button type="button" class="btn-reset" (click)="busqueda.limpiar()">Quitar datos</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="step-card" id="resultado-busqueda" *ngIf="busqueda.resultado as r">
+        <div class="step-badge">
+          <span class="step-label">LO QUE SE PUEDE CALCULAR</span>
+        </div>
+
+        <section class="choques" *ngIf="r.choques.length" role="alert">
+          <h3>Los datos no son coherentes</h3>
+          <p>Estos valores deberían coincidir y no coinciden, ni siquiera admitiendo un error de {{ margenDato }} en cada dato. Revisa lo que escribiste.</p>
+          <ul>
+            <li *ngFor="let c of r.choques">
+              <strong>{{ etiquetaMenu(c.variable) }}</strong>
+              <p *ngIf="c.mensaje">{{ c.mensaje }}</p>
+              <p *ngIf="c.escrito !== undefined" class="valor-choque"><span>Valor escrito</span> <b>{{ valorBusqueda(c.variable, c.escrito) }}</b></p>
+              <p *ngFor="let x of c.valores" class="valor-choque"><app-formula [formula]="x.formula"></app-formula> <b>{{ valorBusqueda(c.variable, x.valor) }}</b></p>
+            </li>
+          </ul>
+        </section>
+
+        <p class="sin-datos" *ngIf="!r.hallazgos.length && !r.choques.length">Con estos datos ninguna fórmula llega a otra variable en un solo paso. Marca otro dato si lo tienes.</p>
+        <p class="sin-datos" *ngIf="r.hallazgos.length && r.choques.length">Estos otros valores salen de los mismos datos: no los uses hasta corregirlos.</p>
+
+        <ul class="hallazgos" *ngIf="r.hallazgos.length">
+          <li *ngFor="let h of r.hallazgos" class="hallazgo">
+            <span class="hallazgo-nombre">{{ nombreBusqueda(h.variable) }}</span>
+            <span class="hallazgo-valor">{{ valorBusqueda(h.variable, h.valor) }}</span>
+            <app-formula [formula]="h.formula"></app-formula>
+            <span class="hallazgo-coinciden" *ngIf="h.coinciden.length">Coincide con <app-formula *ngFor="let f of h.coinciden" [formula]="f"></app-formula></span>
+            <app-selector-opcion *ngIf="eligeUnidad(h.variable)" [opciones]="unidadesDe(h.variable)" [valor]="unidadBusqueda(h.variable)"
+              [nombre]="'unidad_hallazgo_' + h.variable" [etiqueta]="'Unidad de ' + nombreBusqueda(h.variable)" (valorChange)="cambiarUnidadBusqueda(h.variable, $event)"></app-selector-opcion>
+          </li>
+        </ul>
+        <p class="sin-datos" *ngFor="let aviso of r.avisos">No se pudo calcular {{ aviso }}</p>
+
+        <div class="form-actions result-actions">
+          <button type="button" class="btn-reset" (click)="copiarBusqueda()">Copiar resultados</button>
+          <button type="button" class="btn-reset" (click)="compartirBusqueda()">Copiar enlace de la búsqueda</button>
+        </div>
+        <p class="action-status" role="status" aria-live="polite">{{ busqueda.mensaje }}</p>
+        <div *ngIf="busqueda.enlace" class="shared-link">
+          <label for="enlace-busqueda">Enlace con los datos escritos</label>
+          <input id="enlace-busqueda" type="text" readonly [value]="busqueda.enlace" #enlaceBusqueda (focus)="enlaceBusqueda.select()" />
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="modo === 'ecuacion'">
     <p class="sr-only" role="status">{{ resultado === null ? '' : 'Resultado: ' + resultadoFormateado + ' ' + unidad }}</p>
 
     <ol class="pasos" aria-label="Pasos del cálculo">
@@ -359,6 +482,7 @@
       </div>
     </div>
 
+    </ng-container>
   </div>
 
   <!-- EJEMPLOS RÁPIDOS -->

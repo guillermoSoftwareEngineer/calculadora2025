@@ -1,7 +1,8 @@
 import { Equation, EquationCatalog, TipoCarga, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
-import { eligeUnidad, unidadDe, unidadesDe } from './variables';
+import { magnitudesDe } from './busqueda';
+import { eligeUnidad, unidadDe, unidadesDe, unidadesIniciales } from './variables';
 
-const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
+export const systems: Record<string, { label: string; catalog: EquationCatalog }> = {
   mono: { label: 'Sistemas monofásicos', catalog: monofasicoEquations },
   tri: { label: 'Sistemas trifásicos', catalog: trifasicoEquations },
   ac: { label: 'Análisis AC monofásico', catalog: acMonofasicoEquations },
@@ -33,6 +34,28 @@ const actualizarFormula = (formula: string) => formula
   .replace(/\b(?:kVAR|kVA|kW|VAR|VA|W)\b/g, nombre => variablesAntiguas[nombre])
   .replace(/ \/ 1000$|\b1000 \* /, '');
 
+const NUMERO = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+function leerNumero(texto: string | null): number | null {
+  return texto !== null && NUMERO.test(texto) && Number.isFinite(Number(texto)) ? Number(texto) : null;
+}
+function leerParametros(address: string): URLSearchParams {
+  const url = new URL(address);
+  return new URLSearchParams(url.hash.includes('?') ? url.hash.slice(url.hash.indexOf('?') + 1) : url.search);
+}
+function repetido(params: URLSearchParams): boolean {
+  let hay = false;
+  params.forEach((_, key) => { hay ||= params.getAll(key).length !== 1; });
+  return hay;
+}
+const conParametros = (base: string, params: URLSearchParams): string => {
+  const url = new URL(base);
+  url.search = params.toString();
+  url.hash = '';
+  return url.href;
+};
+/** Nombre del dato en el enlace. Si se puede elegir la unidad, el nombre la indica. */
+const nombreEnEnlace = (variable: string, unidad: string) => eligeUnidad(variable) ? aliasDeUnidad[unidad] : aliases[variable];
+
 export interface SharedCalculation {
   system: string;
   target: string;
@@ -52,24 +75,18 @@ export function encodeCalculation(base: string, state: SharedCalculation): strin
   const params = new URLSearchParams({ calc: '1', s: entry[0], target: state.target, eq: state.equation.formula, d: String(state.decimals) });
   for (const variable of state.equation.variables) {
     if (!Number.isFinite(state.inputs[variable])) throw new Error('Faltan datos para compartir.');
-    params.set(eligeUnidad(variable) ? aliasDeUnidad[state.unidades[variable]] : aliases[variable], String(state.inputs[variable]));
+    params.set(nombreEnEnlace(variable, state.unidades[variable]), String(state.inputs[variable]));
   }
   if (eligeUnidad(state.target)) params.set('u', state.unidades[state.target]);
   if (state.equation.signoPorCarga) params.set('carga', state.carga ?? 'inductiva');
-  const url = new URL(base);
-  url.search = params.toString();
-  url.hash = '';
-  return url.href;
+  return conParametros(base, params);
 }
 
 export function decodeCalculation(address: string): SharedCalculation | null {
-  const url = new URL(address);
-  const query = url.hash.includes('?') ? url.hash.slice(url.hash.indexOf('?') + 1) : url.search;
-  const params = new URLSearchParams(query);
+  const params = leerParametros(address);
   if (!params.has('calc')) return null;
   const invalid = () => new Error('El enlace de cálculo está incompleto o no es compatible. Selecciona una fórmula y vuelve a introducir los datos.');
-  if (query.length > 4096 || params.get('calc') !== '1') throw invalid();
-  params.forEach((_, key) => { if (params.getAll(key).length !== 1) throw invalid(); });
+  if (params.toString().length > 4096 || params.get('calc') !== '1' || repetido(params)) throw invalid();
   const key = params.get('s') ?? '';
   if (!Object.hasOwn(systems, key)) throw invalid();
   const system = systems[key];
@@ -95,11 +112,65 @@ export function decodeCalculation(address: string): SharedCalculation | null {
       unidades[variable] = presentes[0];
       alias = aliasDeUnidad[presentes[0]];
     }
-    const raw = params.get(alias) ?? '';
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) throw invalid();
-    inputs[variable] = Number(raw);
+    const numero = leerNumero(params.get(alias));
+    if (numero === null) throw invalid();
+    inputs[variable] = numero;
   }
   const carga = params.get('carga') ?? 'inductiva';
   if (carga !== 'inductiva' && carga !== 'capacitiva') throw invalid();
   return { system: system.label, target, equation, inputs, unidades, ...(equation.signoPorCarga && { carga }), decimals: Number(decimalText) };
+}
+
+/** Una búsqueda por datos. No guarda resultados: al abrir el enlace se vuelven a calcular. */
+export interface SharedSearch {
+  system: string;
+  inputs: Record<string, number>;
+  /** Unidades de los datos y de los resultados. */
+  unidades: Record<string, string>;
+  carga: TipoCarga;
+  decimals: number;
+}
+
+export function encodeSearch(base: string, state: SharedSearch): string {
+  const entry = Object.entries(systems).find(([, system]) => system.label === state.system);
+  if (!entry) throw new Error('Sistema desconocido.');
+  const params = new URLSearchParams({ buscar: '1', s: entry[0], d: String(state.decimals) });
+  for (const [variable, valor] of Object.entries(state.inputs)) params.set(nombreEnEnlace(variable, state.unidades[variable]), String(valor));
+  // Solo las unidades de resultado que no son las de siempre: `u=kW,kVAr`.
+  const iniciales = unidadesIniciales();
+  const otras = Object.keys(iniciales).filter(v => !(v in state.inputs) && state.unidades[v] !== iniciales[v]).map(v => state.unidades[v]);
+  if (otras.length) params.set('u', otras.join(','));
+  if (state.carga === 'capacitiva') params.set('carga', state.carga);
+  return conParametros(base, params);
+}
+
+export function decodeSearch(address: string): SharedSearch | null {
+  const params = leerParametros(address);
+  if (!params.has('buscar') || params.has('calc')) return null;
+  const invalid = () => new Error('El enlace de la búsqueda está incompleto o no es compatible. Marca tus datos y vuelve a escribirlos.');
+  const key = params.get('s') ?? '';
+  if (params.toString().length > 4096 || params.get('buscar') !== '1' || repetido(params) || !Object.hasOwn(systems, key)) throw invalid();
+  const { label, catalog } = systems[key];
+  const decimalText = params.get('d') ?? '2';
+  const carga = params.get('carga') ?? 'inductiva';
+  if (!/^[0-6]$/.test(decimalText) || (carga !== 'inductiva' && carga !== 'capacitiva')) throw invalid();
+
+  const inputs: Record<string, number> = {};
+  const unidades = unidadesIniciales();
+  for (const unidad of (params.get('u') ?? '').split(',').filter(Boolean)) {
+    const variable = Object.keys(unidades).find(v => unidadesDe(v).includes(unidad));
+    if (!variable) throw invalid();
+    unidades[variable] = unidad;
+  }
+  for (const variable of magnitudesDe(catalog, Object.keys(catalog))) {
+    const presentes = unidadesDe(variable).filter(unidad => params.has(nombreEnEnlace(variable, unidad)));
+    if (presentes.length > 1) throw invalid();
+    if (!presentes.length) continue;
+    const numero = leerNumero(params.get(nombreEnEnlace(variable, presentes[0])));
+    if (numero === null) throw invalid();
+    inputs[variable] = numero;
+    if (eligeUnidad(variable)) unidades[variable] = presentes[0];
+  }
+  if (!Object.keys(inputs).length) throw invalid();
+  return { system: label, inputs, unidades, carga, decimals: Number(decimalText) };
 }

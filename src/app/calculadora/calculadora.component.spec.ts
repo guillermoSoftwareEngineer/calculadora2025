@@ -523,6 +523,108 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     }
   });
 
+  describe('Buscar por datos', () => {
+    const texto = (selector: string) => Array.from(page.querySelectorAll(selector)).map(e => e.textContent!.replace(/\s+/g, ' ').trim());
+    const marcar = async (datos: Record<string, string>) => {
+      for (const [variable, valor] of Object.entries(datos)) {
+        page.querySelector<HTMLInputElement>(`input[name="conoce_${variable}"]`)!.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const campo = page.querySelector<HTMLInputElement>(`[id="dato_${variable}"]`)!;
+        campo.value = valor;
+        campo.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+      }
+    };
+    const pulsar = (nombre: string) => {
+      Array.from(page.querySelectorAll('button')).find(b => b.textContent!.trim() === nombre)!.click();
+      fixture.detectChanges();
+    };
+    beforeEach(() => pulsar('Buscar por datos'));
+
+    it('marca datos, escribe valores y muestra cada resultado con su fórmula', async () => {
+      expect(page.querySelector('.pasos')).withContext('no se mezclan los dos modos').toBeNull();
+      expect(page.querySelectorAll('.dato-conocido').length).toBe(11);
+      await marcar({ V: '120', I: '1,41', R: '60', X: '60,319' });
+      pulsar('BUSCAR RESULTADOS');
+      expect(texto('.hallazgo-nombre')).toEqual(['Potencia activa', 'Potencia aparente', 'Potencia reactiva', 'Impedancia', 'Tangente de φ']);
+      expect(texto('.hallazgo-valor')).toEqual(['119,29 W', '169,20 VA', '119,92 VAr', '85,11 Ω', '1,01']);
+      expect(page.querySelector('.hallazgo app-formula [role=img]')?.getAttribute('aria-label')).toBe('P = I² * R');
+      expect(page.querySelector('.choques')).toBeNull();
+    });
+
+    it('avisa cuáles fórmulas chocan y borra el resultado al corregir un dato', async () => {
+      pulsar('Sistemas monofásicos');
+      await marcar({ V: '120', I: '10', R: '20' });
+      pulsar('BUSCAR RESULTADOS');
+      expect(page.querySelector('.choques h3')?.textContent).toBe('Los datos no son coherentes');
+      expect(page.querySelector('.choques')?.textContent).toContain('1 %');
+      const potencia = Array.from(page.querySelectorAll('.choques li')).find(li => li.textContent!.includes('Potencia activa'))!;
+      expect(Array.from(potencia.querySelectorAll('[role=img]')).map(e => e.getAttribute('aria-label'))).toEqual(['P = V² / R', 'P = I² * R', 'P = V * I']);
+      expect(potencia.textContent).toContain('720,00 W');
+      expect(component.textoBusqueda).toContain('LOS DATOS NO SON COHERENTES');
+      const campo = page.querySelector<HTMLInputElement>('#dato_R')!;
+      campo.value = '12';
+      campo.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(page.querySelector('#resultado-busqueda')).toBeNull();
+      pulsar('BUSCAR RESULTADOS');
+      expect(page.querySelector('.choques')).toBeNull();
+      expect(texto('.hallazgo-valor')).toEqual(['1.200,00 W']);
+    });
+
+    it('aplica las validaciones de siempre y marca el campo que falla', async () => {
+      pulsar('BUSCAR RESULTADOS');
+      expect(texto('#error-busqueda')).toEqual(['Marca al menos un dato que conozcas.']);
+      await marcar({ P: '1200', S: '1000' });
+      pulsar('BUSCAR RESULTADOS');
+      expect(texto('#error-busqueda')[0]).toContain('P no puede ser mayor que S');
+      expect(page.querySelector('#dato_P')?.getAttribute('aria-invalid')).toBe('true');
+      expect(page.querySelector('#resultado-busqueda')).toBeNull();
+      page.querySelector<HTMLInputElement>('input[name="unidad_dato_S"][value="kVA"]')!.click();
+      fixture.detectChanges();
+      pulsar('BUSCAR RESULTADOS');
+      expect(page.querySelector('#error-busqueda')).toBeNull();
+    });
+
+    it('comparte la búsqueda con sus unidades y el tipo de carga', async () => {
+      await marcar({ P: '2,4', S: '3' });
+      for (const [nombre, valor] of [['unidad_dato_P', 'kW'], ['unidad_dato_S', 'kVA'], ['tipo_carga_busqueda', 'capacitiva']]) {
+        page.querySelector<HTMLInputElement>(`input[name="${nombre}"][value="${valor}"]`)!.click();
+        fixture.detectChanges();
+      }
+      pulsar('BUSCAR RESULTADOS');
+      page.querySelector<HTMLInputElement>('input[name="unidad_hallazgo_Q"][value="kVAr"]')!.click();
+      fixture.detectChanges();
+      const antes = texto('.hallazgo-valor');
+      expect(antes).toEqual(['-1,80 kVAr', '0,80', '-0,75']);
+      spyOn(component, 'escribirPortapapeles').and.resolveTo();
+      await component.compartirBusqueda();
+      const enlace = component.busqueda.enlace;
+      component.cargarPreset('trifasico-resistivo');
+      fixture.detectChanges();
+      expect(page.querySelector('#buscar-datos')).withContext('el ejemplo vuelve al modo de siempre').toBeNull();
+      component.restaurarEnlace(enlace);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(texto('.hallazgo-valor')).toEqual(antes);
+      expect(page.querySelector<HTMLInputElement>('#dato_P')!.value).toBe('2,4');
+      component.restaurarEnlace('https://example.com/?' + ENLACES_ANTIGUOS[0][0]);
+      fixture.detectChanges();
+      expect(page.querySelector('#paso-resultado')).withContext('un enlace antiguo abre el modo de siempre').not.toBeNull();
+    });
+
+    it('recorre los cinco sistemas con todos los datos marcados sin errores de plantilla', () => {
+      for (const sistema of component.opcionesPrincipales) {
+        component.busqueda.elegirSistema(sistema);
+        for (const v of component.magnitudesBusqueda) component.busqueda.alternar(v, component.magnitudesBusqueda);
+        fixture.detectChanges();
+        expect(page.querySelectorAll('#valores-busqueda input[id^="dato_"]').length).withContext(sistema).toBe(component.magnitudesBusqueda.length);
+        expect(page.textContent).not.toMatch(/[ΦΜ]/);
+      }
+    });
+  });
+
   it('ningún texto en mayúsculas cambia φ, ω o µ por Φ, Ω o Μ', () => {
     expect(mayusculas('Análisis AC coseno de φ: ω en rad/s, 5 µF')).toBe('ANÁLISIS AC COSENO DE φ: ω EN RAD/S, 5 µF');
     const revisar = (lugar: string) => {

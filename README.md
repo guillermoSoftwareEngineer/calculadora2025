@@ -20,6 +20,7 @@ El objetivo es reducir errores de interpretación y unidades al contrastar cálc
 - Funciones TypeScript independientes de Angular en `equations.ts`, `ac-monofasico.ts`, `ac-reactancia.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
 - Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
 - Flujo guiado de cuatro pasos, uno visible a la vez, con un ejemplo precargado de 220 V y 10 A.
+- Modo «Buscar por datos» (`busqueda.ts`): se marcan los datos conocidos y aparecen todas las variables que salen con una sola fórmula, sin encadenar. Si dos fórmulas dan valores que no se explican con un error del 1 % en cada dato, avisa cuáles chocan.
 - Fórmulas dibujadas con KaTeX a partir del mismo texto del catálogo (`formula.ts`), que se conserva para copiar, compartir y lectores de pantalla.
 - Números con formato de Colombia (3.810,51) en resultados, equivalencias, copia y entradas (`numero-co.ts`).
 - Pruebas Jasmine en Karma/ChromeHeadless: coherencia física, casos conocidos, rutas alternativas de cálculo, cargas inductivas y capacitivas, unidades y flujo de usuario.

@@ -1,10 +1,11 @@
-import { Equation, TipoCarga, aplicarCarga, formulaAplicada, formulaDeLista, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
+import { Equation, EquationCatalog, TipoCarga, aplicarCarga, formulaAplicada, formulaDeLista, monofasicoEquations, trifasicoEquations, acMonofasicoEquations, acVelocidadEquations, acGeneralEquations } from './equations';
 import { Component, AfterViewInit, OnInit, HostListener, inject, DestroyRef } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TOOL_PAGES, SITE_URL, ToolPage } from './tool-pages';
-import { decodeCalculation, encodeCalculation } from './share-state';
+import { decodeCalculation, decodeSearch, encodeCalculation, encodeSearch, systems } from './share-state';
+import { BusquedaPorDatos, MARGEN_DATO, magnitudesDe, pideCarga } from './busqueda';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { calcularValidado, validarDatos } from './validaciones';
@@ -75,7 +76,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
       this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
         const query = new URLSearchParams();
         params.keys.forEach(key => params.getAll(key).forEach(value => query.append(key, value)));
-        if (query.has('calc')) this.restaurarEnlace(SITE_URL + '?' + query.toString());
+        if (query.has('calc') || query.has('buscar')) this.restaurarEnlace(SITE_URL + '?' + query.toString());
       });
     } else if (typeof window !== 'undefined') this.restaurarEnlace(window.location.href);
   }
@@ -110,8 +111,11 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   restaurarEnlace(address: string): void {
     this.errorEnlace = '';
     try {
+      const busqueda = decodeSearch(address);
+      if (busqueda) { this.restaurarBusqueda(busqueda); return; }
       const state = decodeCalculation(address);
       if (!state) return;
+      this.modo = 'ecuacion';
       this.opcionSeleccionada = state.system;
       this.subopcionSeleccionada = state.target;
       this.selectedEquation = state.equation;
@@ -124,6 +128,119 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
     } catch (error) {
       this.resetearFormulario();
       this.errorEnlace = error instanceof Error ? error.message : 'No se pudo abrir el cálculo compartido.';
+    }
+  }
+
+  /* Buscar por datos: el usuario marca lo que conoce y ve todo lo que sale con una sola fórmula */
+
+  modo: 'ecuacion' | 'datos' = 'ecuacion';
+  readonly busqueda = new BusquedaPorDatos('Análisis AC monofásico');
+  readonly margenDato = `${MARGEN_DATO * 100} %`;
+
+  elegirModo(modo: 'ecuacion' | 'datos'): void {
+    this.modo = modo;
+    this.errorEnlace = '';
+  }
+
+  private get catalogoBusqueda(): EquationCatalog {
+    return Object.values(systems).find(s => s.label === this.busqueda.sistema)!.catalog;
+  }
+
+  get magnitudesBusqueda(): string[] {
+    return magnitudesDe(this.catalogoBusqueda, this.subopciones[this.busqueda.sistema]);
+  }
+
+  get pideCargaBusqueda(): boolean {
+    return pideCarga(this.catalogoBusqueda, this.busqueda.marcadas);
+  }
+
+  get convencionBusqueda(): { supuesto: string; detalle: string } {
+    const base = this.convenciones[this.busqueda.sistema];
+    return this.esSistemaTrifasico(this.busqueda.sistema)
+      ? { supuesto: base.supuesto, detalle: `${base.detalle} R, X y Z son valores por fase en estrella; en triángulo, Z_Δ = 3·Z_Y.` } : base;
+  }
+
+  nombreBusqueda(variable: string): string {
+    return this.nombreEnSistema(variable, this.busqueda.sistema);
+  }
+
+  unidadBusqueda(variable: string): string {
+    return this.busqueda.unidades[variable] ?? unidadDe(variable);
+  }
+
+  /** Valor con su unidad, p. ej. «1,80 kVAr». Los que no tienen unidad van solos. */
+  valorBusqueda(variable: string, valor: number): string {
+    const unidad = this.unidadBusqueda(variable);
+    return `${formatearNumero(valor / factorDe(unidad), this.busqueda.decimales)} ${unidad}`.trim();
+  }
+
+  cambiarUnidadBusqueda(variable: string, unidad: string): void {
+    this.busqueda.unidades[variable] = unidad;
+    if (this.busqueda.marcadas.includes(variable)) this.busqueda.invalidar();
+    else this.busqueda.mensaje = this.busqueda.enlace = '';
+  }
+
+  cambiarCargaBusqueda(tipo: string): void {
+    this.busqueda.carga = tipo as TipoCarga;
+    this.busqueda.invalidar();
+  }
+
+  actualizarDecimalesBusqueda(): void {
+    const { decimales } = this.busqueda;
+    this.busqueda.decimales = Number.isFinite(decimales) ? Math.min(6, Math.max(0, Math.trunc(decimales))) : 2;
+    this.busqueda.mensaje = this.busqueda.enlace = '';
+  }
+
+  buscar(): void {
+    this.busqueda.buscar(this.catalogoBusqueda, v => `${this.nombreBusqueda(v)} (${v})`);
+    this.scrollHacia(this.busqueda.error ? 'error-busqueda' : 'resultado-busqueda');
+  }
+
+  private restaurarBusqueda(state: NonNullable<ReturnType<typeof decodeSearch>>): void {
+    this.modo = 'datos';
+    this.busqueda.sistema = state.system;
+    this.busqueda.limpiar();
+    this.busqueda.marcadas = this.magnitudesBusqueda.filter(v => v in state.inputs);
+    this.busqueda.formulario = { ...state.inputs };
+    this.busqueda.unidades = state.unidades;
+    this.busqueda.carga = state.carga;
+    this.busqueda.decimales = state.decimals;
+    this.buscar();
+  }
+
+  get textoBusqueda(): string {
+    const { resultado, marcadas, formulario, sistema } = this.busqueda;
+    if (!resultado) return '';
+    const datos = marcadas.map(v => `${v} = ${`${formatearDato(formulario[v]!)} ${this.unidadBusqueda(v)}`.trim()}`).join('; ');
+    const { supuesto, detalle } = this.convencionBusqueda;
+    return [`${sistema} — Buscar por datos`, datos,
+      ...(resultado.choques.length ? ['LOS DATOS NO SON COHERENTES'] : []),
+      ...resultado.choques.flatMap(c => [
+        ...(c.mensaje ? [c.mensaje] : []),
+        ...(c.escrito !== undefined ? [`${c.variable} escrito: ${this.valorBusqueda(c.variable, c.escrito)}`] : []),
+        ...c.valores.map(x => `${x.formula} da ${this.valorBusqueda(c.variable, x.valor)}`)]),
+      ...resultado.hallazgos.map(h => `${h.variable} = ${this.valorBusqueda(h.variable, h.valor)} (${h.formula})`),
+      `Convención: ${supuesto}. ${detalle}`, 'Calculadora eléctrica de Guillermo Vásquez.'].join('\n');
+  }
+
+  async copiarBusqueda(): Promise<void> {
+    try {
+      await this.escribirPortapapeles(this.textoBusqueda);
+      this.busqueda.mensaje = 'Datos, resultados y fórmulas copiados.';
+    } catch {
+      this.busqueda.mensaje = 'El navegador no permitió copiar. Puedes seleccionar los resultados y copiarlos manualmente.';
+    }
+  }
+
+  async compartirBusqueda(): Promise<void> {
+    const { sistema, marcadas, formulario, unidades, carga, decimales } = this.busqueda;
+    this.busqueda.enlace = encodeSearch(window.location.href, { system: sistema, unidades, decimals: decimales,
+      inputs: Object.fromEntries(marcadas.map(v => [v, formulario[v]!])), carga: this.pideCargaBusqueda ? carga : 'inductiva' });
+    try {
+      await this.escribirPortapapeles(this.busqueda.enlace);
+      this.busqueda.mensaje = 'Enlace copiado. Incluye los datos escritos.';
+    } catch {
+      this.busqueda.mensaje = 'Selecciona y copia el enlace que aparece debajo. Incluye los datos escritos.';
     }
   }
 
@@ -177,7 +294,11 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   };
 
   get esTrifasico(): boolean {
-    return ['Sistemas trifásicos', 'Análisis AC trifásico'].includes(this.opcionSeleccionada ?? '');
+    return this.esSistemaTrifasico(this.opcionSeleccionada ?? '');
+  }
+
+  private esSistemaTrifasico(sistema: string): boolean {
+    return ['Sistemas trifásicos', 'Análisis AC trifásico'].includes(sistema);
   }
 
   get convencion(): { supuesto: string; detalle: string } | null {
@@ -218,8 +339,12 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   }
 
   nombreEntrada(variable: string): string {
+    return this.nombreEnSistema(variable, this.opcionSeleccionada ?? '');
+  }
+
+  private nombreEnSistema(variable: string, sistema: string): string {
     const nombre = nombreDe(variable);
-    if (!this.esTrifasico) return nombre;
+    if (!this.esSistemaTrifasico(sistema)) return nombre;
     if (['V', 'I'].includes(variable)) return `${nombre} de línea`;
     if (['R', 'X', 'Z'].includes(variable)) return `${nombre} por fase`;
     return nombre.startsWith('P') ? `${nombre} total` : nombre;
@@ -466,6 +591,7 @@ export class CalculadoraComponent implements AfterViewInit, OnInit {
   /* Presets rápidos para reclutadores y evaluaciones en 1-clic */
   cargarPreset(tipo: 'trifasico-resistivo' | 'monofasico-residencial' | 'velocidad-red' | 'reactancia-inductiva'): void {
     this.errorMensaje = null;
+    this.modo = 'ecuacion';
     this.unidades = unidadesIniciales();
     this.tipoCarga = 'inductiva';
     this.paso = 4;

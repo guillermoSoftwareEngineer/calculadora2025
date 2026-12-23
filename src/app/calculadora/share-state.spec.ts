@@ -1,4 +1,4 @@
-import { decodeCalculation, encodeCalculation, SharedCalculation } from './share-state';
+import { decodeCalculation, decodeSearch, encodeCalculation, encodeSearch, SharedCalculation, SharedSearch } from './share-state';
 import { acGeneralEquations, acMonofasicoEquations, acVelocidadEquations, monofasicoEquations, trifasicoEquations } from './equations';
 
 import { ENLACES_ANTIGUOS } from './enlaces-antiguos.fixture';
@@ -65,6 +65,25 @@ describe('Cálculos compartidos con history y compatibilidad hash', () => {
     expect(abrir('l=0.003&c=0.000005').unidades).toEqual({ L: 'H', C: 'F' });
     expect(abrir('mh=3&uf=5').unidades).toEqual({ L: 'mH', C: 'µF' });
     expect(() => abrir('mh=3&l=0.003&uf=5')).toThrowError();
+  });
+
+  it('guarda y abre una búsqueda por datos sin confundirla con un cálculo', () => {
+    const unidades = { P: 'kW', S: 'kVA', Q: 'kVAr', L: 'mH', C: 'µF' };
+    const busqueda: SharedSearch = { system: 'Análisis AC monofásico', inputs: { P: 2.4, S: 3 }, unidades, carga: 'capacitiva', decimals: 3 };
+    const link = encodeSearch(base, busqueda);
+    expect(link).toBe('https://example.com/calculadora2025/?buscar=1&s=ac&d=3&kw=2.4&kva=3&u=kVAr&carga=capacitiva');
+    expect(decodeSearch(link)).toEqual(busqueda);
+    expect(decodeCalculation(link)).toBeNull();
+    const rlc: SharedSearch = { system: 'Análisis AC reactancia', inputs: { f: 60, L: 3, C: 5 }, unidades: { P: 'W', S: 'VA', Q: 'VAr', L: 'mH', C: 'µF' }, carga: 'inductiva', decimals: 2 };
+    expect(decodeSearch(encodeSearch(base, rlc))).toEqual(rlc);
+    for (const [consulta] of ENLACES_ANTIGUOS) expect(decodeSearch('https://example.com/?' + consulta)).toBeNull();
+  });
+
+  it('rechaza búsquedas manipuladas o vacías', () => {
+    for (const consulta of ['buscar=2&s=ac&v=120', 'buscar=1&s=otro&v=120', 'buscar=1&s=ac', 'buscar=1&s=ac&v=abc', 'buscar=1&s=ac&v=', 'buscar=1&s=ac&v=1&v=2',
+      'buscar=1&s=ac&w=5&kw=5', 'buscar=1&s=ac&v=120&d=9', 'buscar=1&s=ac&v=120&u=MW', 'buscar=1&s=ac&v=120&carga=otra', 'buscar=1&s=__proto__&v=1']) {
+      expect(() => decodeSearch('https://example.com/?' + consulta)).withContext(consulta).toThrowError();
+    }
   });
 
   it('guarda el tipo de carga solo en las ecuaciones cuyo signo depende de él', () => {
