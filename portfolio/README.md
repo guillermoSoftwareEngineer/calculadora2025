@@ -7,7 +7,7 @@
 3. Importar y renderizar `<CalculadoraCard />` dentro de la sección de proyectos.
 4. Aplicar las clases del portafolio a la tarjeta y sus enlaces. Si el sitio usa un `basePath`, anteponerlo a la ruta de la imagen.
 
-Las imágenes son capturas del build local, no maquetas. Se regeneran con `npm run build:pages` y `node scripts/capture-portfolio.mjs` (Node 22+, Chrome; `CHROME_BIN` permite elegir otro ejecutable).
+La imagen es una captura del build local, no una maqueta. Las capturas nuevas se generan con `npm run build:pages` y `node scripts/capture-portfolio.mjs` (Node 22+, Chrome; `CHROME_BIN` permite elegir otro ejecutable). Quedan en `notas/capturas/`, que git ignora: copia a `images/` solo la que vayas a usar.
 
 La tarjeta utiliza una captura estática. Guillermo grabará y añadirá su propio video más adelante.
 

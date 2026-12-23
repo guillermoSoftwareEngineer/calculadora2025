@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const docs = path.join(root, 'docs');
-const output = path.join(root, 'portfolio/images');
+const output = path.join(root, 'notas/capturas');
 await mkdir(output, { recursive: true });
 const server = createServer(async (req, res) => {
   try {
@@ -95,7 +95,7 @@ try {
   await capture('calculadora-movil.png');
   const overflow = await evaluate('document.documentElement.scrollWidth > window.innerWidth');
   if (overflow) throw new Error('La vista móvil tiene desbordamiento horizontal');
-  console.log(`Capturas guardadas en portfolio/images. Resultado trifásico: ${result} W. Móvil sin desbordamiento.`);
+  console.log(`Capturas guardadas en notas/capturas. Resultado trifásico: ${result} W. Móvil sin desbordamiento.`);
 } finally {
   // Cierra también el proceso relanzado, aunque haya fallado una captura.
   if (socket?.readyState === WebSocket.OPEN) {
