@@ -54,3 +54,6 @@ export function aUnidadBase<T extends number | null>(datos: Record<string, T>, u
   return Object.fromEntries(Object.entries(datos).map(([v, valor]) =>
     [v, (typeof valor === 'number' ? Number((valor * factorDe(unidades[v] ?? '')).toPrecision(15)) : valor) as T]));
 }
+
+/** Separa los subíndices para la plantilla: «Z_Δ = 3» → ['Z', 'Δ', ' = 3']. Los impares son subíndices. */
+export const conSubindices = (texto: string): string[] => texto.split(/_(.)/);

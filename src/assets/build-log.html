@@ -10,13 +10,24 @@
 <body>
   <p>Guillermo Vásquez · Ingeniero de Software</p>
   <h1>Registro de validación de la calculadora</h1>
-  <p>Validación local del <time datetime="2026-12-13">13 de diciembre de 2026</time>. Angular 17.3.12, Jasmine y Karma con ChromeHeadless.</p>
+  <p>Validación local del <time datetime="2026-12-23">23 de diciembre de 2026</time>. Angular 17.3.12, Jasmine y Karma con ChromeHeadless.</p>
   <ul>
-    <li><code>npm run test:ci</code>: 354 pruebas aprobadas.</li>
+    <li><code>npm run test:ci</code>: 899 pruebas aprobadas.</li>
     <li><code>npm run build:pages</code>: compilación de producción correcta.</li>
+    <li>Módulos: Sistemas monofásicos, Sistemas trifásicos, Análisis AC monofásico, Análisis AC reactancia y Análisis AC trifásico.</li>
     <li>Coherencia física: cada ecuación contrastada, en cálculo y en texto, con tres circuitos de referencia por módulo.</li>
+    <li>Unidades: selector en P, S, Q, L y C, en los datos y en el resultado.</li>
+    <li>Tipo de carga: signo inductivo (+) o capacitivo (−) en las fórmulas cuya raíz lo pierde.</li>
+    <li>Buscar por datos: todas las combinaciones de hasta cuatro datos en los cinco módulos, contrastadas con circuitos resueltos aparte, y aviso cuando dos fórmulas no coinciden. Solo detecta choques entre fórmulas de un paso.</li>
+    <li>Enlaces anteriores: los 87 enlaces de la versión publicada antes, uno por fórmula, abiertos en la compilación final con el mismo resultado.</li>
     <li>Enlaces compartibles: restauración de fórmula, entradas y precisión; rechazo de enlaces incompletos y datos inválidos.</li>
     <li>Copiar resultado y compartir: mensajes accesibles y alternativa cuando el portapapeles no está disponible.</li>
+  </ul>
+  <h2>Fuentes externas usadas en las pruebas</h2>
+  <ul>
+    <li>Tony R. Kuphaldt, <cite>Lessons in Electric Circuits</cite>, vol. II (AC), <a href="https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html">capítulo 11</a>.</li>
+    <li>James M. Fiore, <cite>AC Electrical Circuit Analysis</cite>, <a href="https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction">sección 9.4</a>.</li>
+    <li>OpenStax, <cite>College Physics 2e</cite>, secciones <a href="https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive">23.11</a> y <a href="https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits">23.12</a>.</li>
   </ul>
   <p>Este registro documenta una ejecución local. No representa certificación eléctrica ni una ejecución del workflow remoto.</p>
   <p><a href="../">Abrir calculadora</a> · <a href="https://github.com/guillermoSoftwareEngineer/calculadora2025">Repositorio</a> · <a href="https://guillermosoftwareengineer.github.io/architect_portfolio_2026/">Portafolio</a></p>

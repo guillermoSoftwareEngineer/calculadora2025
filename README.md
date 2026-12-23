@@ -16,11 +16,13 @@ El objetivo es reducir errores de interpretación y unidades al contrastar cálc
 
 ## Enfoque
 
-- Cinco módulos: monofásico resistivo, trifásico resistivo, AC monofásico, AC reactancia (RLC serie) y AC trifásico general.
+- Cinco módulos: Sistemas monofásicos y Sistemas trifásicos (carga resistiva), Análisis AC monofásico, Análisis AC reactancia (RLC serie) y Análisis AC trifásico.
 - Funciones TypeScript independientes de Angular en `equations.ts`, `ac-monofasico.ts`, `ac-reactancia.ts` y `ac-general.ts`; el componente gestiona entradas, validación y presentación.
 - Formularios con `FormsModule` y `ngModel`. Esta versión **no utiliza Reactive Forms**; el README anterior lo indicaba incorrectamente.
 - Flujo guiado de cuatro pasos, uno visible a la vez, con un ejemplo precargado de 220 V y 10 A.
-- Modo «Buscar por datos» (`busqueda.ts`): se marcan los datos conocidos y aparecen todas las variables que salen con una sola fórmula, sin encadenar. Si dos fórmulas dan valores que no se explican con un error del 1 % en cada dato, avisa cuáles chocan.
+- Dos formas de calcular: «Elegir ecuación», paso a paso, y «Buscar por datos», donde se marcan los datos conocidos y aparecen todas las variables que salen con una sola fórmula, sin encadenar cálculos. Si dos fórmulas dan valores que no se explican con un error del 1 % en cada dato, avisa cuáles chocan. No detecta contradicciones que exijan encadenar fórmulas.
+- «Buscar por datos» (`buscar-datos.component.ts`, `busqueda.ts`) se descarga solo al abrirlo.
+- Selector de unidad para P, S, Q, L y C, y selector de tipo de carga (inductiva o capacitiva) cuando la fórmula no conserva el signo.
 - Fórmulas dibujadas con KaTeX a partir del mismo texto del catálogo (`formula.ts`), que se conserva para copiar, compartir y lectores de pantalla.
 - Números con formato de Colombia (3.810,51) en resultados, equivalencias, copia y entradas (`numero-co.ts`).
 - Pruebas Jasmine en Karma/ChromeHeadless: coherencia física, casos conocidos, rutas alternativas de cálculo, cargas inductivas y capacitivas, unidades y flujo de usuario.
@@ -34,7 +36,7 @@ Una aplicación con ejemplos ejecutables, fórmulas visibles y conversiones SI, 
 
 La evidencia es la suite de pruebas y el build; no equivale a certificar una instalación, simular una UPS o medir telemetría. El ejemplo trifásico rápido representa una carga resistiva, no un motor con factor de potencia desconocido.
 
-Validación local del 13 de diciembre de 2026: **354 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en escritorio (1440 px) y móvil (360 y 390 px).
+Validación local del 23 de diciembre de 2026: **899 pruebas aprobadas** en Karma con ChromeHeadless, build de producción correcto y revisión visual en 1341 × 592 y 390 × 844. Los 87 enlaces de cálculo de la versión anterior, uno por fórmula, se abrieron en la compilación final y dieron el mismo resultado. Detalle en el [registro de validación](src/assets/build-log.html).
 
 ## Convenciones eléctricas
 
@@ -76,6 +78,16 @@ cos φ admite 0 a 1 y sen φ, −1 a 1; tan φ, X y Q admiten signo. Se rechazan
 | AC estrella | V = 100√3 V, R = 8 Ω/fase, X = ±6 Ω/fase | I = 10 A; P = 2400 W; Q = ±1800 VAr; S = 3000 VA |
 | RLC serie | R = 3 Ω, XL = 9 Ω, XC = 5 Ω | módulo Z = 5 Ω |
 
+### Fuentes externas
+
+Las pruebas comparan resultados con ejemplos resueltos de tres publicaciones ajenas al proyecto:
+
+| Fuente | Qué se contrasta |
+| --- | --- |
+| Tony R. Kuphaldt, *Lessons in Electric Circuits*, vol. II (AC), [capítulo 11](https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html) | P, S, Q, Z y factor de potencia en monofásico; kilounidades; «Buscar por datos» |
+| James M. Fiore, *AC Electrical Circuit Analysis*, [sección 9.4](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction) | Fórmulas trifásicas con impedancia |
+| OpenStax, *College Physics 2e*, secciones [23.11](https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive) y [23.12](https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits) | Reactancia, impedancia y signo capacitivo en RLC serie; validaciones |
+
 ## Ejecutar y validar
 
 ```bash
@@ -113,7 +125,7 @@ Se pueden sincronizar conservando los existentes con `node scripts/github-topics
 
 El panel de resultado muestra la fórmula aplicada, las unidades y lo que supone el módulo. **Copiar resultado** incluye fórmula, entradas, resultado y convención; **Copiar enlace del cálculo** genera una URL reproducible. Si el navegador bloquea el portapapeles, se muestra un enlace seleccionable.
 
-El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9&u=kW`. `u` es la unidad del resultado; en los datos, el nombre indica la unidad (`w` o `kw`, `va` o `kva`, `var` o `kvar`, `l` en H o `mh`, `c` en F o `uf`). `carga=capacitiva` acompaña a las ecuaciones que piden el tipo de carga. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR, que conservan la unidad con la que se compartieron. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
+El formato es `?calc=1&s=general&target=P&eq=...&d=2&v=220&i=15&fp=0.9&u=kW`. `u` es la unidad del resultado; en los datos, el nombre indica la unidad (`w` o `kw`, `va` o `kva`, `var` o `kvar`, `l` en H o `mh`, `c` en F o `uf`). `carga=capacitiva` acompaña a las ecuaciones que piden el tipo de carga. «Buscar por datos» usa `?buscar=1&s=ac&d=2&v=120&i=1.41`, con los mismos nombres de datos. El botón genera la ecuación codificada completa; no basta con enviar solamente V e I porque pueden corresponder a modelos distintos. La aplicación usa rutas normales del navegador, sin `#`; los enlaces antiguos con `#/` y `#/?calc=1&...` se siguen aceptando y se convierten al abrirlos. También los creados cuando las potencias se llamaban W, VA y VAR, que conservan la unidad con la que se compartieron. Los parámetros incluyen el modelo, la fórmula, la precisión y los datos; el resultado se recalcula al abrirlos. No se almacena un historial. Al compartir el enlace también se comparten sus entradas.
 
 Editar una entrada oculta el resultado anterior hasta recalcular. Los campos aceptan `3.810,51`, `3810,51` y el punto decimal cuando no puede separar miles (`0.9`); `13.200` se lee como 13200 y la pantalla lo indica. Llevan unidad, etiqueta e `inputmode`, y los mensajes de copia usan una región `role="status"`. Hay foco visible, acceso directo al formulario y respeto por movimiento reducido.
 

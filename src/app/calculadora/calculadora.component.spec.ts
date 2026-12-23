@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { BuscarDatosComponent } from './buscar-datos.component';
 import { CalculadoraComponent } from './calculadora.component';
 import { encodeCalculation } from './share-state';
 import { ENLACES_ANTIGUOS } from './enlaces-antiguos.fixture';
@@ -540,7 +542,21 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       Array.from(page.querySelectorAll('button')).find(b => b.textContent!.trim() === nombre)!.click();
       fixture.detectChanges();
     };
-    beforeEach(() => pulsar('Buscar por datos'));
+    let modo: BuscarDatosComponent;
+    const visible = () => !page.querySelector('app-buscar-datos')?.closest('[hidden]');
+    const abrir = async () => {
+      for (let i = 0; i < 50 && !page.querySelector('app-buscar-datos'); i++) {
+        await new Promise(seguir => setTimeout(seguir, 10));
+        fixture.detectChanges();
+      }
+      modo = fixture.debugElement.query(By.directive(BuscarDatosComponent)).componentInstance;
+      spyOn(modo, 'scrollHacia');
+    };
+    beforeEach(async () => {
+      expect(page.querySelector('app-buscar-datos')).withContext('no se carga hasta abrirlo').toBeNull();
+      pulsar('Buscar por datos');
+      await abrir();
+    });
 
     it('marca datos, escribe valores y muestra cada resultado con su fórmula', async () => {
       expect(page.querySelector('.pasos')).withContext('no se mezclan los dos modos').toBeNull();
@@ -562,7 +578,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       const potencia = Array.from(page.querySelectorAll('.choques li')).find(li => li.textContent!.includes('Potencia activa'))!;
       expect(Array.from(potencia.querySelectorAll('[role=img]')).map(e => e.getAttribute('aria-label'))).toEqual(['P = V² / R', 'P = I² * R', 'P = V * I']);
       expect(potencia.textContent).toContain('720,00 W');
-      expect(component.textoBusqueda).toContain('LOS DATOS NO SON COHERENTES');
+      expect(modo.textoBusqueda).toContain('LOS DATOS NO SON COHERENTES');
       const campo = page.querySelector<HTMLInputElement>('#dato_R')!;
       campo.value = '12';
       campo.dispatchEvent(new Event('input'));
@@ -598,28 +614,50 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
       fixture.detectChanges();
       const antes = texto('.hallazgo-valor');
       expect(antes).toEqual(['-1,80 kVAr', '0,80', '-0,75']);
-      spyOn(component, 'escribirPortapapeles').and.resolveTo();
-      await component.compartirBusqueda();
-      const enlace = component.busqueda.enlace;
+      spyOn(modo, 'escribirPortapapeles').and.resolveTo();
+      await modo.compartirBusqueda();
+      const enlace = modo.busqueda.enlace;
       component.cargarPreset('trifasico-resistivo');
       fixture.detectChanges();
-      expect(page.querySelector('#buscar-datos')).withContext('el ejemplo vuelve al modo de siempre').toBeNull();
+      expect(visible()).withContext('el ejemplo vuelve al modo de siempre').toBeFalse();
+      modo.busqueda.limpiar();
       component.restaurarEnlace(enlace);
       fixture.detectChanges();
       await fixture.whenStable();
+      expect(visible()).toBeTrue();
       expect(texto('.hallazgo-valor')).toEqual(antes);
       expect(page.querySelector<HTMLInputElement>('#dato_P')!.value).toBe('2,4');
       component.restaurarEnlace('https://example.com/?' + ENLACES_ANTIGUOS[0][0]);
       fixture.detectChanges();
       expect(page.querySelector('#paso-resultado')).withContext('un enlace antiguo abre el modo de siempre').not.toBeNull();
+      expect(visible()).toBeFalse();
+    });
+
+    it('conserva lo escrito al pasar al otro modo y volver', async () => {
+      await marcar({ V: '120', R: '10' });
+      pulsar('Elegir ecuación');
+      expect(visible()).toBeFalse();
+      expect(page.querySelector('.pasos')).not.toBeNull();
+      pulsar('Buscar por datos');
+      expect(visible()).toBeTrue();
+      expect(page.querySelector<HTMLInputElement>('#dato_V')!.value).toBe('120');
+    });
+
+    it('explica que un enlace de búsqueda no sirve y deja empezar de nuevo', () => {
+      component.restaurarEnlace('https://example.com/?buscar=1&s=ac&v=abc');
+      fixture.detectChanges();
+      expect(texto('#error-enlace-busqueda')[0]).toContain('no es compatible');
+      expect(page.querySelector('#resultado-busqueda')).toBeNull();
+      pulsar('BUSCAR RESULTADOS');
+      expect(page.querySelector('#error-enlace-busqueda')).toBeNull();
     });
 
     it('recorre los cinco sistemas con todos los datos marcados sin errores de plantilla', () => {
       for (const sistema of component.opcionesPrincipales) {
-        component.busqueda.elegirSistema(sistema);
-        for (const v of component.magnitudesBusqueda) component.busqueda.alternar(v, component.magnitudesBusqueda);
+        modo.busqueda.elegirSistema(sistema);
+        for (const v of modo.magnitudesBusqueda) modo.busqueda.alternar(v, modo.magnitudesBusqueda);
         fixture.detectChanges();
-        expect(page.querySelectorAll('#valores-busqueda input[id^="dato_"]').length).withContext(sistema).toBe(component.magnitudesBusqueda.length);
+        expect(page.querySelectorAll('#valores-busqueda input[id^="dato_"]').length).withContext(sistema).toBe(modo.magnitudesBusqueda.length);
         expect(page.textContent).not.toMatch(/[ΦΜ]/);
       }
     });

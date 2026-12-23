@@ -8,7 +8,7 @@ const docs = path.join(root, 'docs');
 await mkdir(docs, { recursive: true });
 // Retira solamente bundles generados; conserva archivos ajenos al build.
 for (const entry of await readdir(docs)) {
-  if (/^(main|polyfills|styles)-[\w-]+\.(js|css)$/.test(entry)) {
+  if (/^(main|polyfills|styles|chunk)-[\w-]+\.(js|css)$/.test(entry)) {
     await unlink(path.join(docs, entry));
   }
 }

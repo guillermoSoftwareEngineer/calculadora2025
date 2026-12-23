@@ -1,4 +1,5 @@
-import { decodeCalculation, decodeSearch, encodeCalculation, encodeSearch, SharedCalculation, SharedSearch } from './share-state';
+import { decodeCalculation, encodeCalculation, SharedCalculation } from './share-state';
+import { decodeSearch, encodeSearch, SharedSearch } from './share-search';
 import { acGeneralEquations, acMonofasicoEquations, acVelocidadEquations, monofasicoEquations, trifasicoEquations } from './equations';
 
 import { ENLACES_ANTIGUOS } from './enlaces-antiguos.fixture';
