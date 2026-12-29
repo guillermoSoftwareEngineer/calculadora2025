@@ -1,4 +1,4 @@
-# Calculadora eléctrica
+# Calculadora de Sistemas Eléctricos
 
 **[Abrir la calculadora](https://guillermosoftwareengineer.github.io/calculadora2025/)**
 
@@ -87,8 +87,8 @@ Parte de las pruebas compara los resultados con ejemplos resueltos en publicacio
 | Fuente | Qué se contrasta |
 | --- | --- |
 | Tony R. Kuphaldt, *Lessons in Electric Circuits*, vol. II, [capítulo 11](https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html) | Potencias, impedancia y factor de potencia en monofásico |
-| James M. Fiore, *AC Electrical Circuit Analysis*, [sección 9.4](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction) | Fórmulas trifásicas con impedancia |
-| OpenStax, *College Physics 2e*, secciones [23.11](https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive) y [23.12](https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits) | Reactancia, impedancia y signo capacitivo en circuitos RLC |
+| James M. Fiore, *AC Electrical Circuit Analysis*, [ejemplo 9.4.1](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction) | Fórmulas trifásicas con impedancia |
+| OpenStax, *College Physics 2e*, ejemplos [23.10 y 23.11](https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive), y [23.12 y 23.14](https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits) | Reactancia, impedancia y signo capacitivo en circuitos RLC |
 
 El detalle de la última revisión está en el [registro de validación](https://guillermosoftwareengineer.github.io/calculadora2025/assets/build-log.html).
 

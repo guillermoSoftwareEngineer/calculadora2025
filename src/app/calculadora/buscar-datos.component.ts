@@ -141,7 +141,7 @@ export class BuscarDatosComponent implements OnChanges, OnInit {
         ...(c.escrito !== undefined ? [`${c.variable} escrito: ${this.valorBusqueda(c.variable, c.escrito)}`] : []),
         ...c.valores.map(x => `${x.formula} da ${this.valorBusqueda(c.variable, x.valor)}`)]),
       ...resultado.hallazgos.map(h => `${h.variable} = ${this.valorBusqueda(h.variable, h.valor)} (${h.formula})`),
-      `Convención: ${supuesto}. ${detalle}`, 'Calculadora eléctrica de Guillermo Vásquez.'].join('\n');
+      `Convención: ${supuesto}. ${detalle}`, 'Calculadora de Sistemas Eléctricos de Guillermo Vásquez.'].join('\n');
   }
 
   scrollHacia(id: string): void {

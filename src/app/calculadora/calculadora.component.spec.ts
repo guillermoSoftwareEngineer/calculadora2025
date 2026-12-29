@@ -383,6 +383,7 @@ describe('Calculadora: renderizado y flujo de usuario', () => {
     expect(page.querySelector('.res-supuesto')?.textContent).toContain('carga resistiva (cos φ = 1)');
     expect(page.querySelector('label[for=input_V]')?.textContent).toContain('Voltaje de línea (V)');
     expect(component.textoResultado).toContain('cos φ = 1');
+    expect(component.textoResultado).toContain('Calculadora de Sistemas Eléctricos de Guillermo Vásquez.');
     component.cargarPreset('monofasico-residencial');
     expect(component.nombreEntrada('V')).toBe('Voltaje');
   });

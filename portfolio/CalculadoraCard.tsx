@@ -4,12 +4,12 @@ export default function CalculadoraCard() {
     <article aria-labelledby="calculadora-title" className="project-card">
       <header>
         <p>Energía regulada · v1.0</p>
-        <h3 id="calculadora-title">Calculadora eléctrica</h3>
+        <h3 id="calculadora-title">Calculadora de Sistemas Eléctricos</h3>
         <p>Angular · TypeScript · Angular Forms · KaTeX · Jasmine/Karma · GitHub Pages</p>
       </header>
       <img
         src="/projects/calculadora/calculadora-resultado.png"
-        alt="Calculadora eléctrica con fórmula, resultado y controles para copiar y compartir el cálculo."
+        alt="Calculadora de Sistemas Eléctricos con fórmula, resultado y controles para copiar y compartir el cálculo."
         loading="lazy"
         width={1440}
         height={1000}

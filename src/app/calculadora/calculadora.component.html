@@ -430,6 +430,27 @@
     <a *ngFor="let page of toolPages" [routerLink]="['/', page.path]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ page.title }}</a>
   </nav>
 
+  <!-- FUENTES Y VALIDACIÓN -->
+  <section class="fuentes" id="fuentes" aria-labelledby="titulo-fuentes">
+    <h2 class="presets-tag" id="titulo-fuentes">// FUENTES Y VALIDACIÓN</h2>
+    <p>Parte de las pruebas compara los resultados con ejemplos resueltos en publicaciones ajenas al proyecto.</p>
+    <dl>
+      <div>
+        <dt>Tony R. Kuphaldt, <cite>Lessons in Electric Circuits</cite>, vol. II, <a href="https://www.ibiblio.org/kuphaldt/electricCircuits/AC/AC_11.html" target="_blank" rel="noopener noreferrer">capítulo 11</a></dt>
+        <dd>Potencias, impedancia y factor de potencia en monofásico</dd>
+      </div>
+      <div>
+        <dt>James M. Fiore, <cite>AC Electrical Circuit Analysis</cite>, <a href="https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/AC_Electrical_Circuit_Analysis%3A_A_Practical_Approach_(Fiore)/09%3A_Polyphase_Power/9.4%3A_Power_Factor_Correction" target="_blank" rel="noopener noreferrer">ejemplo 9.4.1</a></dt>
+        <dd>Fórmulas trifásicas con impedancia</dd>
+      </div>
+      <div>
+        <dt>OpenStax, <cite>College Physics 2e</cite>, ejemplos <a href="https://openstax.org/books/college-physics-2e/pages/23-11-reactance-inductive-and-capacitive" target="_blank" rel="noopener noreferrer">23.10 y 23.11</a>, y <a href="https://openstax.org/books/college-physics-2e/pages/23-12-rlc-series-ac-circuits" target="_blank" rel="noopener noreferrer">23.12 y 23.14</a></dt>
+        <dd>Reactancia, impedancia y signo capacitivo en circuitos RLC</dd>
+      </div>
+    </dl>
+    <p>El detalle de la última revisión está en el <a href="assets/build-log.html">registro de validación</a>.</p>
+  </section>
+
   <!-- ============================================================
        BANNER DE RETORNO AL PORTAFOLIO PRINCIPAL (PRE-FOOTER)
        ============================================================ -->

@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 })
 export class NotFoundComponent {
   constructor() {
-    inject(Title).setTitle('Página no encontrada · Calculadora eléctrica');
+    inject(Title).setTitle('Página no encontrada · Calculadora de Sistemas Eléctricos');
     inject(Meta).updateTag({ name: 'robots', content: 'noindex, follow' });
   }
 }

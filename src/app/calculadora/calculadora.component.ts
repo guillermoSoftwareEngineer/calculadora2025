@@ -89,7 +89,7 @@ export class CalculadoraComponent implements OnInit {
   }
 
   private actualizarMetadatos(): void {
-    const name = this.tool?.title ?? 'Calculadora eléctrica';
+    const name = this.tool?.title ?? 'Calculadora de Sistemas Eléctricos';
     const description = this.tool?.description ?? 'Calculadora monofásica, trifásica y AC: potencia, corriente, voltaje, resistencia, factor de potencia, impedancia y reactancia.';
     const url = SITE_URL + (this.tool ? this.tool.path + '/' : '');
     this.titleService.setTitle(`${name} · Guillermo Vásquez · Ingeniero de Software`);
@@ -265,7 +265,7 @@ export class CalculadoraComponent implements OnInit {
   get textoResultado(): string {
     if (this.resultado === null || !this.selectedEquation) return '';
     const inputs = this.selectedEquation.variables.map(v => `${v} = ${formatearDato(this.formulario[v]!)} ${this.unidadEntrada(v)}`).join('; ');
-    return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.formulaMostrada}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora eléctrica de Guillermo Vásquez.`;
+    return `${this.opcionSeleccionada} — ${etiquetaMenu(this.subopcionSeleccionada ?? '')}\n${this.formulaMostrada}\n${inputs}\nResultado: ${this.resultadoFormateado} ${this.unidad || '(sin unidad)'}\nConvención: ${this.convencion?.supuesto}. ${this.convencion?.detalle}\nCalculadora de Sistemas Eléctricos de Guillermo Vásquez.`;
   }
 
   async escribirPortapapeles(texto: string): Promise<void> {
